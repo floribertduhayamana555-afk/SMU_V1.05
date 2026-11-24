@@ -1,0 +1,76 @@
+package com.smu.league.settings.pharmacy.query.api.handler.impl;
+
+import com.smu.league.feign.common.LogCreated;
+import com.smu.league.feign.common.Status;
+
+import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyCreatedCommand;
+import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedCommand;
+import com.smu.league.settings.pharmacy.core.model.Pharmacy;
+import com.smu.league.settings.pharmacy.core.payload.PharmacyPayload;
+import com.smu.league.settings.pharmacy.query.api.handler.PharmacyEventHandler;
+import com.smu.league.settings.pharmacy.query.api.repository.PharmacyRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
+
+import java.util.UUID;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
+    private final PharmacyRepository pharmacyRepository;
+    private final PharmacyPayload pharmacyPayload;
+    private final R2dbcEntityTemplate template;
+
+    @Override
+    public Mono<ResponseEntity<Void>> create(PharmacyCreatedCommand command) {
+        return pharmacyPayload.getCode()
+                .flatMap(code -> {
+                    Pharmacy pharmacy = Pharmacy.builder()
+                            .pharmacyId(UUID.randomUUID().toString())
+                            .pharmacyCode(code)
+                            .pharmacyName(command.pharmacyName())
+                            .nickname(command.nickname())
+                            .ownerCode(command.ownerCode())
+                            .ownerFullname(command.ownerFullname())
+                            .address(command.address())
+                            .routeNo(command.routeNo())
+                            .houseNo(command.houseNo())
+                            .phoneNo(command.phoneNo())
+                            .nif(command.nif())
+                            .rc(command.rc())
+                            .status(Status.ENABLE.getCode())
+                            .logCreatedAt(LogCreated.AT())
+                            .logCreatedDate(LogCreated.DATE())
+                            .logCreatedMonth(LogCreated.MONTH())
+                            .logCreatedYear(LogCreated.YEAR())
+                            .build();
+
+                    return template.insert(pharmacy);
+                })
+                .doOnNext(saved -> log.info("Pharmacy created: {}", saved.getPharmacyId()))
+                .thenReturn(ResponseEntity.ok().build());
+    }
+
+    @Override
+    public Mono<Pharmacy> update(PharmacyUpdatedCommand command) {
+        return pharmacyRepository.findByPharmacyCode(command.code())
+                .flatMap(pharmacy -> {
+                    pharmacy.setPharmacyName(command.pharmacyName());
+                    pharmacy.setNickname(command.nickname());
+                    pharmacy.setOwnerCode(command.ownerCode());
+                    pharmacy.setOwnerFullname(command.ownerFullname());
+                    pharmacy.setAddress(command.address());
+                    pharmacy.setRouteNo(command.routeNo());
+                    pharmacy.setHouseNo(command.houseNo());
+                    pharmacy.setPhoneNo(command.phoneNo());
+                    pharmacy.setNif(command.nif());
+                    pharmacy.setRc(command.rc());
+                    return pharmacyRepository.save(pharmacy);
+                });
+    }
+}

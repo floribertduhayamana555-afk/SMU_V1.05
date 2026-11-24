@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="03f0b735-f6b8-4ef9-923d-8deb10b2e795" name="Changes" comment="GLOBAL">
+      <change afterPath="$PROJECT_DIR$/MEDIA/pom.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/MediaApplication.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/command/DocumentCreatedCommand.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/command/PhotoCreatedCommand.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/command/PhotoDeletedCommand.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/command/PhotoUpdatedCommand.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/controller/CreateDocumentController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/controller/CreatePhotoController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/controller/DeletePhotoController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/cmd/api/controller/UpdatePhotoController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/controller/controller/CommonLookupController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/controller/dto/LookupCommonResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/controller/handler/CommonQueryHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/controller/handler/impl/CommonQueryHandlerImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/controller/response/CommonResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/other/Code.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/other/LogCreated.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/utils/CitizenTypes.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/utils/CivilState.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/utils/CommitteeTypes.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/utils/Gender.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/utils/StaffTypes.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/utils/Status.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/common/utils/VillageCategories.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/config/OpenApiConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/dto/FieldsValidatorResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/dto/MessageResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/feign/dto/LookupVillageResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/feign/response/VillageResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/model/Document.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/model/Photo.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/payload/PhotoPayload.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/payload/impl/PhotoPayloadImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/query/GetByCodeQuery.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/query/GetByCodeQuery1.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/response/exception/ErrorResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/response/exception/ExceptionResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/response/exception/GlobalExceptionHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/response/exception/RemoteApiException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/util/Permissions.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/core/util/UtilsConstants.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/controller/DocumentLookUpController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/controller/PhotoLookUpController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/dto/AllLookupDocumentResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/dto/AllLookupPhotoResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/dto/LookupDocumentResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/dto/LookupPhotoResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/handler/PhotoEventHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/handler/PhotoQueryHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/handler/impl/PhotoEventHandlerImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/handler/impl/PhotoQueryHandlerImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/repository/DocumentRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/repository/PhotoRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/response/DocumentResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/response/MediaResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/java/com/smu/league/photo/query/api/response/PhotoResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/src/main/resources/application.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/application.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/MediaApplication.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/command/DocumentCreatedCommand.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/command/PhotoCreatedCommand.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/command/PhotoDeletedCommand.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/command/PhotoUpdatedCommand.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/controller/CreateDocumentController.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/controller/CreatePhotoController.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/controller/DeletePhotoController.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/cmd/api/controller/UpdatePhotoController.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/controller/dto/LookupCommonResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/controller/handler/CommonQueryHandler.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/controller/handler/impl/CommonQueryHandlerImpl.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/controller/response/CommonResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/other/Code.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/other/LogCreated.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/utils/CitizenTypes.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/utils/CivilState.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/utils/CommitteeTypes.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/utils/Gender.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/utils/StaffTypes.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/utils/Status.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/common/utils/VillageCategories.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/config/OpenApiConfig.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/dto/FieldsValidatorResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/dto/MessageResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/feign/dto/LookupVillageResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/feign/response/VillageResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/model/Document.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/model/Photo.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/payload/PhotoPayload.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/payload/impl/PhotoPayloadImpl.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/query/GetByCodeQuery.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/query/GetByCodeQuery1.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/response/exception/ErrorResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/response/exception/ExceptionResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/response/exception/GlobalExceptionHandler.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/response/exception/RemoteApiException.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/util/Permissions.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/core/util/UtilsConstants.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/controller/DocumentLookUpController.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/controller/PhotoLookUpController.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/dto/AllLookupDocumentResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/dto/AllLookupPhotoResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/dto/LookupDocumentResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/dto/LookupPhotoResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/handler/PhotoEventHandler.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/handler/PhotoQueryHandler.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/handler/impl/PhotoEventHandlerImpl.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/handler/impl/PhotoQueryHandlerImpl.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/repository/DocumentRepository.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/repository/PhotoRepository.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/response/DocumentResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/response/MediaResponse.class" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MEDIA/target/classes/com/smu/league/photo/query/api/response/PhotoResponse.class" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="2" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 6,
+  "fromUser": false
+}]]></component>
+  <component name="ProjectId" id="3EezpcHh7sdK3q9c8lVxSkpVeZr" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "feature/LEAGUE",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/home/florensberht/APP_HAND/PRO/JAVA/SPRING-BOOT/REACTIVE/MICRO/SMU-LEAGUE",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "run.configurations.included.in.services": "true",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
+  </component>
+  <component name="RunDashboard">
+    <option name="configurationTypes">
+      <set>
+        <option value="KtorApplicationConfigurationType" />
+        <option value="MicronautRunConfigurationType" />
+        <option value="QuarkusRunConfigurationType" />
+        <option value="SpringBootApplicationConfigurationType" />
+      </set>
+    </option>
+  </component>
+  <component name="RunManager" selected="Spring Boot.AuthApplication">
+    <configuration name="AuthApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="AUTHE" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.smu.league.AuthApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="GatewayApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="GATEWAY" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.smu.league.GatewayApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="MediaApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="MEDIA" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.smu.league.MediaApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="WholeApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="GLOBAL" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.smu.league.WholeApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.24374.151" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.24374.151" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="03f0b735-f6b8-4ef9-923d-8deb10b2e795" name="Changes" comment="" />
+      <created>1780554007323</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1780554007323</updated>
+      <workItem from="1780554008920" duration="649000" />
+    </task>
+    <task id="LOCAL-00001" summary="YES THE FIRST">
+      <option name="closed" value="true" />
+      <created>1780554358717</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1780554358717</updated>
+    </task>
+    <task id="LOCAL-00002" summary="AUTH COM">
+      <option name="closed" value="true" />
+      <created>1780554446763</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1780554446763</updated>
+    </task>
+    <task id="LOCAL-00003" summary="GATE">
+      <option name="closed" value="true" />
+      <created>1780554548832</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1780554548832</updated>
+    </task>
+    <task id="LOCAL-00004" summary="GLOBAL">
+      <option name="closed" value="true" />
+      <created>1780554606708</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1780554606708</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="YES THE FIRST" />
+    <MESSAGE value="AUTH" />
+    <MESSAGE value="AUTH COM" />
+    <MESSAGE value="GATE" />
+    <MESSAGE value="GLOBAL" />
+    <option name="LAST_COMMIT_MESSAGE" value="GLOBAL" />
+  </component>
+</project>

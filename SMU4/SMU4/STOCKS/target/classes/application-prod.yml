@@ -1,0 +1,15 @@
+#spring:
+#  data:
+#    mongodb:
+#      uri: ${MONGO_URI}
+#
+#logging:
+#  level:
+#    root: WARN
+#    com.smu.league.setting: INFO
+#
+#springdoc:
+#  swagger-ui:
+#    enabled: false
+#  api-docs:
+#    enabled: false

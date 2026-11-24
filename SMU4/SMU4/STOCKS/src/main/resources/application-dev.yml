@@ -1,0 +1,8 @@
+#spring:
+#  data:
+#    mongodb:
+#      uri: mongodb://localhost:27017/SMU_STOCKS_DEV
+#
+#logging:
+#  level:
+#    com.smu.league.farm: TRACE

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Annotation profile for GLOBAL" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
+        </processorPath>
+        <module name="GLOBAL" />
+      </profile>
+      <profile name="Annotation profile for feign" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+        </processorPath>
+        <module name="feign" />
+      </profile>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+      </profile>
+      <profile name="Annotation profile for OPERATIONS" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
+        </processorPath>
+        <module name="SALE" />
+        <module name="GATEWAY" />
+        <module name="BANK" />
+        <module name="OPERATIONS" />
+        <module name="AUTHE" />
+        <module name="purchase" />
+        <module name="SETTINGS" />
+        <module name="media" />
+        <module name="CONTROLS" />
+        <module name="setting" />
+        <module name="operations" />
+        <module name="STOCKS" />
+        <module name="PURCHASES" />
+        <module name="gateway" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="AUTHE" options="-parameters" />
+      <module name="BANK" options="-parameters" />
+      <module name="CONTROLS" options="-parameters" />
+      <module name="GATEWAY" options="-parameters" />
+      <module name="GLOBAL" options="-parameters" />
+      <module name="OPERATIONS" options="-parameters" />
+      <module name="PURCHASES" options="-parameters" />
+      <module name="SALE" options="-parameters" />
+      <module name="SETTINGS" options="-parameters" />
+      <module name="STOCKS" options="-parameters" />
+      <module name="gateway" options="-parameters" />
+      <module name="media" options="-parameters" />
+      <module name="operations" options="-parameters" />
+      <module name="purchase" options="-parameters" />
+      <module name="setting" options="-parameters" />
+    </option>
+  </component>
+</project>

@@ -1,0 +1,108 @@
+server:
+  port: 6000
+  address: 0.0.0.0
+
+spring:
+  main:
+    web-application-type: reactive
+
+  application:
+    name: SMU API-GATEWAY
+
+  cloud:
+    gateway:
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns:
+              - "*"
+            allowed-methods:
+              - "*"
+            allowed-headers:
+              - "*"
+            allow-credentials: true
+            max-age: 3600
+
+      routes:
+
+        - id: auth-service
+          uri: http://10.10.10.14:6001
+          predicates:
+            - Path=/api/v1/smu/league/auth/**
+          filters:
+            - StripPrefix=0
+
+        - id: global-service
+          uri: http://10.10.10.14:6002
+          predicates:
+            - Path=/api/v1/smu/league/settings/**
+          filters:
+            - StripPrefix=0
+
+
+
+        - id: purchase-service
+          uri: http://10.10.10.14:6003
+          predicates:
+            - Path=/api/v1/smu/league/purchase/**
+          filters:
+            - StripPrefix=0
+
+
+
+        - id: stocks-service
+          uri: http://10.10.10.14:6004
+          predicates:
+            - Path=/api/v1/smu/league/stocks/**
+          filters:
+            - StripPrefix=0
+
+
+        - id: invoice-service
+          uri: http://10.10.10.14:6005
+          predicates:
+            - Path=/api/v1/smu/league/invoices/**
+          filters:
+            - StripPrefix=0
+
+        - id: banks-service
+          uri: http://10.10.10.14:6006
+          predicates:
+            - Path=/api/v1/smu/league/banks/**
+          filters:
+            - StripPrefix=0
+
+
+
+        - id: controls-service
+          uri: http://10.10.10.14:6007
+          predicates:
+            - Path=/api/v1/smu/league/controls/**
+          filters:
+            - StripPrefix=0
+
+
+
+        - id: operation-service
+          uri: http://10.10.10.14:6009
+          predicates:
+            - Path=/api/v1/smu/league/operations/**
+          filters:
+            - StripPrefix=0
+
+
+
+
+
+
+
+        - id: stocks-service
+          uri: http://10.10.10.14:6004
+          predicates:
+            - Path=/api/v1/smu/league/stocks/**
+          filters:
+            - StripPrefix=0
+
+
+

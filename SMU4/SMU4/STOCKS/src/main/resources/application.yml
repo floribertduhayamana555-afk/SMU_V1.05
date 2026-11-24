@@ -1,0 +1,162 @@
+# ============================================================
+# Configuration du serveur HTTP (Netty, car WebFlux réactif)
+# ============================================================
+server:
+  port: 6004
+  address: 0.0.0.0
+
+# ============================================================
+# Configuration Spring Boot
+# ============================================================
+spring:
+  application:
+    name: AUTH
+
+  # ----------------------------------------------------------
+  # R2DBC — Connexion réactive à PostgreSQL
+  # (c'est ce qu'utilise votre application à l'exécution)
+  # ----------------------------------------------------------
+  r2dbc:
+    url: r2dbc:postgresql://10.10.10.14:5432/STOCKS
+    username: Fofo
+    password: Fofo@2026
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      max-life-time: 60m
+      validation-query: SELECT 1
+      validation-depth: local
+
+  # ----------------------------------------------------------
+  # Flyway — Migrations de schéma
+  # (utilise JDBC en interne, d'où la double URL)
+  # ----------------------------------------------------------
+  flyway:
+    enabled: true
+    url: jdbc:postgresql://10.10.10.14:5432/STOCKS
+    user: Fofo
+    password: Fofo@2026
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    clean-disabled: true
+    out-of-order: false
+
+# ============================================================
+# Configuration applicative (JWT, sécurité)
+# ============================================================
+app:
+  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
+  jwt-expiration-milliseconds: 43200000
+
+# ============================================================
+# Logs (utile pour diagnostiquer Flyway, R2DBC, sécurité)
+# ============================================================
+logging:
+  level:
+    root: INFO
+    com.smu.league: DEBUG
+    org.flywaydb: INFO
+    org.springframework.r2dbc: INFO
+    io.r2dbc.postgresql: INFO
+    #    org.springframework.r2dbc: DEBUG
+    #    io.r2dbc.postgresql: DEBUG
+    org.springframework.data.r2dbc: DEBUG
+
+# ============================================================
+# Actuator (optionnel — endpoints de santé/métriques)
+# ============================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+
+
+#server:
+#  port: 9027
+#  address: 0.0.0.0
+#
+#spring:
+#  application:
+#    name: stocks
+#  main:
+#    web-application-type: reactive
+#  data:
+#    mongodb:
+#      uri: mongodb://127.0.0.1:27017/SMU_STOCKS
+#      auto-index-creation: true
+#  security:
+#    cors:
+#      enabled: true
+#  cache:
+#    type: caffeine
+#    caffeine:
+#      spec: maximumSize=1000,expireAfterWrite=15m
+#    cache-names:
+#      - products
+#      - productLookup
+#  jackson:
+#    default-property-inclusion: non_null
+#    serialization:
+#      write-dates-as-timestamps: false
+#      fail-on-empty-beans: false
+#
+#spring.cloud:
+#  openfeign:
+#    circuitbreaker:
+#      enabled: true
+#    client:
+#      config:
+#        default:
+#          connect-timeout: 5000
+#          read-timeout: 10000
+#          logger-level: basic
+#
+#feign:
+#  village:
+#    url: http://10.10.10.14:6002
+#
+#app:
+#  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
+#  jwt-expiration-milliseconds: 43200000
+#resilience4j:
+#  circuitbreaker:
+#    instances:
+#      default:
+#        registerHealthIndicator: true
+#        slidingWindowSize: 10
+#        minimumNumberOfCalls: 5
+#        failureRateThreshold: 50
+#        waitDurationInOpenState: 10s
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health,info,metrics,prometheus,circuitbreakers
+#  endpoint:
+#    health:
+#      show-details: always
+#      probes:
+#        enabled: true
+#
+#springdoc:
+#  api-docs:
+#    path: /v3/api-docs
+#  swagger-ui:
+#    path: /swagger-ui.html
+#    enabled: true
+#    operations-sorter: method
+#    tags-sorter: alpha
+#
+#logging:
+#  level:
+#    root: INFO
+#    com.smu.league.stocks: DEBUG

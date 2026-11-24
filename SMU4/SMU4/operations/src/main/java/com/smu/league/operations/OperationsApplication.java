@@ -1,0 +1,23 @@
+package com.smu.league.operations;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+@SpringBootApplication(scanBasePackages = {"com.smu.league.operations",
+        "com.smu.league.feign"})
+@EnableScheduling
+public class OperationsApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(OperationsApplication.class, args);
+    }
+
+    @Bean
+    public BCryptPasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+}
+

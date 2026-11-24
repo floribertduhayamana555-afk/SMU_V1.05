@@ -1,0 +1,15 @@
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+/out/
+
+# Eclipse
+*.classpath
+*.project
+.settings/
+
+# NetBeans
+/nbproject/
+/nbdist/

@@ -1,0 +1,87 @@
+# ============================================================
+# Configuration du serveur HTTP (Netty, car WebFlux réactif)
+# ============================================================
+server:
+  port: 6003
+  address: 0.0.0.0
+
+# ============================================================
+# Configuration Spring Boot
+# ============================================================
+spring:
+  application:
+    name: PURCHASES
+
+  # ----------------------------------------------------------
+  # R2DBC — Connexion réactive à PostgreSQL
+  # (c'est ce qu'utilise votre application à l'exécution)
+  # ----------------------------------------------------------
+  r2dbc:
+    url: r2dbc:postgresql://10.10.10.14:5432/PURCHASES
+    username: Fofo
+    password: Fofo@2026
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      max-life-time: 60m
+      validation-query: SELECT 1
+      validation-depth: local
+
+  # ----------------------------------------------------------
+  # Flyway — Migrations de schéma
+  # (utilise JDBC en interne, d'où la double URL)
+  # ----------------------------------------------------------
+  flyway:
+    enabled: true
+    url: jdbc:postgresql://10.10.10.14:5432/PURCHASES
+    user: Fofo
+    password: Fofo@2026
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    clean-disabled: true
+    out-of-order: false
+
+# ============================================================
+# Configuration applicative (JWT, sécurité)
+# ============================================================
+app:
+  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
+  jwt-expiration-milliseconds: 43200000
+
+# ============================================================
+# Configuration du stockage de fichiers
+# ============================================================
+file:
+  storage:
+    base-path: ./uploads
+    photos-path: photos
+    docs-path: docs
+
+# ============================================================
+# Logs (utile pour diagnostiquer Flyway, R2DBC, sécurité)
+# ============================================================
+logging:
+  level:
+    root: INFO
+    com.smu.league: DEBUG
+    org.flywaydb: INFO
+    org.springframework.r2dbc: INFO
+    io.r2dbc.postgresql: INFO
+    #    org.springframework.r2dbc: DEBUG
+    #    io.r2dbc.postgresql: DEBUG
+    org.springframework.data.r2dbc: DEBUG
+
+# ============================================================
+# Actuator (optionnel — endpoints de santé/métriques)
+# ============================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: when-authorized
