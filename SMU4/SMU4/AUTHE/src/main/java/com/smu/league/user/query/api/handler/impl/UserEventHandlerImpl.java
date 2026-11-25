@@ -1,7 +1,7 @@
 package com.smu.league.user.query.api.handler.impl;
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 
 import com.smu.league.feign.exception.ExceptionResponse;
 import com.smu.league.role.core.model.Role;
@@ -52,7 +52,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
         return Mono.zip(userPayload.getCode(), rolePayload.getCode()).flatMap(tuple -> {
             String code = tuple.getT1();
             String codeR = tuple.getT2();
-            User user = User.builder().userId(UUID.randomUUID().toString()).userCode(code).fullname(command.userFullName()).countryCode(command.countryCode()).countryName(command.countryName()).phoneNo(command.mobileNo()).roleCode(codeR).roleName("SUPER_ADMIN_IT").username(command.username()).password(passwordEncoder.encode(command.password())).status(Status.ENABLE.getCode()).logCreatedAt(LogCreated.AT()).logCreatedYear(LogCreated.YEAR()).logCreatedMonth(LogCreated.MONTH()).logCreatedDate(LogCreated.DATE()).email("").countryCode("").countryName("").pharmaName("").pharmaCode("").build();
+            User user = User.builder().userId(UUID.randomUUID().toString()).userCode(code).fullname(command.userFullName()).countryCode(command.countryCode()).countryName(command.countryName()).phoneNo(command.mobileNo()).roleCode(codeR).roleName("SUPER_ADMIN_IT").username(command.username()).password(passwordEncoder.encode(command.password())).status(STATUS.ENABLE.getCode()).logCreatedAt(LOGCREATED.AT()).logCreatedYear(LOGCREATED.YEAR()).logCreatedMonth(LOGCREATED.MONTH()).logCreatedDate(LOGCREATED.DATE()).email("").countryCode("").countryName("").pharmaName("").pharmaCode("").build();
             Role role = Role.builder().roleId(UUID.randomUUID().toString()).roleCode(codeR).roleName("SUPER_ADMIN_IT").permissions("ALL:ADMIN").build();
             return template.insert(user).then(template.insert(role)).thenReturn(user);
         });
@@ -102,7 +102,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
 
             String photoFileName = String.format(
                     "PHOTO_%s_%s_%d%s",
-                    LogCreated.DATE().replaceAll("[\\s:]", "-"),
+                    LOGCREATED.DATE().replaceAll("[\\s:]", "-"),
                     cleanPhotoName,
                     System.currentTimeMillis(),
                     fileExtension);
@@ -140,7 +140,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
     @Override
     public Mono<User> enable(UserChangeStatusCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
-            user.setStatus(Status.ENABLE.getCode());
+            user.setStatus(STATUS.ENABLE.getCode());
             return userRepository.save(user);
         });
     }
@@ -148,7 +148,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
     @Override
     public Mono<User> disable(UserChangeStatusCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
-            user.setStatus(Status.DISABLE.getCode());
+            user.setStatus(STATUS.DISABLE.getCode());
             return userRepository.save(user);
         });
     }
@@ -233,7 +233,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
 
         String photoFileName = String.format(
                 "PHOTO_%s_%s_%d%s",
-                LogCreated.DATE().replaceAll("[\\s:]", "-"),
+                LOGCREATED.DATE().replaceAll("[\\s:]", "-"),
                 cleanPhotoName,
                 System.currentTimeMillis(),
                 fileExtension);
@@ -273,11 +273,11 @@ public class UserEventHandlerImpl implements UserEventHandler {
                             .pharmaCode(command.pharmaCode())
                             .username(command.username())
                             .password(this.passwordEncoder.encode(command.password()))
-                            .status(Status.ENABLE.getCode())
-                            .logCreatedAt(LogCreated.AT())
-                            .logCreatedYear(LogCreated.YEAR())
-                            .logCreatedMonth(LogCreated.MONTH())
-                            .logCreatedDate(LogCreated.DATE())
+                            .status(STATUS.ENABLE.getCode())
+                            .logCreatedAt(LOGCREATED.AT())
+                            .logCreatedYear(LOGCREATED.YEAR())
+                            .logCreatedMonth(LOGCREATED.MONTH())
+                            .logCreatedDate(LOGCREATED.DATE())
                             .logUpdatedDate("")
                             .email(command.email())
                             .countryCode(command.countryCode())

@@ -4,7 +4,7 @@ import com.smu.league.bankAccountWithdraw.cmd.api.command.BankAccountWithdrawCre
 import com.smu.league.bankAccountWithdraw.cmd.api.command.BankAccountWithdrawUpdatedCommand;
 import com.smu.league.bankAccountWithdraw.core.payload.BankAccountWithdrawPayload;
 import com.smu.league.bankAccountWithdraw.query.api.repository.BankAccountWithdrawRepository;
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
@@ -51,7 +51,7 @@ public class BankAccountWithdrawPayloadImpl implements BankAccountWithdrawPayloa
                 return Mono.just("B1W1000000000");}
                 return bankAccountWithdrawRepository.findByCodeDesc()
                         .next()
-                        .map(last -> Code.generateBankAccountWithdrawCode(last.getBankAccountWithdrawCode()))
+                        .map(last -> CODE.generateBankAccountWithdrawCode(last.getBankAccountWithdrawCode()))
                         .defaultIfEmpty("B1W1000000000");
             });
         }

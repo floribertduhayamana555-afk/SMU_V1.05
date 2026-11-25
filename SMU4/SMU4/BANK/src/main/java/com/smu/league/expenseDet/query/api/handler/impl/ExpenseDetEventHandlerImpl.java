@@ -4,9 +4,8 @@ import com.smu.league.expense.cmd.api.command.ExpenseCreatedCommand;
 import com.smu.league.expense.core.model.Expense;
 import com.smu.league.expense.core.payload.ExpensePayload;
 import com.smu.league.expense.query.api.repository.ExpenseRepository;
-import com.smu.league.feign.common.Code;
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.expenseDet.cmd.api.command.ExpenseDetCreatedCommand;
 import com.smu.league.expenseDet.core.model.ExpenseDet;
 import com.smu.league.expenseDet.core.payload.ExpenseDetPayload;
@@ -58,12 +57,12 @@ public class ExpenseDetEventHandlerImpl implements ExpenseDetEventHandler {
                                                             .expenseTypeCode(detCommand.expenseTypeCode())
                                                             .expenseTypeName(detCommand.expenseTypeName())
                                                             .expenseDate(detCommand.expenseDetDate())
-                                                            .status(Status.ENABLE.getCode())
+                                                            .status(STATUS.ENABLE.getCode())
                                                             .userFullname(command.user())
-                                                            .logCreatedAt(LogCreated.AT())
-                                                            .logCreatedDate(LogCreated.DATE())
-                                                            .logCreatedMonth(LogCreated.MONTH())
-                                                            .logCreatedYear(LogCreated.YEAR())
+                                                            .logCreatedAt(LOGCREATED.AT())
+                                                            .logCreatedDate(LOGCREATED.DATE())
+                                                            .logCreatedMonth(LOGCREATED.MONTH())
+                                                            .logCreatedYear(LOGCREATED.YEAR())
                                                             .build();
                                                     return template.insert(expenseDet)
                                                             .doOnNext(savedDet -> log.info(
@@ -80,12 +79,12 @@ public class ExpenseDetEventHandlerImpl implements ExpenseDetEventHandler {
                                             .userFullname(command.user())
                                             .pharmaName(command.pharmaName())
                                             .pharmaCode(command.pharmaCode())
-                                            .expenseDate(LogCreated.DATE())
-                                            .status(Status.ENABLE.getCode())
-                                            .logCreatedAt(LogCreated.AT())
-                                            .logCreatedDate(LogCreated.DATE())
-                                            .logCreatedMonth(LogCreated.MONTH())
-                                            .logCreatedYear(LogCreated.YEAR())
+                                            .expenseDate(LOGCREATED.DATE())
+                                            .status(STATUS.ENABLE.getCode())
+                                            .logCreatedAt(LOGCREATED.AT())
+                                            .logCreatedDate(LOGCREATED.DATE())
+                                            .logCreatedMonth(LOGCREATED.MONTH())
+                                            .logCreatedYear(LOGCREATED.YEAR())
                                             .build();
 
                                     return template.insert(expense)

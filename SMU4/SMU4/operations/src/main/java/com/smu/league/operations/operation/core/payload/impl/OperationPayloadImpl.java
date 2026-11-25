@@ -1,6 +1,6 @@
 package com.smu.league.operations.operation.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.operations.operation.core.payload.OperationPayload;
 import com.smu.league.operations.operation.query.api.repository.OperationRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ public class OperationPayloadImpl implements OperationPayload {
             if (count == 0) return Mono.just("O1N1000000000");
             return operationRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateOperationCode(last.getOperationCode()))
+                    .map(last -> CODE.generateOperationCode(last.getOperationCode()))
                     .defaultIfEmpty("O1N1000000000");
         });
     }

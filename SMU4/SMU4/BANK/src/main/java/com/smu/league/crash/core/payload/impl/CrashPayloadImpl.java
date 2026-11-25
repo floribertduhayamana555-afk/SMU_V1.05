@@ -1,7 +1,7 @@
 package com.smu.league.crash.core.payload.impl;
 
 import com.smu.league.feign.cmd.CrashCreatedCommand;
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.crash.cmd.api.command.CrashUpdatedCommand;
 import com.smu.league.crash.core.payload.CrashPayload;
 import com.smu.league.crash.query.api.repository.CrashRepository;
@@ -51,7 +51,7 @@ public class CrashPayloadImpl implements CrashPayload {
                 return Mono.just("C1S1000000000");}
             return crashRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateCrashCode(last.getCrashCode()))
+                    .map(last -> CODE.generateCrashCode(last.getCrashCode()))
                     .defaultIfEmpty("C1S1000000000");
         });
     }

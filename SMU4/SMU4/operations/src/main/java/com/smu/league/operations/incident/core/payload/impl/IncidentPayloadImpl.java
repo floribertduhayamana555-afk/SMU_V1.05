@@ -1,6 +1,6 @@
 package com.smu.league.operations.incident.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.operations.incident.core.payload.IncidentPayload;
 import com.smu.league.operations.incident.query.api.repository.IncidentRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class IncidentPayloadImpl implements IncidentPayload {
                 return Mono.just("I1C1000000000");}
             return incidentRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateIncidentCode(last.getIncidentCode()))
+                    .map(last -> CODE.generateIncidentCode(last.getIncidentCode()))
                     .defaultIfEmpty("I1C1000000000");
         });
     }

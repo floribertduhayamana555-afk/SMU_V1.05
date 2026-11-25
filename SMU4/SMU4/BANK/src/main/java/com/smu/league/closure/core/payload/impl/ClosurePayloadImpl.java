@@ -1,7 +1,7 @@
 package com.smu.league.closure.core.payload.impl;
 
 import com.smu.league.crash.cmd.api.command.CrashClosedCommand;
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.closure.cmd.api.command.ClosureUpdatedCommand;
 import com.smu.league.closure.core.payload.ClosurePayload;
 import com.smu.league.closure.query.api.repository.ClosureRepository;
@@ -51,7 +51,7 @@ public class ClosurePayloadImpl implements ClosurePayload {
                 return Mono.just("C1E1000000000");}
             return closureRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateClosureCode(last.getClosureCode()))
+                    .map(last -> CODE.generateClosureCode(last.getClosureCode()))
                     .defaultIfEmpty("C1E1000000000");
         });
     }

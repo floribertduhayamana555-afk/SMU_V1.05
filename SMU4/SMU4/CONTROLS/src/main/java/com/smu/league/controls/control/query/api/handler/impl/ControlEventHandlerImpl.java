@@ -1,7 +1,7 @@
 package com.smu.league.controls.control.query.api.handler.impl;
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.controls.control.cmd.api.command.ControlCreatedCommand;
 import com.smu.league.controls.control.cmd.api.command.ControlUpdatedCommand;
 import com.smu.league.controls.control.core.model.Control;
@@ -79,11 +79,11 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
                             .validatedBy(command.validatedBy())
                             .validatedAt(command.validatedAt())
                             .observation(command.observation())
-                            .status(Status.ENABLE.getCode())
-                            .logCreatedAt(LogCreated.AT())
-                            .logCreatedDate(LogCreated.DATE())
-                            .logCreatedMonth(LogCreated.MONTH())
-                            .logCreatedYear(LogCreated.YEAR())
+                            .status(STATUS.ENABLE.getCode())
+                            .logCreatedAt(LOGCREATED.AT())
+                            .logCreatedDate(LOGCREATED.DATE())
+                            .logCreatedMonth(LOGCREATED.MONTH())
+                            .logCreatedYear(LOGCREATED.YEAR())
                             .build();
 
                     return template.insert(control);

@@ -1,7 +1,7 @@
 package com.smu.league.obr.query.api.handler.impl;
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.obr.cmd.api.command.ObrCreatedCommand;
 import com.smu.league.obr.cmd.api.command.ObrUpdatedCommand;
 import com.smu.league.obr.core.model.Obr;
@@ -39,11 +39,11 @@ public class ObrEventHandlerImpl implements ObrEventHandler {
                             .nif(command.nif())
                             .owner(command.owner())
                             .userFullname(command.userFullname())
-                            .status(Status.ENABLE.getCode())
-                            .logCreatedAt(LogCreated.AT())
-                            .logCreatedDate(LogCreated.DATE())
-                            .logCreatedMonth(LogCreated.MONTH())
-                            .logCreatedYear(LogCreated.YEAR())
+                            .status(STATUS.ENABLE.getCode())
+                            .logCreatedAt(LOGCREATED.AT())
+                            .logCreatedDate(LOGCREATED.DATE())
+                            .logCreatedMonth(LOGCREATED.MONTH())
+                            .logCreatedYear(LOGCREATED.YEAR())
                             .build();
 
                     return template.insert(obr);

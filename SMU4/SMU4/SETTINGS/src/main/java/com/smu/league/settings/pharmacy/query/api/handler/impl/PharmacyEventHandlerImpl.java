@@ -1,7 +1,7 @@
 package com.smu.league.settings.pharmacy.query.api.handler.impl;
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyCreatedCommand;
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedCommand;
@@ -43,11 +43,11 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                             .phoneNo(command.phoneNo())
                             .nif(command.nif())
                             .rc(command.rc())
-                            .status(Status.ENABLE.getCode())
-                            .logCreatedAt(LogCreated.AT())
-                            .logCreatedDate(LogCreated.DATE())
-                            .logCreatedMonth(LogCreated.MONTH())
-                            .logCreatedYear(LogCreated.YEAR())
+                            .status(STATUS.ENABLE.getCode())
+                            .logCreatedAt(LOGCREATED.AT())
+                            .logCreatedDate(LOGCREATED.DATE())
+                            .logCreatedMonth(LOGCREATED.MONTH())
+                            .logCreatedYear(LOGCREATED.YEAR())
                             .build();
 
                     return template.insert(pharmacy);

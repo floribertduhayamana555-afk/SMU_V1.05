@@ -1,6 +1,6 @@
 package com.smu.league.purchase.purchaseinvoicedet.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.purchase.purchaseinvoicedet.core.payload.PurchaseDetPayload;
 import com.smu.league.purchase.purchaseinvoicedet.query.api.repository.PurchaseDetRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class PurchaseDetPayloadImpl implements PurchaseDetPayload {
                 return Mono.just("P1D1000000000");}
             return purchaseDetRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generatePurchaseDetCode(last.getPurchaseDetCode()))
+                    .map(last -> CODE.generatePurchaseDetCode(last.getPurchaseDetCode()))
                     .defaultIfEmpty("P1D1000000000");
         });
     }

@@ -4,8 +4,8 @@ import com.smu.league.closure.core.model.Closure;
 import com.smu.league.closure.core.payload.ClosurePayload;
 import com.smu.league.crash.cmd.api.command.CrashClosedCommand;
 import com.smu.league.feign.cmd.CrashCreatedCommand;
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.crash.cmd.api.command.CrashUpdatedCommand;
 import com.smu.league.crash.core.model.Crash;
 import com.smu.league.crash.core.payload.CrashPayload;
@@ -44,11 +44,11 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
                             .pharmacyCode(command.pharmacyCode())
                             .pharmacyName(command.pharmacyName())
                             .username(command.username())
-                            .status(Status.INVALID.getCode())
-                            .logCreatedAt(LogCreated.AT())
-                            .logCreatedDate(LogCreated.DATE())
-                            .logCreatedMonth(LogCreated.MONTH())
-                            .logCreatedYear(LogCreated.YEAR())
+                            .status(STATUS.INVALID.getCode())
+                            .logCreatedAt(LOGCREATED.AT())
+                            .logCreatedDate(LOGCREATED.DATE())
+                            .logCreatedMonth(LOGCREATED.MONTH())
+                            .logCreatedYear(LOGCREATED.YEAR())
                             .build();
 
                     return template.insert(crash);
@@ -76,7 +76,7 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
             Date now = new Date();
             if (inputDate.after(now)) {return Mono.error(new IllegalArgumentException("La date ne peut pas être dans le futur"));}
             return crashRepository.findAllByLogCreatedDateAndUsernameAndPharmacyCodeAndStatus(
-                            command.dates(), command.username(), command.pharmacyCode(), Status.INVALID.getCode())
+                            command.dates(), command.username(), command.pharmacyCode(), STATUS.INVALID.getCode())
                     .collectList()
                     .flatMap(crashes -> {
                         if (crashes.isEmpty()) {return Mono.empty();}
@@ -86,7 +86,7 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
                                     crash.setPharmacyName(command.pharmacyName());
                                     crash.setPharmacyCode(command.pharmacyCode());
                                     crash.setUsername(command.username());
-                                    crash.setStatus(Status.VALID.getCode());
+                                    crash.setStatus(STATUS.VALID.getCode());
                                     return crashRepository.save(crash);
                                 })
                                 .collectList()
@@ -106,11 +106,11 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
                                             .excess(excess)
                                             .pharmacyCode(command.pharmacyCode())
                                             .pharmacyName(command.pharmacyName())
-                                            .status(Status.VALID.getCode())
-                                            .logCreatedAt(LogCreated.AT())
-                                            .logCreatedDate(LogCreated.DATE())
-                                            .logCreatedMonth(LogCreated.MONTH())
-                                            .logCreatedYear(LogCreated.YEAR())
+                                            .status(STATUS.VALID.getCode())
+                                            .logCreatedAt(LOGCREATED.AT())
+                                            .logCreatedDate(LOGCREATED.DATE())
+                                            .logCreatedMonth(LOGCREATED.MONTH())
+                                            .logCreatedYear(LOGCREATED.YEAR())
                                             .build();
                                     return template.insert(closure).thenReturn(savedCrashes.get(0));
                                 }));

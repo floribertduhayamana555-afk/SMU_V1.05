@@ -1,6 +1,6 @@
 package com.smu.league.invoice.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.invoice.core.payload.InvoicePayload;
 import com.smu.league.invoice.query.api.repository.InvoiceRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class InvoicePayloadImpl implements InvoicePayload {
                 return Mono.just("I1E1000000000");
             }
             return invoiceRepository.findByCodeDesc().next()
-                    .map(last -> Code.generateInvoiceCode(last.getInvoiceCode()))
+                    .map(last -> CODE.generateInvoiceCode(last.getInvoiceCode()))
                     .defaultIfEmpty("I1E1000000000");
         });
     }

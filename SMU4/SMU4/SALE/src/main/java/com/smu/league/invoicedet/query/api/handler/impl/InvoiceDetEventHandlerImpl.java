@@ -1,8 +1,8 @@
 package com.smu.league.invoicedet.query.api.handler.impl;
 import com.smu.league.feign.cmd.CrashCreatedCommand;
 import com.smu.league.feign.cmd.UpdateStockCommand;
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.exception.response.StockSellException;
 import com.smu.league.feign.query.query.GetByCodeQuery;
@@ -74,15 +74,15 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
                                                             .pharmaCode(command.pharmaCode())
                                                             .pharmaName(command.pharmaName())
                                                             .username(command.username())
-                                                            .status(Status.ENABLE.getCode())
-                                                            .recordDate(command.recordDate() != null ? command.recordDate() : LogCreated.DATE())
+                                                            .status(STATUS.ENABLE.getCode())
+                                                            .recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE())
                                                             .price(detCommand.price())
                                                             .qty(detCommand.qty())
                                                             .amount(detCommand.price() * detCommand.qty())
-                                                            .logCreatedDate(LogCreated.DATE())
-                                                            .logCreatedAt(LogCreated.AT())
-                                                            .logCreatedMonth(LogCreated.MONTH())
-                                                            .logCreatedYear(LogCreated.YEAR())
+                                                            .logCreatedDate(LOGCREATED.DATE())
+                                                            .logCreatedAt(LOGCREATED.AT())
+                                                            .logCreatedMonth(LOGCREATED.MONTH())
+                                                            .logCreatedYear(LOGCREATED.YEAR())
                                                             .drugName(detCommand.drugName())
                                                             .drugCode(detCommand.drugCode())
                                                             .build();
@@ -100,20 +100,20 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
                                             .invoiceCode(invoiceCode)
                                             .pharmaCode(command.pharmaCode())
                                             .pharmaName(command.pharmaName())
-                                            .status(Status.ENABLE.getCode())
-                                            .recordDate(command.recordDate() != null ? command.recordDate() : LogCreated.DATE())
+                                            .status(STATUS.ENABLE.getCode())
+                                            .recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE())
                                             .amount(savedDets.stream().mapToDouble(InvoiceDet::getAmount).sum())
                                             .qty((long) savedDets.size())
                                             .username(command.username())
-                                            .logCreatedDate(LogCreated.DATE())
-                                            .logCreatedAt(LogCreated.AT())
-                                            .logCreatedMonth(LogCreated.MONTH())
-                                            .logCreatedYear(LogCreated.YEAR())
+                                            .logCreatedDate(LOGCREATED.DATE())
+                                            .logCreatedAt(LOGCREATED.AT())
+                                            .logCreatedMonth(LOGCREATED.MONTH())
+                                            .logCreatedYear(LOGCREATED.YEAR())
                                             .build();
 
 
                                     CrashCreatedCommand crashCreatedCommand = new CrashCreatedCommand(
-                                            "Vente"+"-"+LogCreated.AT(),
+                                            "Vente"+"-"+ LOGCREATED.AT(),
                                             savedDets.stream().mapToDouble(InvoiceDet::getAmount).sum(),
                                             command.pharmaCode(),
                                             command.pharmaName(),

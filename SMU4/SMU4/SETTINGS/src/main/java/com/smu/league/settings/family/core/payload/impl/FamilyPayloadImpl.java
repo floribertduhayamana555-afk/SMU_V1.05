@@ -1,6 +1,6 @@
 package com.smu.league.settings.family.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.family.cmd.api.command.FamilyCreatedCommand;
 import com.smu.league.settings.family.cmd.api.command.FamilyUpdatedCommand;
 import com.smu.league.settings.family.core.payload.FamilyPayload;
@@ -55,7 +55,7 @@ public class FamilyPayloadImpl implements FamilyPayload {
             }
             return familyRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateFamilyCode(last.getFamilyCode()))
+                    .map(last -> CODE.generateFamilyCode(last.getFamilyCode()))
                     .defaultIfEmpty("F1Y1000000000");
         });
     }

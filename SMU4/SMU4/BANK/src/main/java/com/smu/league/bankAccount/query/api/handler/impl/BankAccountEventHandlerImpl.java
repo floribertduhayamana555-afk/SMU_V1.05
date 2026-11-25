@@ -6,8 +6,8 @@ import com.smu.league.bankAccount.core.model.BankAccount;
 import com.smu.league.bankAccount.core.payload.BankAccountPayload;
 import com.smu.league.bankAccount.query.api.handler.BankAccountEventHandler;
 import com.smu.league.bankAccount.query.api.repository.BankAccountRepository;
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Component;
@@ -33,11 +33,11 @@ public class BankAccountEventHandlerImpl implements BankAccountEventHandler {
                     .address(command.address())
                     .ownerFullname(command.ownerFullname())
                     .amount(command.amount())
-                    .status(Status.ENABLE.getCode())
-                    .logCreatedAt(LogCreated.AT())
-                    .logCreatedDate(LogCreated.DATE())
-                    .logCreatedMonth(LogCreated.MONTH())
-                    .logCreatedYear(LogCreated.YEAR())
+                    .status(STATUS.ENABLE.getCode())
+                    .logCreatedAt(LOGCREATED.AT())
+                    .logCreatedDate(LOGCREATED.DATE())
+                    .logCreatedMonth(LOGCREATED.MONTH())
+                    .logCreatedYear(LOGCREATED.YEAR())
                     .build();
             return template.insert(bankAccount);
         });

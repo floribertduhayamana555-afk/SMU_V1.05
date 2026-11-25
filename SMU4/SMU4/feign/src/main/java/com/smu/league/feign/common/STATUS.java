@@ -1,14 +1,19 @@
 package com.smu.league.feign.common;
 
-public enum PaymentStatus {
-    PAID("01", "PAID"),
-    PENDIND("00", "PENDIND"),
-    CANCELED("02","CANCELED");
+public enum STATUS {
+
+    DISABLE("00", "Disabled"),
+    ENABLE("01", "Enabled"),
+    DELETE("02","Deleted"),
+    ANNULLE("03","Annulle"),
+    INVALID("04","Invalid"),
+    VALID("05","Valid");
+
 
     private final String code;
     private final String name;
 
-    PaymentStatus(String code, String name) {
+    STATUS(String code, String name) {
         this.code = code;
         this.name = name;
     }

@@ -1,8 +1,8 @@
 package com.smu.league.operations.operation.query.api.handler.impl;
 
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.exception.ResourceNotFoundException;
 import com.smu.league.operations.operation.cmd.api.command.UpdateStatusCommand;
 import com.smu.league.operations.operation.cmd.api.command.CreateOperationCommand;
@@ -41,11 +41,11 @@ public class OperationEventHandlerImpl implements OperationEventHandler {
                     .pharmaCode(command.pharmaCode())
                     .pharmaName(command.pharmaName())
                     .username(command.username())
-                    .status(Status.ENABLE.getCode())
-                    .createdDate(LogCreated.DATE())
-                    .createdAt(LogCreated.AT())
-                    .createdMonth(LogCreated.MONTH())
-                    .createdYear(LogCreated.YEAR())
+                    .status(STATUS.ENABLE.getCode())
+                    .createdDate(LOGCREATED.DATE())
+                    .createdAt(LOGCREATED.AT())
+                    .createdMonth(LOGCREATED.MONTH())
+                    .createdYear(LOGCREATED.YEAR())
                     .build();
             return template.insert(operation)
                     .doOnSuccess(saved -> log.info("Operation created: {}", saved.getOperationCode()))
@@ -79,7 +79,7 @@ public class OperationEventHandlerImpl implements OperationEventHandler {
         return operationRepository.findByOperationCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Incident", "code", command.code())))
                 .flatMap(existing -> {
-                    existing.setStatus(Status.DISABLE.getCode());
+                    existing.setStatus(STATUS.DISABLE.getCode());
                     return operationRepository.save(existing);
                 })
                 .doOnSuccess(saved -> log.info("Incident enabled: {}", saved.getNewValue()))
@@ -93,7 +93,7 @@ public class OperationEventHandlerImpl implements OperationEventHandler {
         return operationRepository.findByOperationCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Incident", "code", command.code())))
                 .flatMap(existing -> {
-                    existing.setStatus(Status.ENABLE.getCode());
+                    existing.setStatus(STATUS.ENABLE.getCode());
                     return operationRepository.save(existing);
                 })
                 .doOnSuccess(saved -> log.info("Incident enabled: {}", saved.getNewValue()))

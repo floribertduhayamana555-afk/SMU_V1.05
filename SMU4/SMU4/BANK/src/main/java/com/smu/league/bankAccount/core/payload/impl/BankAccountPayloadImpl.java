@@ -4,7 +4,7 @@ import com.smu.league.bankAccount.cmd.api.command.BankAccountCreatedCommand;
 import com.smu.league.bankAccount.cmd.api.command.BankAccountUpdatedCommand;
 import com.smu.league.bankAccount.core.payload.BankAccountPayload;
 import com.smu.league.bankAccount.query.api.repository.BankAccountRepository;
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
@@ -51,7 +51,7 @@ public class BankAccountPayloadImpl implements BankAccountPayload {
                 return Mono.just("B1K1000000000");}
             return bankAccountRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateBankAccountCode(last.getBankAccountCode()))
+                    .map(last -> CODE.generateBankAccountCode(last.getBankAccountCode()))
                     .defaultIfEmpty("B1K1000000000");
         });
     }

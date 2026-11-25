@@ -6,8 +6,8 @@ import com.smu.league.bankAccountDeposit.core.model.BankAccountDeposit;
 import com.smu.league.bankAccountDeposit.core.payload.BankAccountDepositPayload;
 import com.smu.league.bankAccountDeposit.query.api.handler.BankAccountDepositEventHandler;
 import com.smu.league.bankAccountDeposit.query.api.repository.BankAccountDepositRepository;
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Component;
@@ -35,11 +35,11 @@ public class BankAccountDepositEventHandlerImpl implements BankAccountDepositEve
                     .username(command.username())
                     .issuedAt(command.issuedAt())
                     .transactionNo(command.transactionNo())
-                    .status(Status.ENABLE.getCode())
-                    .logCreatedAt(LogCreated.AT())
-                    .logCreatedDate(LogCreated.DATE())
-                    .logCreatedMonth(LogCreated.MONTH())
-                    .logCreatedYear(LogCreated.YEAR())
+                    .status(STATUS.ENABLE.getCode())
+                    .logCreatedAt(LOGCREATED.AT())
+                    .logCreatedDate(LOGCREATED.DATE())
+                    .logCreatedMonth(LOGCREATED.MONTH())
+                    .logCreatedYear(LOGCREATED.YEAR())
                     .build();
             return template.insert(bankAccountDeposit);
         });

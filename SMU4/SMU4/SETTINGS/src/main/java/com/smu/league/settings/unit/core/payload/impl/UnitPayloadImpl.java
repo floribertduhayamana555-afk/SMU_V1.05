@@ -1,6 +1,6 @@
 package com.smu.league.settings.unit.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.unit.cmd.api.command.UnitCreatedCommand;
 import com.smu.league.settings.unit.cmd.api.command.UnitUpdatedCommand;
 import com.smu.league.settings.unit.core.payload.UnitPayload;
@@ -52,7 +52,7 @@ public class UnitPayloadImpl implements UnitPayload {
             }
             return unitRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateUnitCode(last.getUnitCode()))
+                    .map(last -> CODE.generateUnitCode(last.getUnitCode()))
                     .defaultIfEmpty("U1T1000000000");
         });
     }

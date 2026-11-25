@@ -2,7 +2,7 @@ package com.smu.league.user.core.payload.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 //import com.smu.league.feign.core.dto.FieldsValidatorResponse;
 
 import com.smu.league.feign.core.dto.FieldsValidatorResponse;
@@ -46,7 +46,7 @@ public class UserPayloadImpl implements UserPayload {
 			if (count == 0) {
 				return Mono.just("U1R1000000000");
 			}
-			return userRepository.findByUserCodeDesc().next().map(last -> Code.generateUserCode(last.getUserCode())).defaultIfEmpty("U1R1000000000");
+			return userRepository.findByUserCodeDesc().next().map(last -> CODE.generateUserCode(last.getUserCode())).defaultIfEmpty("U1R1000000000");
 		});
 	}
 

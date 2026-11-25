@@ -1,8 +1,8 @@
 package com.smu.league.operations.incident.query.api.handler.impl;
 
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.exception.ResourceNotFoundException;
 import com.smu.league.operations.incident.cmd.api.command.CreateIncidentCommand;
 import com.smu.league.operations.incident.cmd.api.command.UpdateIncidentCommand;
@@ -31,7 +31,7 @@ public class IncidentEventHandlerImpl implements IncidentEventHandler {
     @Override
     public Mono<Incident> create(CreateIncidentCommand command) {
         return incidentPayload.getCode().flatMap(code -> {
-            Incident incident = Incident.builder().incidentId(UUID.randomUUID().toString()).incidentCode(code).incidentName(command.incidentName()).productCode(command.productCode()).productName(command.productName()).price(command.price()).qty(command.qty()).amount(command.price() * command.qty()).purchaseCode(command.purchaseCode()).recordDate(command.recordDate()).pharmaCode(command.pharmaCode()).pharmaName(command.pharmaName()).username(command.username()).status(Status.ENABLE.getCode()).createdDate(LogCreated.DATE()).createdAt(LogCreated.AT()).createdMonth(LogCreated.MONTH()).createdYear(LogCreated.YEAR()).build();
+            Incident incident = Incident.builder().incidentId(UUID.randomUUID().toString()).incidentCode(code).incidentName(command.incidentName()).productCode(command.productCode()).productName(command.productName()).price(command.price()).qty(command.qty()).amount(command.price() * command.qty()).purchaseCode(command.purchaseCode()).recordDate(command.recordDate()).pharmaCode(command.pharmaCode()).pharmaName(command.pharmaName()).username(command.username()).status(STATUS.ENABLE.getCode()).createdDate(LOGCREATED.DATE()).createdAt(LOGCREATED.AT()).createdMonth(LOGCREATED.MONTH()).createdYear(LOGCREATED.YEAR()).build();
             return template.insert(incident).doOnSuccess(saved -> log.info("Incident created: {}", saved.getIncidentCode())).doOnError(err -> log.error("Error creating incident: {}", err.getMessage()));
         });
     }
@@ -58,7 +58,7 @@ public class IncidentEventHandlerImpl implements IncidentEventHandler {
     @Override
     public Mono<Incident> disable(UpdateStatusCommand command) {
         return incidentRepository.findByIncidentCode(command.code()).switchIfEmpty(Mono.error(new ResourceNotFoundException("Incident", "code", command.code()))).flatMap(existing -> {
-            existing.setStatus(Status.DISABLE.getCode());
+            existing.setStatus(STATUS.DISABLE.getCode());
             return incidentRepository.save(existing);
         }).doOnSuccess(saved -> log.info("Incident disabled: {}", saved.getIncidentCode())).doOnError(err -> log.error("Error updating incident: {}", err.getMessage()));
     }
@@ -66,7 +66,7 @@ public class IncidentEventHandlerImpl implements IncidentEventHandler {
     @Override
     public Mono<Incident> enable(UpdateStatusCommand command) {
         return incidentRepository.findByIncidentCode(command.code()).switchIfEmpty(Mono.error(new ResourceNotFoundException("Incident", "code", command.code()))).flatMap(existing -> {
-            existing.setStatus(Status.ENABLE.getCode());
+            existing.setStatus(STATUS.ENABLE.getCode());
             return incidentRepository.save(existing);
         }).doOnSuccess(saved -> log.info("Incident enabled: {}", saved.getIncidentCode())).doOnError(err -> log.error("Error updating incident: {}", err.getMessage()));
     }

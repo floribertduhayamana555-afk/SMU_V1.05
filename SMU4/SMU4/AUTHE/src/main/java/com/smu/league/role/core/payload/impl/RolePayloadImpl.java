@@ -1,6 +1,6 @@
 package com.smu.league.role.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.role.cmd.api.command.RoleCreatedCommand;
@@ -29,7 +29,7 @@ public class RolePayloadImpl implements RolePayload {
             if (count == 0) {
                 return Mono.just("R1E1000000000");
             }
-            return roleRepository.findByRoleCodeDesc().next().map(last -> Code.generateRoleCode(last.getRoleCode())).defaultIfEmpty("R1E1000000000");
+            return roleRepository.findByRoleCodeDesc().next().map(last -> CODE.generateRoleCode(last.getRoleCode())).defaultIfEmpty("R1E1000000000");
         });
     }
 

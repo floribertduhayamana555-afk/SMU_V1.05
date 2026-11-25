@@ -1,6 +1,6 @@
 package com.smu.league.settings.pharmacy.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyCreatedCommand;
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedCommand;
 import com.smu.league.settings.pharmacy.core.payload.PharmacyPayload;
@@ -52,7 +52,7 @@ public class PharmacyPayloadImpl implements PharmacyPayload {
             }
             return pharmacyRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generatePharmacyCode(last.getPharmacyCode()))
+                    .map(last -> CODE.generatePharmacyCode(last.getPharmacyCode()))
                     .defaultIfEmpty("P1Y1000000000");
         });
     }

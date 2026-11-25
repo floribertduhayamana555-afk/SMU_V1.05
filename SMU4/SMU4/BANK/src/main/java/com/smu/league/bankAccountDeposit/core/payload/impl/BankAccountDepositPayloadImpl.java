@@ -4,7 +4,7 @@ import com.smu.league.bankAccountDeposit.core.payload.BankAccountDepositPayload;
 import com.smu.league.bankAccountDeposit.cmd.api.command.BankAccountDepositCreatedCommand;
 import com.smu.league.bankAccountDeposit.cmd.api.command.BankAccountDepositUpdatedCommand;
 import com.smu.league.bankAccountDeposit.query.api.repository.BankAccountDepositRepository;
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
@@ -51,7 +51,7 @@ public class BankAccountDepositPayloadImpl implements BankAccountDepositPayload 
                 return Mono.just("B1T1000000000");}
             return bankAccountDepositRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateBankAccountDepositCode(last.getBankAccountDepositCode()))
+                    .map(last -> CODE.generateBankAccountDepositCode(last.getBankAccountDepositCode()))
                     .defaultIfEmpty("B1T1000000000");
         });
     }

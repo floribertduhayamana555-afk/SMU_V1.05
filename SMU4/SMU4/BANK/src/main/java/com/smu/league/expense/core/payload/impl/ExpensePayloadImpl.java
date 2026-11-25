@@ -1,6 +1,6 @@
 package com.smu.league.expense.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.expense.cmd.api.command.ExpenseCreatedCommand;
 import com.smu.league.expense.cmd.api.command.ExpenseUpdatedCommand;
 import com.smu.league.expense.core.payload.ExpensePayload;
@@ -46,7 +46,7 @@ public class ExpensePayloadImpl implements ExpensePayload {
                 return Mono.just("E1E1000000000");}
             return expenseRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateExpenseCode(last.getExpenseCode()))
+                    .map(last -> CODE.generateExpenseCode(last.getExpenseCode()))
                     .defaultIfEmpty("E1E1000000000");
         });
     }

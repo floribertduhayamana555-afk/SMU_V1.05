@@ -1,6 +1,6 @@
 package com.smu.league.obr.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.obr.cmd.api.command.ObrCreatedCommand;
 import com.smu.league.obr.cmd.api.command.ObrUpdatedCommand;
 import com.smu.league.obr.core.payload.ObrPayload;
@@ -51,7 +51,7 @@ public class ObrPayloadImpl implements ObrPayload {
                 return Mono.just("O1R1000000000");}
             return obrRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateObrCode(last.getObrCode()))
+                    .map(last -> CODE.generateObrCode(last.getObrCode()))
                     .defaultIfEmpty("O1R1000000000");
         });
     }

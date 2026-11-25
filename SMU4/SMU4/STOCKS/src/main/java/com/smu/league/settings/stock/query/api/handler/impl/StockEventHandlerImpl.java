@@ -3,8 +3,8 @@ import com.smu.league.feign.cmd.CreateIncidentCommand;
 import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.cmd.UpdateStatusCommand;
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.feign.exception.ResourceNotFoundException;
@@ -45,17 +45,17 @@ public class StockEventHandlerImpl implements StockEventHandler {
                             .stockCode(generatedCode)
                             .pharmaCode(command.pharmaCode())
                             .pharmaName(command.pharmaName())
-                            .status( Status.ENABLE.getCode())
-                            .recordDate(command.recordDate() != null ? command.recordDate() : LogCreated.DATE())
+                            .status( STATUS.ENABLE.getCode())
+                            .recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE())
                             .amount(command.price())
                             .qty(command.qty())
                             .expiration(command.expiration())
                             .productCode(command.productCode())
                             .productName(command.productName())
-                            .createdDate(LogCreated.DATE())
-                            .createdAt(LogCreated.AT())
-                            .createdMonth(LogCreated.MONTH())
-                            .createdYear(LogCreated.YEAR())
+                            .createdDate(LOGCREATED.DATE())
+                            .createdAt(LOGCREATED.AT())
+                            .createdMonth(LOGCREATED.MONTH())
+                            .createdYear(LOGCREATED.YEAR())
                             .build();
                     return template.insert(entity)
                             .doOnSuccess(saved -> log.info("Stock created: {}", saved.getStockId()))
@@ -71,8 +71,8 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .findByPharmaCodeAndProductCodeAndStatusAndExpirationGreaterThanEqual(
                         command.pharmaCode(),
                         command.drugCode(),
-                        Status.ENABLE.getCode(),
-                        LogCreated.DATE()
+                        STATUS.ENABLE.getCode(),
+                        LOGCREATED.DATE()
                 )
                 // 2. On trie par date d'expiration (FEFO : First Expired, First Out)
                 .sort(Comparator.comparing(Stock::getExpiration))
@@ -103,7 +103,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
                             "Sale",
                             String.valueOf(existing.getQty()),
                             String.valueOf(command.qty()),
-                            LogCreated.AT(),
+                            LOGCREATED.AT(),
                             existing.getPharmaCode(),
                             existing.getPharmaName(),
                             command.username()
@@ -175,7 +175,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
                             "Purchase",
                             String.valueOf(existing.getQty()),
                             String.valueOf(command.qty()),
-                            LogCreated.AT(),
+                            LOGCREATED.AT(),
                             existing.getPharmaCode(),
                             existing.getPharmaName(),
                             "Jewe");
@@ -188,7 +188,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
     @Override
     public Mono<Void> validateExpired(UpdateStockCommand command) {
         return stockRepository.findByPharmaCodeAndProductCodeAndStatusAndExpirationLessThanEqual(
-                        command.pharmaCode(), command.drugCode(), Status.ENABLE.getCode(), LogCreated.DATE())
+                        command.pharmaCode(), command.drugCode(), STATUS.ENABLE.getCode(), LOGCREATED.DATE())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(
                         "Stock", "drugCode", command.drugCode())))
                 .flatMap(existing -> {
@@ -196,7 +196,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
                             "Purchase",
                             String.valueOf(existing.getQty()),
                             "0",
-                            LogCreated.AT(),
+                            LOGCREATED.AT(),
                             existing.getPharmaCode(),
                             existing.getPharmaName(),
                             "Jewe");
@@ -207,7 +207,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
                              existing.getAmount(),
                             existing.getQty(),
                             existing.getQty() * existing.getAmount(),
-                            LogCreated.AT(),
+                            LOGCREATED.AT(),
                             existing.getPharmaCode(),
                             existing.getPharmaName(),
                             command.username());
@@ -224,7 +224,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
         return stockRepository.findByStockCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.code())))
                 .flatMap(existing -> {
-                    existing.setStatus(Status.DISABLE.getCode());
+                    existing.setStatus(STATUS.DISABLE.getCode());
                     return repository.save(existing);
                 })
                 .doOnSuccess(saved -> log.info(" enabled: {}", saved.getProductName()))
@@ -238,7 +238,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
         return stockRepository.findByPharmaCodeAndProductCodeAndStatusAndExpirationGreaterThanEqual(
                         command.pharmaCode(),
                         command.drugCode(),
-                        Status.ENABLE.getCode(),
+                        STATUS.ENABLE.getCode(),
                         command.expiration()
                 )
                 // ✅ On récupère le premier lot trouvé pour éviter l'erreur "non unique result"
@@ -273,7 +273,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
         return stockRepository.findByStockCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.code())))
                 .flatMap(existing -> {
-                    existing.setStatus(Status.ENABLE.getCode());
+                    existing.setStatus(STATUS.ENABLE.getCode());
                     return repository.save(existing);
                 })
                 .doOnSuccess(saved -> log.info(" enabled: {}", saved.getProductName()))

@@ -1,8 +1,8 @@
 package com.smu.league.purchase.purchaseinvoicedet.query.api.handler.impl;
 
 import com.smu.league.feign.cmd.CreateStockCommand;
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.exception.ResourceNotFoundException;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
@@ -59,18 +59,18 @@ public class PurchaseDetEventHandlerImpl implements PurchaseDetEventHandler {
                                                             .pharmaCode(command.pharmaCode())
                                                             .pharmaName(command.pharmaName())
                                                             .issuedBy(command.username())
-                                                            .status(Status.ENABLE.getCode())
-                                                            .recordDate(command.recordDate() != null ? command.recordDate() : LogCreated.DATE())
+                                                            .status(STATUS.ENABLE.getCode())
+                                                            .recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE())
                                                             .pa(detCommand.price())
                                                             .qty(detCommand.qty())
                                                             .amount(detCommand.price() * detCommand.qty())
-                                                            .logCreatedDate(LogCreated.DATE())
-                                                            .logCreatedAt(LogCreated.AT())
-                                                            .logCreatedMonth(LogCreated.MONTH())
-                                                            .logCreatedYear(LogCreated.YEAR())
+                                                            .logCreatedDate(LOGCREATED.DATE())
+                                                            .logCreatedAt(LOGCREATED.AT())
+                                                            .logCreatedMonth(LOGCREATED.MONTH())
+                                                            .logCreatedYear(LOGCREATED.YEAR())
                                                             .invoiceNumber(command.invoiceNumber())
                                                             .invoiceDate(command.invoiceDate())
-                                                            .lot(detCommand.lot()+"_"+LogCreated.ATasCODE())
+                                                            .lot(detCommand.lot()+"_"+ LOGCREATED.ATasCODE())
                                                             .supplierCode(command.supplierCode())
                                                             .supplierName(command.supplierName())
                                                             .drugName(detCommand.productName())
@@ -101,7 +101,7 @@ public class PurchaseDetEventHandlerImpl implements PurchaseDetEventHandler {
                                                                         detCommand.productName(),
                                                                         detCommand.qty(),
                                                                         detCommand.price(),
-                                                                        command.recordDate() != null ? command.recordDate() : LogCreated.DATE(),
+                                                                        command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE(),
                                                                         command.pharmaCode(),
                                                                         command.pharmaName(),
                                                                         detCommand.expiration()
@@ -127,15 +127,15 @@ public class PurchaseDetEventHandlerImpl implements PurchaseDetEventHandler {
                                             .purchaseCode(purchaseCode)
                                             .pharmaCode(command.pharmaCode())
                                             .pharmaName(command.pharmaName())
-                                            .status(Status.ENABLE.getCode())
-                                            .recordDate(command.recordDate() != null ? command.recordDate() : LogCreated.DATE())
+                                            .status(STATUS.ENABLE.getCode())
+                                            .recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE())
                                             .price(savedDets.stream().mapToDouble(PurchaseDet::getAmount).sum())
                                             .qty((long) savedDets.size())
                                             .username(command.username())
-                                            .logCreatedDate(LogCreated.DATE())
-                                            .logCreatedAt(LogCreated.AT())
-                                            .logCreatedMonth(LogCreated.MONTH())
-                                            .logCreatedYear(LogCreated.YEAR())
+                                            .logCreatedDate(LOGCREATED.DATE())
+                                            .logCreatedAt(LOGCREATED.AT())
+                                            .logCreatedMonth(LOGCREATED.MONTH())
+                                            .logCreatedYear(LOGCREATED.YEAR())
                                             .invoiceDate(command.invoiceDate())
                                             .supplierCode(command.supplierCode())
                                             .supplierName(command.supplierName())

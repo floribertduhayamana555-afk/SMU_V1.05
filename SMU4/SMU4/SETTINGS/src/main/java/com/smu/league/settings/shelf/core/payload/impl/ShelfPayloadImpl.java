@@ -1,6 +1,6 @@
 package com.smu.league.settings.shelf.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.shelf.cmd.api.command.ShelfCreatedCommand;
 import com.smu.league.settings.shelf.cmd.api.command.ShelfUpdatedCommand;
 import com.smu.league.settings.shelf.core.payload.ShelfPayload;
@@ -52,7 +52,7 @@ public class ShelfPayloadImpl implements ShelfPayload {
             }
             return shelfRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateShelfCode(last.getShelfCode()))
+                    .map(last -> CODE.generateShelfCode(last.getShelfCode()))
                     .defaultIfEmpty("S1F1000000000");
         });
     }

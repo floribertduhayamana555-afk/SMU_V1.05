@@ -1,6 +1,6 @@
 package com.smu.league.settings.stock.query.api.handler.impl;
 
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 
@@ -49,7 +49,7 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
         return stockRepository
                 .findByProductCodeAndStatusAndExpirationGreaterThanEqual(
                         query.code(),
-                        Status.ENABLE.getCode(),
+                        STATUS.ENABLE.getCode(),
                         today)
                 .next()
                 .map(this::toResponse);

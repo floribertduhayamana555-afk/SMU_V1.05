@@ -3,9 +3,9 @@ package com.smu.league.feign.common;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public final class LogCreated {
+public final class LOGCREATED {
 
-    private LogCreated() {}
+    private LOGCREATED() {}
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter MONTH_FMT = DateTimeFormatter.ofPattern("MM");

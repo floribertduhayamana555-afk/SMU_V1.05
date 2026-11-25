@@ -1,6 +1,6 @@
 package com.smu.league.invoice.query.api.handler.impl;
 import com.smu.league.feign.cmd.UpdateStatusCommand;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.exception.ResourceNotFoundException;
 import com.smu.league.invoice.core.model.Invoice;
 import com.smu.league.invoice.query.api.handler.InvoiceEventHandler;
@@ -21,7 +21,7 @@ public class InvoiceEventHandlerImpl implements InvoiceEventHandler {
         return invoiceRepository.findByInvoiceCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Incident", "code", command.code())))
                 .flatMap(existing -> {
-                    existing.setStatus(Status.DISABLE.getCode());
+                    existing.setStatus(STATUS.DISABLE.getCode());
                     return invoiceRepository.save(existing);
                 })
                 .doOnSuccess(saved -> log.info("Incident enabled: {}", saved.getAmount()))
@@ -33,7 +33,7 @@ public class InvoiceEventHandlerImpl implements InvoiceEventHandler {
         return invoiceRepository.findByInvoiceCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Incident", "code", command.code())))
                 .flatMap(existing -> {
-                    existing.setStatus(Status.ENABLE.getCode());
+                    existing.setStatus(STATUS.ENABLE.getCode());
                     return invoiceRepository.save(existing);
                 })
                 .doOnSuccess(saved -> log.info("Incident enabled: {}", saved.getAmount()))

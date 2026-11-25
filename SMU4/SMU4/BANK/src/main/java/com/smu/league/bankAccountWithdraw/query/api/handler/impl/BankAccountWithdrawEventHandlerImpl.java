@@ -6,8 +6,8 @@ import com.smu.league.bankAccountWithdraw.core.model.BankAccountWithdraw;
 import com.smu.league.bankAccountWithdraw.core.payload.BankAccountWithdrawPayload;
 import com.smu.league.bankAccountWithdraw.query.api.handler.BankAccountWithdrawEventHandler;
 import com.smu.league.bankAccountWithdraw.query.api.repository.BankAccountWithdrawRepository;
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Component;
@@ -35,11 +35,11 @@ public class BankAccountWithdrawEventHandlerImpl implements BankAccountWithdrawE
                     .username(command.username())
                     .issuedAt(command.issued())
                     .transactionNo(command.transactionNo())
-                    .status(Status.ENABLE.getCode())
-                    .logCreatedAt(LogCreated.AT())
-                    .logCreatedDate(LogCreated.DATE())
-                    .logCreatedMonth(LogCreated.MONTH())
-                    .logCreatedYear(LogCreated.YEAR())
+                    .status(STATUS.ENABLE.getCode())
+                    .logCreatedAt(LOGCREATED.AT())
+                    .logCreatedDate(LOGCREATED.DATE())
+                    .logCreatedMonth(LOGCREATED.MONTH())
+                    .logCreatedYear(LOGCREATED.YEAR())
                     .build();
             return template.insert(bankAccountWithdraw);
         });

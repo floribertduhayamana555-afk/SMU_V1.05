@@ -1,6 +1,6 @@
 package com.smu.league.settings.packge.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.packge.cmd.api.command.PackgeCreatedCommand;
 import com.smu.league.settings.packge.cmd.api.command.PackgeUpdatedCommand;
 import com.smu.league.settings.packge.core.payload.PackgePayload;
@@ -52,7 +52,7 @@ public class PackgePayloadImpl implements PackgePayload {
             }
             return packageRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generatePackageCode(last.getPackageCode()))
+                    .map(last -> CODE.generatePackageCode(last.getPackageCode()))
                     .defaultIfEmpty("P1E1000000000");
         });
     }

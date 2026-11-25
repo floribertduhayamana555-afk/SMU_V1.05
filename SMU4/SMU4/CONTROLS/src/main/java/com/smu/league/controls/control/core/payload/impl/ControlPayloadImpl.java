@@ -1,6 +1,6 @@
 package com.smu.league.controls.control.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.controls.control.cmd.api.command.ControlCreatedCommand;
 import com.smu.league.controls.control.cmd.api.command.ControlUpdatedCommand;
 import com.smu.league.controls.control.core.payload.ControlPayload;
@@ -51,7 +51,7 @@ public class ControlPayloadImpl implements ControlPayload {
                 return Mono.just("C1L1000000000");}
             return controlRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateControlCode(last.getControlCode()))
+                    .map(last -> CODE.generateControlCode(last.getControlCode()))
                     .defaultIfEmpty("C1L1000000000");
         });
     }

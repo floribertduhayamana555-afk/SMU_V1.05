@@ -1,6 +1,6 @@
 package com.smu.league.settings.drug.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.drug.cmd.api.command.DrugCreatedCommand;
 import com.smu.league.settings.drug.cmd.api.command.DrugUpdatedCommand;
 import com.smu.league.settings.drug.core.payload.DrugPayload;
@@ -52,7 +52,7 @@ public class DrugPayloadImpl implements DrugPayload {
             }
             return drugRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateDrugCode(last.getDrugCode()))
+                    .map(last -> CODE.generateDrugCode(last.getDrugCode()))
                     .defaultIfEmpty("D1D1000000000");
         });
     }

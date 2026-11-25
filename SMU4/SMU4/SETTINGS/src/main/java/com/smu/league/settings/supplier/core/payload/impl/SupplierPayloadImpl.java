@@ -1,6 +1,6 @@
 package com.smu.league.settings.supplier.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.supplier.cmd.api.command.SupplierCreatedCommand;
 import com.smu.league.settings.supplier.cmd.api.command.SupplierUpdatedCommand;
 import com.smu.league.settings.supplier.core.payload.SupplierPayload;
@@ -52,7 +52,7 @@ public class SupplierPayloadImpl implements SupplierPayload {
             }
             return supplierRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generateSupplierCode(last.getSupplierCode()))
+                    .map(last -> CODE.generateSupplierCode(last.getSupplierCode()))
                     .defaultIfEmpty("S1R1000000000");
         });
     }

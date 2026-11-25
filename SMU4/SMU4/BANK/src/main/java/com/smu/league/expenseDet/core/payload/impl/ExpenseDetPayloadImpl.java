@@ -1,6 +1,6 @@
 package com.smu.league.expenseDet.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.expenseDet.cmd.api.command.ExpenseDetUpdatedCommand;
 import com.smu.league.expenseDet.core.payload.ExpenseDetPayload;
 import com.smu.league.expenseDet.query.api.repository.ExpenseDetRepository;
@@ -44,7 +44,7 @@ public class ExpenseDetPayloadImpl implements ExpenseDetPayload {
     public Mono<String> getCode() {
         return expenseDetRepository.findByCodeDesc()
                 .next()
-                .map(last -> Code.generateExpenseDetCode(last.getExpenseDetCode()))
+                .map(last -> CODE.generateExpenseDetCode(last.getExpenseDetCode()))
                 .defaultIfEmpty("E1D1000000000");
     }
 }

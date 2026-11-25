@@ -1,6 +1,6 @@
 package com.smu.league.settings.type.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.type.cmd.api.command.TypeCreatedCommand;
 import com.smu.league.settings.type.cmd.api.command.TypeUpdatedCommand;
 import com.smu.league.settings.type.core.payload.TypePayload;
@@ -50,7 +50,7 @@ public class TypePayloadImpl implements TypePayload {
             if (count == 0) {
                 return Mono.just("T1E1000000000");
             }
-            return typeRepository.findByCodeDesc().next().map(last -> Code.generateTypeCode(last.getTypeCode())).defaultIfEmpty("T1E1000000000");
+            return typeRepository.findByCodeDesc().next().map(last -> CODE.generateTypeCode(last.getTypeCode())).defaultIfEmpty("T1E1000000000");
         });
     }
 }

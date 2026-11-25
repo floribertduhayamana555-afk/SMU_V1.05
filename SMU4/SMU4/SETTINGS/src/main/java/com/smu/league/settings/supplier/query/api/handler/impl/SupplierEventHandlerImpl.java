@@ -1,7 +1,7 @@
 package com.smu.league.settings.supplier.query.api.handler.impl;
 
-import com.smu.league.feign.common.LogCreated;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.settings.supplier.cmd.api.command.SupplierCreatedCommand;
 import com.smu.league.settings.supplier.cmd.api.command.SupplierUpdatedCommand;
 import com.smu.league.settings.supplier.core.model.Supplier;
@@ -40,11 +40,11 @@ public class SupplierEventHandlerImpl implements SupplierEventHandler {
                             .address(command.address())
                             .routeNo(command.routeNo())
                             .houseNo(command.houseNo())
-                            .status(Status.ENABLE.getCode())
-                            .logCreatedAt(LogCreated.AT())
-                            .logCreatedDate(LogCreated.DATE())
-                            .logCreatedMonth(LogCreated.MONTH())
-                            .logCreatedYear(LogCreated.YEAR())
+                            .status(STATUS.ENABLE.getCode())
+                            .logCreatedAt(LOGCREATED.AT())
+                            .logCreatedDate(LOGCREATED.DATE())
+                            .logCreatedMonth(LOGCREATED.MONTH())
+                            .logCreatedYear(LOGCREATED.YEAR())
                             .build();
 
                     return template.insert(supplier);

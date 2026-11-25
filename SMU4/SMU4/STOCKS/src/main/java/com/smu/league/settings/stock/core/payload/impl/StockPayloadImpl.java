@@ -1,6 +1,6 @@
 package com.smu.league.settings.stock.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 //import com.smu.league.settings.core.common.Status;
 //import com.smu.league.settings.core.common.api.PERISHABLE_TYPE;
 //import com.smu.league.settings.core.exception.ResourceNotFoundException;
@@ -8,7 +8,7 @@ import com.smu.league.feign.common.Code;
 //import com.smu.league.feign.query.GetValidByProductFromStockQuery;
 
 import com.smu.league.feign.common.PERISHABLE_TYPE;
-import com.smu.league.feign.common.Status;
+import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.exception.ResourceNotFoundException;
 import com.smu.league.feign.query.query.GetByProCodeAndPerisahableQuery;
 import com.smu.league.feign.query.query.GetValidByProductFromStockQuery;
@@ -41,14 +41,14 @@ public class StockPayloadImpl implements StockPayload {
                 return Mono.just("S1K1000000000");
             }
             return stockRepository.findTopByOrderByStockCodeDesc()
-                    .next().map(last -> Code.generateStockCode(last.getStockCode()))
+                    .next().map(last -> CODE.generateStockCode(last.getStockCode()))
                     .defaultIfEmpty("S1K1000000000");
         });
     }
 
     @Override
     public Flux<Boolean> verifyValidProductFromStock(GetValidByProductFromStockQuery query) {
-        return stockRepository.existsByProductCodeAndPharmaCodeAndStatusAndQtyGreaterThan(query.productCode(), query.villageCode(), Status.ENABLE.getCode(), query.qty()).flux().defaultIfEmpty(false);
+        return stockRepository.existsByProductCodeAndPharmaCodeAndStatusAndQtyGreaterThan(query.productCode(), query.villageCode(), STATUS.ENABLE.getCode(), query.qty()).flux().defaultIfEmpty(false);
     }
     @Override
     public Mono<Boolean> existsByProductCodeAndPerishableType(GetByProCodeAndPerisahableQuery query) {
@@ -61,7 +61,7 @@ public class StockPayloadImpl implements StockPayload {
         LocalDate today = LocalDate.now();
 
         return stockRepository.findByProductCodeAndPharmaCodeAndStatus(
-                        productCode, villageCode, Status.ENABLE.getCode())
+                        productCode, villageCode, STATUS.ENABLE.getCode())
                 .filter(s -> s.getQty() > 0)
                 // Filtrer les stocks NON périmés
                 .filter(s -> {
@@ -119,7 +119,7 @@ public class StockPayloadImpl implements StockPayload {
     @Override
     public Mono<Void> restoreStock(String productCode, String villageCode, double qtyToRestore) {
         return stockRepository.findByProductCodeAndPharmaCodeAndStatus(
-                        productCode, villageCode, Status.ENABLE.getCode())
+                        productCode, villageCode, STATUS.ENABLE.getCode())
                 .filter(s -> s.getQty() > 0)
                 .sort(Comparator.comparing(s ->
                         isNotApplicable(s.getExpiration()) ? "9999-12-31" : s.getExpiration()))

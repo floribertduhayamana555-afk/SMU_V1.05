@@ -1,6 +1,6 @@
 package com.smu.league.purchase.purchaseinvoice.core.payload.impl;
 
-import com.smu.league.feign.common.Code;
+import com.smu.league.feign.common.CODE;
 import com.smu.league.purchase.purchaseinvoice.core.payload.PurchasePayload;
 import com.smu.league.purchase.purchaseinvoice.query.api.repository.PurchaseRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ public class PurchasePayloadImpl implements PurchasePayload {
             }
             return purchaseRepository.findByCodeDesc()
                     .next()
-                    .map(last -> Code.generatePurchaseCode(last.getPurchaseCode()))
+                    .map(last -> CODE.generatePurchaseCode(last.getPurchaseCode()))
                     .defaultIfEmpty("P1R1000000000");
         });
     }
