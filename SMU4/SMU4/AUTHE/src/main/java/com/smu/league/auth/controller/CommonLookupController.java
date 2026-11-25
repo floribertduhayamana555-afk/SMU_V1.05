@@ -61,4 +61,10 @@ public class CommonLookupController {
         return ResponseEntity.ok(common1QueryHandler.getMonths());
     }
 
+    @Operation(summary = "Get expense types ")
+    @GetMapping(path = "get-expense-types", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LookupCommonResponse> expenseTypes() {
+        return ResponseEntity.ok(common1QueryHandler.getExpenseType());
+    }
+
 }
