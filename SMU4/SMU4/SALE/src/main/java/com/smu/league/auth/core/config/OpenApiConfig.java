@@ -18,10 +18,10 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI openAPI() {
         var devServer = new Server();
-        devServer.setUrl("http://10.10.10.14:6005");
+        devServer.setUrl("http://10.186.187.113:6005");
         devServer.setDescription("Server URL development environment");
         var prodServer = new Server();
-        prodServer.setUrl("http://10.10.10.14:6005");
+        prodServer.setUrl("http://10.186.187.113:6005");
         prodServer.setDescription("Server URL production environment");
         var contact = new Contact();
         contact.setEmail("floribert.biwep.com");

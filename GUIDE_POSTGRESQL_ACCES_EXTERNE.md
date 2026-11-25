@@ -9,7 +9,7 @@ Cherchez et modifiez:
 # Écouter sur toutes les interfaces
 listen_addresses = '*'
 # Ou spécifiez votre IP locale:
-# listen_addresses = '10.10.10.14'
+# listen_addresses = '10.186.187.113'
 
 # Port
 port = 5432
@@ -42,9 +42,9 @@ Services Windows:
 Accédez à votre routeur via: `http://10.10.8.254`
 
 Ajoutez des règles de port forwarding:
-- Port externe: 5432 → Port interne: 5432 → IP locale: 10.10.10.14
-- Port externe: 6000 → Port interne: 6000 → IP locale: 10.10.10.14
-- Port externe: 6001 → Port interne: 6001 → IP locale: 10.10.10.14
+- Port externe: 5432 → Port interne: 5432 → IP locale: 10.186.187.113
+- Port externe: 6000 → Port interne: 6000 → IP locale: 10.186.187.113
+- Port externe: 6001 → Port interne: 6001 → IP locale: 10.186.187.113
 - ... (répéter pour 6002, 6003, 6004, 6005, 6006, 6007, 6009)
 
 ## 5. Configurer Firewall Windows

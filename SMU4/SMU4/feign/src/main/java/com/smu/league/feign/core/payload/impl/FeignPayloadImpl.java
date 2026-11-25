@@ -33,12 +33,12 @@ public class FeignPayloadImpl implements FeignPayload {
 
     @PostConstruct
     public void init() {
-        this.webClientGlobal = this.webClientBuilder.baseUrl("http://10.10.10.14:6001").build();
-        this.webClientSetting = this.webClientBuilder.baseUrl("http://10.10.10.14:6002").build();
-        this.webClientPurchase = this.webClientBuilder.baseUrl("http://10.10.10.14:6003").build();
-        this.webClientStock = this.webClientBuilder.baseUrl("http://10.10.10.14:6004").build();
-        this.webClientOperation = this.webClientBuilder.baseUrl("http://10.10.10.14:6009").build();
-        this.webClientBank = this.webClientBuilder.baseUrl("http://10.10.10.14:6006").build();
+        this.webClientGlobal = this.webClientBuilder.baseUrl("http://10.186.187.113:6001").build();
+        this.webClientSetting = this.webClientBuilder.baseUrl("http://10.186.187.113:6002").build();
+        this.webClientPurchase = this.webClientBuilder.baseUrl("http://10.186.187.113:6003").build();
+        this.webClientStock = this.webClientBuilder.baseUrl("http://10.186.187.113:6004").build();
+        this.webClientOperation = this.webClientBuilder.baseUrl("http://10.186.187.113:6009").build();
+        this.webClientBank = this.webClientBuilder.baseUrl("http://10.186.187.113:6006").build();
 //                "")
     }
 

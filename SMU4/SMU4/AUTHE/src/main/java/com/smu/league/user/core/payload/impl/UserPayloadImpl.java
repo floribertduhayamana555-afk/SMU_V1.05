@@ -33,7 +33,7 @@ public class UserPayloadImpl implements UserPayload {
 	private final UserRepository userRepository;
 	private final ObjectMapper objectMapper;
 	private final PasswordEncoder passwordEncoder;
-	WebClient webClientGlobal = WebClient.builder().baseUrl("http://10.10.10.14:6002").build();
+	WebClient webClientGlobal = WebClient.builder().baseUrl("http://10.186.187.113:6002").build();
 	@Override
 	public Mono<Boolean> createException(String username) {
 		return userRepository.existsByUsername(username);

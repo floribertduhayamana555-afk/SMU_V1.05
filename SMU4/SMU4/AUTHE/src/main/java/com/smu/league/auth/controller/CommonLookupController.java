@@ -1,8 +1,8 @@
 package com.smu.league.auth.controller;
 
-import com.smu.league.com1.common.controller.dto.LookupCommonCountryResponse;
-import com.smu.league.com1.common.controller.dto.LookupCommonResponse;
-import com.smu.league.com1.common.controller.handler.Common1QueryHandler;
+import com.smu.league.common.dto.LookupCommonResponse;
+import com.smu.league.common.handler.Common1QueryHandler;
+import com.smu.league.feign.query.dto.LookupCommonCountryResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class CommonLookupController {
     @Operation(summary = "Get citizen types")
     @GetMapping(path = "get-citizen-types", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LookupCommonResponse> citizenTypes() {
-        return ResponseEntity.ok(common1QueryHandler.getCitizenTypes());
+        return ResponseEntity.ok(common1QueryHandler.getGender());
     }
 
     @Operation(summary = "Get civil state")
@@ -31,11 +31,7 @@ public class CommonLookupController {
         return ResponseEntity.ok(common1QueryHandler.getCivilState());
     }
 
-    @Operation(summary = "Get committee types")
-    @GetMapping(path = "get-committee-types", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<LookupCommonResponse> committeeTypes() {
-        return ResponseEntity.ok(common1QueryHandler.getCommiteeTypes());
-    }
+
 
     @Operation(summary = "Get gender")
     @GetMapping(path = "get-gender", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -44,11 +40,6 @@ public class CommonLookupController {
     }
 
 
-    @Operation(summary = "Get staff types")
-    @GetMapping(path = "get-staff-types", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<LookupCommonResponse> staffTypes() {
-        return ResponseEntity.ok(common1QueryHandler.getStafTypes());
-    }
 
     @Operation(summary = "Get status")
     @GetMapping(path = "get-status", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -56,11 +47,6 @@ public class CommonLookupController {
         return ResponseEntity.ok(common1QueryHandler.getStatus());
     }
 
-    @Operation(summary = "Get village categories")
-    @GetMapping(path = "get-village-categories", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<LookupCommonResponse> villageCategories() {
-        return ResponseEntity.ok(common1QueryHandler.getVillageCategories());
-    }
 
     @Operation(summary = "Get countries ")
     @GetMapping(path = "get-countries", produces = MediaType.APPLICATION_JSON_VALUE)
