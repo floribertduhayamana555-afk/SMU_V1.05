@@ -27,8 +27,12 @@ public class User {
     @Column("email") private String email;
     @Column("country_code") private String countryCode;
     @Column("country_name") private String countryName;
+    @Column("province") private String province;
+    @Column("commune") private String commune;
+    @Column("zone") private String zone;
+    @Column("quarter") private String quarter;
     @Column("pharma_name") private String pharmaName;
-    @Column("pharma_code") private String pharmaCode;
+    @Column("pharma_code") private String pharmaCode;// penser a atribuer bcp de pharm
     @Column("password") private String password;
     @Column("password1") private String password1;
     @Column("role_code") private String roleCode;

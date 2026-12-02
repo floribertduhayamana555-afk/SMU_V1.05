@@ -2,7 +2,6 @@ package com.smu.league.user.query.api.handler.impl;
 
 import com.smu.league.feign.common.LOGCREATED;
 import com.smu.league.feign.common.STATUS;
-
 import com.smu.league.feign.exception.ExceptionResponse;
 import com.smu.league.role.core.model.Role;
 import com.smu.league.role.core.payload.RolePayload;
@@ -21,6 +20,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import reactor.core.scheduler.Schedulers;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,7 +52,14 @@ public class UserEventHandlerImpl implements UserEventHandler {
         return Mono.zip(userPayload.getCode(), rolePayload.getCode()).flatMap(tuple -> {
             String code = tuple.getT1();
             String codeR = tuple.getT2();
-            User user = User.builder().userId(UUID.randomUUID().toString()).userCode(code).fullname(command.userFullName()).countryCode(command.countryCode()).countryName(command.countryName()).phoneNo(command.mobileNo()).roleCode(codeR).roleName("SUPER_ADMIN_IT").username(command.username()).password(passwordEncoder.encode(command.password())).status(STATUS.ENABLE.getCode()).logCreatedAt(LOGCREATED.AT()).logCreatedYear(LOGCREATED.YEAR()).logCreatedMonth(LOGCREATED.MONTH()).logCreatedDate(LOGCREATED.DATE()).email("").countryCode("").countryName("").pharmaName("").pharmaCode("").build();
+            User user = User.builder().userId(UUID.randomUUID().toString()).userCode(code).fullname(command.userFullName())
+                    .countryCode(command.countryCode()).countryName(command.countryName())
+                    .province(command.province())
+                    .commune(command.commune())
+                    .zone(command.zone())
+                    .quarter(command.quarter())
+
+                    .phoneNo(command.mobileNo()).roleCode(codeR).roleName("SUPER_ADMIN_IT").username(command.username()).password(passwordEncoder.encode(command.password())).status(STATUS.ENABLE.getCode()).logCreatedAt(LOGCREATED.AT()).logCreatedYear(LOGCREATED.YEAR()).logCreatedMonth(LOGCREATED.MONTH()).logCreatedDate(LOGCREATED.DATE()).email("").countryCode("").countryName("").pharmaName("").pharmaCode("").build();
             Role role = Role.builder().roleId(UUID.randomUUID().toString()).roleCode(codeR).roleName("SUPER_ADMIN_IT").permissions("ALL:ADMIN").build();
             return template.insert(user).then(template.insert(role)).thenReturn(user);
         });
@@ -134,7 +141,6 @@ public class UserEventHandlerImpl implements UserEventHandler {
 
         return updateUser.flatMap(userRepository::save);
     }
-
 
 
     @Override
@@ -282,6 +288,10 @@ public class UserEventHandlerImpl implements UserEventHandler {
                             .email(command.email())
                             .countryCode(command.countryCode())
                             .countryName(command.countryName())
+                            .province(command.province())
+                            .commune(command.commune())
+                            .zone(command.zone())
+                            .quarter(command.quarter())
                             .image(destinationPhoto.toString())
                             .build();
 

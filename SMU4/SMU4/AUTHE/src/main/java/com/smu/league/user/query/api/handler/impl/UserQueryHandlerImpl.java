@@ -1,7 +1,6 @@
 package com.smu.league.user.query.api.handler.impl;
 
 import com.smu.league.feign.exception.ExceptionResponse;
-
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.user.core.model.User;
@@ -46,7 +45,6 @@ public class UserQueryHandlerImpl implements UserQueryHandler {
     }
 
 
-
     @Override
     public Mono<UrlResource> getUserImageByUserCode(String code) {
         return UserRepository.findUserByUserCode(code).flatMap(im -> {
@@ -61,7 +59,7 @@ public class UserQueryHandlerImpl implements UserQueryHandler {
 
 
     private Mono<UserResponse> getUser(User user) {
-        return Mono.just(new UserResponse(user.getUserId(), user.getUserCode(), user.getUsername(), user.getFullname(), user.getPhoneNo(), user.getEmail(), user.getCountryCode(), user.getCountryName(), user.getPharmaName(), user.getPharmaCode(), user.getRoleCode(), user.getRoleName(), user.getStatus(), user.getImage(), user.getLogCreatedDate(), user.getLogCreatedAt(), user.getLogCreatedMonth(), user.getLogCreatedYear(), user.getLogUpdatedDate()));
+        return Mono.just(new UserResponse(user.getUserId(), user.getUserCode(), user.getUsername(), user.getFullname(), user.getPhoneNo(), user.getEmail(), user.getCountryCode(), user.getCountryName(), user.getProvince(), user.getCommune(), user.getZone(), user.getQuarter(), user.getPharmaName(), user.getPharmaCode(), user.getRoleCode(), user.getRoleName(), user.getStatus(), user.getImage(), user.getLogCreatedDate(), user.getLogCreatedAt(), user.getLogCreatedMonth(), user.getLogCreatedYear(), user.getLogUpdatedDate()));
     }
 
 

@@ -17,6 +17,7 @@
         <option value="$PROJECT_DIR$/pha/setting/pom.xml" />
         <option value="$PROJECT_DIR$/pha/stocks/pom.xml" />
         <option value="$PROJECT_DIR$/SMU4/AUTHE/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/FEIGN/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">

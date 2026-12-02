@@ -2,6 +2,8 @@
 <project version="4">
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/SMU4/AUTHE/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/FEIGN/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/FEIGN/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/pha/AUTHE/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/pha/BANK/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/pha/GATEWAY/src/main/java" charset="UTF-8" />

@@ -20,7 +20,11 @@ public record UserCreatedSecondCommand(
         String password1,
         String roleCode,
         String roleName,
-        FilePart image
+        FilePart image,
+        String province,
+        String commune,
+        String zone,
+        String quarter
 
 ) implements Serializable {
 }

@@ -10,15 +10,6 @@
         <module name="MEDIA" />
         <module name="GATEWAY" />
       </profile>
-      <profile name="Annotation profile for feign" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-        </processorPath>
-        <module name="feign" />
-      </profile>
       <profile name="Annotation profile for AUTHE" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
@@ -32,6 +23,16 @@
         <module name="STOCKS" />
         <module name="AUTHE" />
         <module name="PURCHASE" />
+      </profile>
+      <profile name="Annotation profile for FEIGN" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+        </processorPath>
+        <module name="feign" />
+        <module name="FEIGN" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>

@@ -3,8 +3,9 @@ package com.smu.league.user.query.api.response;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;
+
 @Schema(name = "User response")
-public record UserResponse (
+public record UserResponse(
         String userId,
         String userCode,
         String username,
@@ -13,6 +14,10 @@ public record UserResponse (
         String email,
         String countryCode,
         String countryName,
+        String province,
+        String commune,
+        String zone,
+        String quarter,
         String pharmaName,
         String pharmaCode,
         String roleCode,
@@ -24,4 +29,5 @@ public record UserResponse (
         String logCreatedMonth,
         String logCreatedYear,
         String logUpdatedDate
-) implements Serializable {}
+) implements Serializable {
+}
