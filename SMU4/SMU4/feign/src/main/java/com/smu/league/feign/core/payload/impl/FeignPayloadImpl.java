@@ -8,6 +8,8 @@ import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import jakarta.annotation.PostConstruct;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,13 +34,14 @@ public class FeignPayloadImpl implements FeignPayload {
     private static final String JWT_TOKEN_CONTEXT_KEY = "jwtToken";
 
     @PostConstruct
-    public void init() {
-        this.webClientGlobal = this.webClientBuilder.baseUrl("http://10.186.187.113:6001").build();
-        this.webClientSetting = this.webClientBuilder.baseUrl("http://10.186.187.113:6002").build();
-        this.webClientPurchase = this.webClientBuilder.baseUrl("http://10.186.187.113:6003").build();
-        this.webClientStock = this.webClientBuilder.baseUrl("http://10.186.187.113:6004").build();
-        this.webClientOperation = this.webClientBuilder.baseUrl("http://10.186.187.113:6009").build();
-        this.webClientBank = this.webClientBuilder.baseUrl("http://10.186.187.113:6006").build();
+    public void init() throws UnknownHostException {
+        String hostIp = InetAddress.getLocalHost().getHostAddress();
+        this.webClientGlobal = this.webClientBuilder.baseUrl("http://" + hostIp + ":6001").build();
+        this.webClientSetting = this.webClientBuilder.baseUrl("http://" + hostIp + ":6002").build();
+        this.webClientPurchase = this.webClientBuilder.baseUrl("http://" + hostIp + ":6003").build();
+        this.webClientStock = this.webClientBuilder.baseUrl("http://" + hostIp + ":6004").build();
+        this.webClientOperation = this.webClientBuilder.baseUrl("http://" + hostIp + ":6009").build();
+        this.webClientBank = this.webClientBuilder.baseUrl("http://" + hostIp + ":6006").build();
 //                "")
     }
 

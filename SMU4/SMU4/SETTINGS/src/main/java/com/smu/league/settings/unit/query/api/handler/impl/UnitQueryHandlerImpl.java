@@ -17,7 +17,13 @@ public class UnitQueryHandlerImpl implements UnitQueryHandler {
 
     @Override
     public Flux<UnitResponse> findAll() {
-        return unitRepository.findAll()
+        return unitRepository.findAllOrdered()
+                .flatMap(unit -> Mono.just(getUnit(unit)));
+    }
+
+    @Override
+    public Mono<UnitResponse> findById(String unitId) {
+        return unitRepository.findByUnitId(unitId)
                 .flatMap(unit -> Mono.just(getUnit(unit)));
     }
 

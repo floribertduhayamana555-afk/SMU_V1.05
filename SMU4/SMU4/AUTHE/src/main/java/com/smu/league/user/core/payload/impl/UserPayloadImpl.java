@@ -24,6 +24,8 @@ import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Objects;
 
 @Slf4j
@@ -33,7 +35,14 @@ public class UserPayloadImpl implements UserPayload {
 	private final UserRepository userRepository;
 	private final ObjectMapper objectMapper;
 	private final PasswordEncoder passwordEncoder;
-	WebClient webClientGlobal = WebClient.builder().baseUrl("http://10.186.187.113:6002").build();
+	
+	WebClient webClientGlobal;
+	
+	@jakarta.annotation.PostConstruct
+	public void init() throws UnknownHostException {
+		String hostIp = InetAddress.getLocalHost().getHostAddress();
+		this.webClientGlobal = WebClient.builder().baseUrl("http://" + hostIp + ":6002").build();
+	}
 	@Override
 	public Mono<Boolean> createException(String username) {
 		return userRepository.existsByUsername(username);

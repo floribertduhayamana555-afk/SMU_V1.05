@@ -4,9 +4,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.smu.league</groupId>
-    <artifactId>feign</artifactId>
+    <artifactId>FEIGN</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>feign</name>
+    <name>FEIGN</name>
     <description>SMU LEAGUE PROJECT - Shared Feign Module</description>
 
     <properties>

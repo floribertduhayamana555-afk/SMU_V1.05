@@ -26,7 +26,6 @@ public class ExpenseEventHandlerImpl implements ExpenseEventHandler {
         return expenseRepository.findByExpenseCode(command.code())
                 .flatMap(expense -> {
                     expense.setAmount(command.amount());
-                    expense.setUserFullname(command.userFullname());
                     expense.setExpenseDate(command.expenseDate());
                     return expenseRepository.save(expense);
                 });

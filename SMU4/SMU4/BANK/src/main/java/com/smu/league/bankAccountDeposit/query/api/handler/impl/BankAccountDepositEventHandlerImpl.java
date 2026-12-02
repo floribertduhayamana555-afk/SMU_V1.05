@@ -6,8 +6,7 @@ import com.smu.league.bankAccountDeposit.core.model.BankAccountDeposit;
 import com.smu.league.bankAccountDeposit.core.payload.BankAccountDepositPayload;
 import com.smu.league.bankAccountDeposit.query.api.handler.BankAccountDepositEventHandler;
 import com.smu.league.bankAccountDeposit.query.api.repository.BankAccountDepositRepository;
-import com.smu.league.feign.common.LOGCREATED;
-import com.smu.league.feign.common.STATUS;
+import com.smu.league.crash.query.api.handler.CrashEventHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Component;
@@ -21,35 +20,14 @@ public class BankAccountDepositEventHandlerImpl implements BankAccountDepositEve
     private final BankAccountDepositRepository bankAccountDepositRepository;
     private final BankAccountDepositPayload bankAccountDepositPayload;
     private final R2dbcEntityTemplate template;
+    private final CrashEventHandler crashEventHandler;
 
-    @Override
-    public Mono<BankAccountDeposit> create(BankAccountDepositCreatedCommand command) {
-        return bankAccountDepositPayload.getCode().flatMap(code -> {
-            BankAccountDeposit bankAccountDeposit = BankAccountDeposit.builder()
-                    .bankAccountDepositId(UUID.randomUUID().toString())
-                    .bankAccountDepositCode(code)
-                    .motif(command.motif())
-                    .accountNo(command.accountNo())
-                    .ownerFullname(command.ownerFullname())
-                    .amount(command.amount())
-                    .username(command.username())
-                    .issuedAt(command.issuedAt())
-                    .transactionNo(command.transactionNo())
-                    .status(STATUS.ENABLE.getCode())
-                    .logCreatedAt(LOGCREATED.AT())
-                    .logCreatedDate(LOGCREATED.DATE())
-                    .logCreatedMonth(LOGCREATED.MONTH())
-                    .logCreatedYear(LOGCREATED.YEAR())
-                    .build();
-            return template.insert(bankAccountDeposit);
-        });
-    }
+
 
     @Override
     public Mono<BankAccountDeposit> update(BankAccountDepositUpdatedCommand command) {
         return bankAccountDepositRepository.findByBankAccountDepositCode(command.code())
                 .flatMap(bankAccountDeposit -> {
-                    bankAccountDeposit.setMotif(command.motif());
                     bankAccountDeposit.setTransactionNo(command.transactionNo());
                     return bankAccountDepositRepository.save(bankAccountDeposit);
                 });

@@ -40,7 +40,7 @@ public class ExpenseDetQueryHandlerImpl implements ExpenseDetQueryHandler {
                 expenseDet.getExpenseTypeName(),
                 expenseDet.getExpenseDate(),
                 expenseDet.getStatus(),
-                expenseDet.getUserFullname(),
+                expenseDet.getUsername(),
                 expenseDet.getLogCreatedAt(),
                 expenseDet.getLogCreatedDate(),
                 expenseDet.getLogCreatedMonth(),

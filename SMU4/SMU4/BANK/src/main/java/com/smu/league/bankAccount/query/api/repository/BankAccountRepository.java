@@ -16,6 +16,9 @@ public interface BankAccountRepository extends R2dbcRepository<BankAccount, Stri
     Mono<BankAccount> findByBankName(@Param("name") String name);
 
     Mono<BankAccount> findByBankAccountCode(@Param("code") String code);
+
+    Mono<BankAccount> findByAccountNo(@Param("accountNo") String accountNo);
+
     @Query("SELECT * FROM bankAccount ORDER BY bank_account_code DESC")
     Flux<BankAccount> findByCodeDesc();
 }

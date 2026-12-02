@@ -40,17 +40,23 @@ public class PurchaseDetCommandController {
                 return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(false, MSGRESP.NOT_FOUND)));
             }
             List<CreatePurchaseDetCommand> detCommands = command.createPurchaseDetCommands();
-            return Flux.fromIterable(detCommands).flatMap(det -> feignPayload.verifyDrugCode(new GetByCodeQuery(det.productCode()))).collectList()
+            return Flux.fromIterable(detCommands).flatMap(det -> feignPayload.verifyDrugCode(
+                    new GetByCodeQuery(det.productCode()))).collectList()
 
                     .flatMap(responses -> {
                         boolean allValid = responses.stream().allMatch(MessageResponse::success);
                         if (!allValid) {
-                            MessageResponse firstFailed = responses.stream().filter(r -> !r.success()).findFirst().orElse(new MessageResponse(false, "Raw material not found"));
-                            return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(false, firstFailed.message())));
+                            MessageResponse firstFailed = responses.stream()
+                                    .filter(r -> !r.success()).findFirst().orElse(new MessageResponse(false, "Raw material not found"));
+                            return Mono.just(ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                                    .body(new MessageResponse(false, firstFailed.message())));
                         }
 
 
-                        return handler.create(command).map(e -> ResponseEntity.status(HttpStatus.CREATED).body(new MessageResponse(true, MSGRESP.CREATED))).defaultIfEmpty(ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new MessageResponse(false, MSGRESP.FAILED)));
+                        return handler.create(command).map(e -> ResponseEntity.status(HttpStatus.CREATED)
+                                .body(new MessageResponse(true, MSGRESP.CREATED)))
+                                .defaultIfEmpty(ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                                        .body(new MessageResponse(false, MSGRESP.FAILED)));
                     });
         });
     }

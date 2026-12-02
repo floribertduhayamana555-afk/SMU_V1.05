@@ -10,6 +10,12 @@
         <option value="$PROJECT_DIR$/SETTINGS/pom.xml" />
         <option value="$PROJECT_DIR$/STOCK/pom.xml" />
         <option value="$PROJECT_DIR$/BANK/pom.xml" />
+        <option value="$PROJECT_DIR$/CONTROLS/pom.xml" />
+        <option value="$PROJECT_DIR$/feign/pom.xml" />
+        <option value="$PROJECT_DIR$/GATEWAY/pom.xml" />
+        <option value="$PROJECT_DIR$/operations/pom.xml" />
+        <option value="$PROJECT_DIR$/PURCHASES/pom.xml" />
+        <option value="$PROJECT_DIR$/STOCKS/pom.xml" />
       </list>
     </option>
   </component>

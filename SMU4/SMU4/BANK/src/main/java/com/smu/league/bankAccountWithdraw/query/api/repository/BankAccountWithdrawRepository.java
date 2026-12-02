@@ -16,6 +16,6 @@ public interface BankAccountWithdrawRepository extends R2dbcRepository<BankAccou
     Mono<BankAccountWithdraw> findByTransactionNo(@Param("name") String name);
 
     Mono<BankAccountWithdraw> findByBankAccountWithdrawCode(@Param("code") String code);
-    @Query("SELECT * FROM bankAccountWithdraw ORDER BY bankAccountWithdraw_code DESC")
+    @Query("SELECT * FROM bank_account_withdraws ORDER BY bank_account_deposit_code DESC")
     Flux<BankAccountWithdraw> findByCodeDesc();
 }

@@ -17,7 +17,7 @@ spring:
   # (c'est ce qu'utilise votre application à l'exécution)
   # ----------------------------------------------------------
   r2dbc:
-    url: r2dbc:postgresql://10.186.187.113:5432/STOCKS
+    url: r2dbc:postgresql://localhost:5432/STOCKS
     username: Fofo
     password: Fofo@2026
     pool:
@@ -35,7 +35,7 @@ spring:
   # ----------------------------------------------------------
   flyway:
     enabled: true
-    url: jdbc:postgresql://10.186.187.113:5432/STOCKS
+    url: jdbc:postgresql://localhost:5432/STOCKS
     user: Fofo
     password: Fofo@2026
     locations: classpath:db/migration
@@ -121,7 +121,7 @@ management:
 #
 #feign:
 #  village:
-#    url: http://10.186.187.113:6002
+#    url: http://192.168.10.120:6002
 #
 #app:
 #  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc

@@ -28,7 +28,7 @@ public class BankAccountWithdrawEventHandlerImpl implements BankAccountWithdrawE
             BankAccountWithdraw bankAccountWithdraw = BankAccountWithdraw.builder()
                     .bankAccountWithdrawId(UUID.randomUUID().toString())
                     .bankAccountWithdrawCode(code)
-                    .motif(command.motif())
+                    .motif("RETRAIT")
                     .accountNo(command.accountNo())
                     .ownerFullname(command.ownerFullname())
                     .amount(command.amount())
@@ -49,7 +49,6 @@ public class BankAccountWithdrawEventHandlerImpl implements BankAccountWithdrawE
     public Mono<BankAccountWithdraw> update(BankAccountWithdrawUpdatedCommand command) {
         return bankAccountWithdrawRepository.findByBankAccountWithdrawCode(command.code())
                 .flatMap(bankAccountWithdraw -> {
-                    bankAccountWithdraw.setMotif(command.motif());
                     bankAccountWithdraw.setTransactionNo(command.transactionNo());
                     return bankAccountWithdrawRepository.save(bankAccountWithdraw);
                 });

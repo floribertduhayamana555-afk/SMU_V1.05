@@ -31,10 +31,18 @@ public class UnitLookupController {
                 .map(ResponseEntity::ok);
     }
 
+    @Operation(summary = "Get unit by id")
+    @GetMapping(path = "get-unit-by-id/{unitId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<LookupUnitResponse>> getUnitById(@PathVariable String unitId) {
+        return unitQueryHandler.findById(unitId)
+                .map(unitResponse -> new LookupUnitResponse(true, unitResponse))
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Unit not found")))
+                .map(ResponseEntity::ok);
+    }
 
     @Operation(summary = "Get unit by code")
     @PutMapping(path = "get-unit-by-code", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<LookupUnitResponse>> getUnitById(@Valid@RequestBody GetByCodeQuery query) {
+    public Mono<ResponseEntity<LookupUnitResponse>> getUnitByCode(@Valid@RequestBody GetByCodeQuery query) {
         return unitQueryHandler.findByCode(query)
                 .map(unitResponse -> new LookupUnitResponse(true, unitResponse))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Unit not found")))

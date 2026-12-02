@@ -1,5 +1,6 @@
 package com.smu.league.closure.cmd.api.controller;
 
+import com.smu.league.crash.cmd.api.command.CloseUpdatedCommand;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.closure.cmd.api.command.ClosureUpdatedCommand;
@@ -27,16 +28,12 @@ public class UpdateClosureController {
 
     @Operation(summary = "Update a closure")
     @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<?>> update(@Valid @RequestBody ClosureUpdatedCommand command) {
-        return closurePayload.updateException(command).flatMap(exists -> {
-            if (Boolean.TRUE.equals(exists)) return Mono.just(ResponseEntity.badRequest()
-                    .body(new MessageResponse(false, MSGRESP.NAME_EXIST)));
-            else return closureEventHandler.update(command).flatMap(closure -> {
+    public Mono<ResponseEntity<?>> update(@Valid @RequestBody CloseUpdatedCommand command) {
+      return closureEventHandler.update(command).flatMap(closure -> {
                 if (closure != null)
                     return Mono.just(ResponseEntity.ok(new MessageResponse(true, MSGRESP.UPDATED)));
                 else return Mono.just(ResponseEntity.badRequest()
                         .body(new MessageResponse(false, MSGRESP.FAILED)));
             });
-        });
     }
 }

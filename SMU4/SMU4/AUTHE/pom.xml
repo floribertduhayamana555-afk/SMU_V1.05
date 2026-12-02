@@ -128,7 +128,7 @@
         </dependency>
         <dependency>
             <groupId>com.smu.league</groupId>
-            <artifactId>feign</artifactId>
+            <artifactId>FEIGN</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
     </dependencies>

@@ -2,7 +2,7 @@ package com.smu.league.crash.core.payload.impl;
 
 import com.smu.league.feign.cmd.CrashCreatedCommand;
 import com.smu.league.feign.common.CODE;
-import com.smu.league.crash.cmd.api.command.CrashUpdatedCommand;
+import com.smu.league.crash.cmd.api.command.CloseUpdatedCommand;
 import com.smu.league.crash.core.payload.CrashPayload;
 import com.smu.league.crash.query.api.repository.CrashRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,19 +30,19 @@ public class CrashPayloadImpl implements CrashPayload {
         return crashRepository.existsByMotif(command.motif());
     }
 
-    @Override
-    public Mono<Boolean> updateException(CrashUpdatedCommand command) {
-        return crashRepository.findByCrashCode(command.code()).flatMap(crash -> {
-            if (crash != null) {
-                return crashRepository.existsByMotif(command.motif()).flatMap(exists -> {
-                    if (Boolean.TRUE.equals(exists))
-                        return crashRepository.findByMotif(command.motif()).flatMap(owner1 ->
-                                Mono.just(!crash.getCrashCode().equals(owner1.getCrashCode())));
-                    else return Mono.just(false);
-                });
-            } return Mono.just(false);
-        });
-    }
+//    @Override
+//    public Mono<Boolean> updateException(CloseUpdatedCommand command) {
+//        return crashRepository.findByCrashCode(command.code()).flatMap(crash -> {
+//            if (crash != null) {
+//                return crashRepository.existsByMotif(command.motif()).flatMap(exists -> {
+//                    if (Boolean.TRUE.equals(exists))
+//                        return crashRepository.findByMotif(command.motif()).flatMap(owner1 ->
+//                                Mono.just(!crash.getCrashCode().equals(owner1.getCrashCode())));
+//                    else return Mono.just(false);
+//                });
+//            } return Mono.just(false);
+//        });
+//    }
 
     @Override
     public Mono<String> getCode() {

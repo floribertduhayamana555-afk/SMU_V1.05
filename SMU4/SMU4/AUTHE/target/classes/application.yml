@@ -7,7 +7,7 @@ server:
 
 # ============================================================
 # Configuration Spring Boot
-# ============================================================ 10.186.187.113
+# ============================================================ ${HOST_IP:localhost}
 spring:
   application:
     name: AUTH
@@ -17,8 +17,8 @@ spring:
   # (c'est ce qu'utilise votre application à l'exécution)
   # ----------------------------------------------------------
   r2dbc:
-    url: r2dbc:postgresql://10.186.187.113:5432/AUTH
-#    url: r2dbc:postgresql://10.186.187.113:5432/AUTH
+    url: r2dbc:postgresql://localhost:5432/AUTH
+#    url: r2dbc:postgresql://localhost:5432/AUTH
     username: Fofo
     password: Fofo@2026
     pool:
@@ -36,7 +36,7 @@ spring:
   # ----------------------------------------------------------
   flyway:
     enabled: true
-    url: jdbc:postgresql://10.186.187.113:5432/AUTH
+    url: jdbc:postgresql://localhost:5432/AUTH
     user: Fofo
     password: Fofo@2026
     locations: classpath:db/migration

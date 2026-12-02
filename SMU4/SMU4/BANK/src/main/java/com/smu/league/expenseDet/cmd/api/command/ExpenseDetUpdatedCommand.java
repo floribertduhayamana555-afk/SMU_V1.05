@@ -14,11 +14,10 @@ public record ExpenseDetUpdatedCommand(
         @NotNull(message = "Ce champ est obligatoire")
         @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,100}$", message = "Le nom doit contenir entre 2 et 100 caractères (lettres, chiffres, espaces, apostrophes et tirets autorisés).")
         String expenseDetName,
-        String expenseCode,
-        String amount,
-        String quantity,
+        double amount,
+        double quantity,
         String expenseTypeCode,
         String expenseTypeName,
-        String expenseDate,
-        String user) implements Serializable {
+        String expenseDate
+) implements Serializable {
 }

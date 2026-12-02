@@ -39,6 +39,8 @@ public class BankAccountDepositQueryHandlerImpl implements BankAccountDepositQue
                 bankAccountDeposit.getTransactionNo(),
                 bankAccountDeposit.getIssuedAt(),
                 bankAccountDeposit.getStatus(),
+                bankAccountDeposit.getPharmacyCode(),
+                bankAccountDeposit.getPharmacyName(),
                 bankAccountDeposit.getLogCreatedAt(),
                 bankAccountDeposit.getLogCreatedDate(),
                 bankAccountDeposit.getLogCreatedMonth(),

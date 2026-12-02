@@ -11,12 +11,12 @@ import reactor.core.publisher.Mono;
 @Repository
 public interface ClosureRepository extends R2dbcRepository<Closure, String> {
 
-    Mono<Boolean> existsByUsername(@Param("userFullname") String userFullname);
+    Mono<Boolean> existsByUsername(@Param("username") String userFullname);
 
-    Mono<Closure> findByUsername(@Param("userFullname") String userFullname);
+    Mono<Closure> findByUsername(@Param("username") String userFullname);
 
     Mono<Closure> findByClosureCode(@Param("code") String code);
 
-    @Query("SELECT * FROM Closure ORDER BY closure_code DESC")
+    @Query("SELECT * FROM closures ORDER BY closure_code DESC")
     Flux<Closure> findByCodeDesc();
 }

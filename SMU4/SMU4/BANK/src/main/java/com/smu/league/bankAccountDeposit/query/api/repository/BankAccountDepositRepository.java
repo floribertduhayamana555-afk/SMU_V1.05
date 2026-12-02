@@ -16,6 +16,6 @@ public interface BankAccountDepositRepository extends R2dbcRepository<BankAccoun
     Mono<BankAccountDeposit> findByTransactionNo(@Param("name") String name);
 
     Mono<BankAccountDeposit> findByBankAccountDepositCode(@Param("code") String code);
-    @Query("SELECT * FROM bankAccountDeposit ORDER BY bankAccountDeposit_code DESC")
+    @Query("SELECT * FROM bank_account_deposits ORDER BY bank_account_deposit_code DESC")
     Flux<BankAccountDeposit> findByCodeDesc();
 }

@@ -9,4 +9,6 @@ public interface BankAccountEventHandler {
     Mono<BankAccount> create(BankAccountCreatedCommand command);
 
     Mono<BankAccount> update(BankAccountUpdatedCommand command);
+
+    Mono<BankAccount> updateAmount(String accountNo, double amount);
 }

@@ -33,7 +33,7 @@ public class ExpenseDet {
     @Column("expense_type_name")     private String expenseTypeName;
     @Column("expense_date")          private String expenseDate;
     @Column("status")                private String status;
-    @Column("user_fullname")         private String userFullname;
+    @Column("username")         private String username;
     @Column("log_created_at")        private String logCreatedAt;
     @Column("log_created_date")      private String logCreatedDate;
     @Column("log_created_month")     private String logCreatedMonth;

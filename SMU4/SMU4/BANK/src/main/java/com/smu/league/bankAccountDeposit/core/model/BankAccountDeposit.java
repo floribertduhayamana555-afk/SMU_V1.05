@@ -27,9 +27,11 @@ public class BankAccountDeposit {
     @Column("account_no")                  private String accountNo;
     @Column("owner_fullname")              private String ownerFullname;
     @Column("amount")                      private double amount;
-    @Column("username")               private String username;
+    @Column("pharmacy_code")     private String pharmacyCode;
+    @Column("pharmacy_name")     private String pharmacyName;
+    @Column("username")                    private String username;
     @Column("transaction_no")              private String transactionNo;
-    @Column("issued_at")               private String issuedAt;
+    @Column("issued_at")                   private String issuedAt;
     @Column("status")                      private String status;
     @Column("log_created_at")              private String logCreatedAt;
     @Column("log_created_date")            private String logCreatedDate;

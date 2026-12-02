@@ -18,10 +18,10 @@ public class UnitPayloadImpl implements UnitPayload {
     private final UnitRepository unitRepository;
 
     @Override
-    public void regexpCode(String textCode) {
-        String regexpTextCode = "^[A-Z0-9]{6,60}$";
-        if (!Pattern.matches(regexpTextCode, textCode)) {
-            throw new IllegalArgumentException("Le code doit contenir uniquement des lettres majuscules et des chiffres, et avoir entre 6 et 60 caractères.");
+    public void regexpCode(String textId) {
+        String regexpTextCode = "^[a-z0-9]{36}$";
+        if (!Pattern.matches(regexpTextCode, textId)) {
+            throw new IllegalArgumentException("L'identifiant doit contenir uniquement des lettres majuscules et des chiffres, et avoir entre 6 et 60 caractères.");
         }
     }
 
@@ -32,12 +32,12 @@ public class UnitPayloadImpl implements UnitPayload {
 
     @Override
     public Mono<Boolean> updateException(UnitUpdatedCommand command) {
-        return unitRepository.findByUnitCode(command.code()).flatMap(unit -> {
+        return unitRepository.findByUnitId(command.unitId()).flatMap(unit -> {
             if (unit != null) {
                 return unitRepository.existsByUnitName(command.unitName()).flatMap(exists -> {
                     if (Boolean.TRUE.equals(exists))
                         return unitRepository.findByUnitName(command.unitName()).flatMap(owner1 ->
-                                Mono.just(!unit.getUnitCode().equals(owner1.getUnitCode())));
+                                Mono.just(!unit.getUnitId().equals(owner1.getUnitId())));
                     else return Mono.just(false);
                 });
             } return Mono.just(false);

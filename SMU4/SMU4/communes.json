@@ -1,0 +1,212 @@
+[
+  {
+    "province_id": "b1fa8a80-a7cb-4d61-be70-f1543ee918de",
+    "commune_id": "7d026e21-0c7c-42d5-8ae6-dbff8fd05f9c",
+    "commune_name": "Butaganzwa"
+  },
+  {
+    "province_id": "b1fa8a80-a7cb-4d61-be70-f1543ee918de",
+    "commune_id": "10ccbba4-3b64-4177-ae27-addae4623fcb",
+    "commune_name": "Butihinda"
+  },
+  {
+    "province_id": "b1fa8a80-a7cb-4d61-be70-f1543ee918de",
+    "commune_id": "8ba63171-6407-4da3-88db-38b232072ef5",
+    "commune_name": "Cankuzo"
+  },
+  {
+    "province_id": "b1fa8a80-a7cb-4d61-be70-f1543ee918de",
+    "commune_id": "c0104c9c-192f-4f0a-b80a-42cdcada28e9",
+    "commune_name": "Gisagara"
+  },
+  {
+    "province_id": "b1fa8a80-a7cb-4d61-be70-f1543ee918de",
+    "commune_id": "84fc73b0-aa99-4f33-903f-a781c1bb2f06",
+    "commune_name": "Gisuru"
+  },
+  {
+    "province_id": "b1fa8a80-a7cb-4d61-be70-f1543ee918de",
+    "commune_id": "593c48ab-3f53-4218-9de7-bc3b1e10e8c5",
+    "commune_name": "Muyinga"
+  },
+  {
+    "province_id": "b1fa8a80-a7cb-4d61-be70-f1543ee918de",
+    "commune_id": "1b25d0b6-8b05-4454-a143-769a2a8547a3",
+    "commune_name": "Ruyigi"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "5a7ec1bf-68a6-4502-af17-1952cd834b6b",
+    "commune_name": "Bubanza"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "12dcf422-74e9-48e6-873c-0d8f421c2ff0",
+    "commune_name": "Bukinanyana"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "ad8d4e30-b917-41d5-912a-432ecf93f391",
+    "commune_name": "Cibitoke"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "ed0fe8d8-5f5f-4e84-bf94-6dc87cff01eb",
+    "commune_name": "Isare"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "c6ccd9ed-6ea1-4a64-9b1e-60b4f60aed35",
+    "commune_name": "Mpanda"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "0acd3684-24c0-48bc-9b5d-87790c452184",
+    "commune_name": "Mugere"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "237f3670-e6a5-4283-8ae2-c7b7e80ebb38",
+    "commune_name": "Mugina"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "0cf69dd2-d215-4b3d-9ded-ecde7c090665",
+    "commune_name": "Muhuta"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "597fb414-f0f2-461d-aff7-b0e11570d3be",
+    "commune_name": "Mukaza"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "608b38c5-ac77-4f2f-a560-ba1c28012dfc",
+    "commune_name": "Ntahangwa"
+  },
+  {
+    "province_id": "1c1e22b8-5523-45c0-b8a3-b1f405833e6a",
+    "commune_id": "6a7a770e-616f-496b-91ea-49b443b44a3d",
+    "commune_name": "Rwibaga"
+  },
+  {
+    "province_id": "fdaa88b9-47b5-49f6-82fc-3173e2c4f3b5",
+    "commune_id": "dbbc5f9e-65b6-4b39-806d-14b54847726c",
+    "commune_name": "Bururi"
+  },
+  {
+    "province_id": "fdaa88b9-47b5-49f6-82fc-3173e2c4f3b5",
+    "commune_id": "0f7fa13b-1977-4e74-bde5-db82e830e652",
+    "commune_name": "Makamba"
+  },
+  {
+    "province_id": "fdaa88b9-47b5-49f6-82fc-3173e2c4f3b5",
+    "commune_id": "994eee93-dec9-45f6-a2e1-ada73a454f05",
+    "commune_name": "Matana"
+  },
+  {
+    "province_id": "fdaa88b9-47b5-49f6-82fc-3173e2c4f3b5",
+    "commune_id": "595972d9-5ba3-4158-8788-558c48b0c1d1",
+    "commune_name": "Musongati"
+  },
+  {
+    "province_id": "fdaa88b9-47b5-49f6-82fc-3173e2c4f3b5",
+    "commune_id": "200dee58-5ad4-4fed-87fc-cc7b778ac2cc",
+    "commune_name": "Nyanza"
+  },
+  {
+    "province_id": "fdaa88b9-47b5-49f6-82fc-3173e2c4f3b5",
+    "commune_id": "713ca262-ead7-43be-9ec8-31da3df47c9c",
+    "commune_name": "Rumonge"
+  },
+  {
+    "province_id": "fdaa88b9-47b5-49f6-82fc-3173e2c4f3b5",
+    "commune_id": "4c9e96b8-8a44-44f6-b32c-9bc1bb7e7672",
+    "commune_name": "Rutana"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "3d7bbce6-e8eb-40b6-af09-3ac50fdc23d4",
+    "commune_name": "Busoni"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "9a059519-9ece-4aa3-a68c-2492154d22fc",
+    "commune_name": "Kayanza"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "47c5eaaa-5bb7-4e61-9011-7f22cd60931e",
+    "commune_name": "Kiremba"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "5cb0dbc4-1fa6-44be-9b26-05ab3dcd4b6c",
+    "commune_name": "Kirundo"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "e956a332-4846-4ea0-9ae9-a8d45877e82a",
+    "commune_name": "Matongo"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "106ba703-893b-4b76-8f84-274e140a3f97",
+    "commune_name": "Muhanga"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "98645d69-676d-43b5-b524-2b45bebbe2ad",
+    "commune_name": "Ngozi"
+  },
+  {
+    "province_id": "4ffe5bc3-ec5e-442b-94c5-10c656651577",
+    "commune_id": "43ba49f6-797d-4ae2-b3c6-8875b38e631d",
+    "commune_name": "Tangara"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "a380d66d-8658-41ee-9de9-a8ec32033793",
+    "commune_name": "Bugendana"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "f3c49c92-b0a0-4be6-aad3-9fe15663232c",
+    "commune_name": "Gishubi"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "ced05bbf-acba-4d83-8b26-3f4e1d225970",
+    "commune_name": "Gitega"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "d4937a24-250c-4aea-be5c-8a97a62a8bfb",
+    "commune_name": "Karusi"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "a57b76f8-5d3b-49f8-84d2-f8e8e0c90d8b",
+    "commune_name": "Kiganda"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "9c14f745-9360-400b-9c43-b1b5b815883c",
+    "commune_name": "Muramvya"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "d5ae621c-0df7-4616-84a7-4649524ffe18",
+    "commune_name": "Mwaro"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "904d936e-8088-4e87-971b-cb4e9850068b",
+    "commune_name": "Nyabihanga"
+  },
+  {
+    "province_id": "63df0628-8475-4b09-8003-d2f2b76e6c83",
+    "commune_id": "0f8e8de4-1eab-44f6-81b6-d2d5ff040dc2",
+    "commune_name": "Shombo"
+  }
+]

@@ -9,4 +9,5 @@ import reactor.core.publisher.Mono;
 
 public interface ExpenseDetEventHandler {
     Mono<ResponseEntity<Void>> create(ExpenseCreatedCommand command);
+    Mono<ExpenseDet> update(ExpenseDetUpdatedCommand command);
 }

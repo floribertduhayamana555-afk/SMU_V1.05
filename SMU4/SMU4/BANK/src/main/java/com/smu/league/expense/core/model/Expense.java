@@ -26,7 +26,7 @@ public class Expense {
     @Column("pharma_code")          private String pharmaCode;
     @Column("pharma_name")          private String pharmaName;
     @Column("status")            private String status;
-    @Column("user_fullname")     private String userFullname;
+    @Column("username")     private String username;
     @Column("expense_date")      private String expenseDate;
     @Column("log_created_at")    private String logCreatedAt;
     @Column("log_created_date")  private String logCreatedDate;

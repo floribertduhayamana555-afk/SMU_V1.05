@@ -6,10 +6,11 @@ import java.io.Serializable;
 
 @Schema(name = "BankAccountDepositCreatedCommand")
 public record BankAccountDepositCreatedCommand(
-        String motif,
         String accountNo,
         String ownerFullname,
         double amount,
+        String pharmacyCode,
+        String pharmacyName,
         String username,
         String issuedAt,
         String transactionNo

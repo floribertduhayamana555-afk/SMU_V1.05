@@ -33,7 +33,7 @@ public class ExpenseQueryHandlerImpl implements ExpenseQueryHandler {
                 expense.getExpenseCode(),
                 expense.getAmount(),
                 expense.getStatus(),
-                expense.getUserFullname(),
+                expense.getUsername(),
                 expense.getExpenseDate(),
                 expense.getLogCreatedAt(),
                 expense.getLogCreatedDate(),

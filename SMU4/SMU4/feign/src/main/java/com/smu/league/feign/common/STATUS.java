@@ -7,7 +7,9 @@ public enum STATUS {
     DELETE("02","Deleted"),
     ANNULLE("03","Annulle"),
     INVALID("04","Invalid"),
-    VALID("05","Valid");
+    VALID("05","Valid"),
+    DEPOSITED("06","Deposited");
+
 
 
     private final String code;

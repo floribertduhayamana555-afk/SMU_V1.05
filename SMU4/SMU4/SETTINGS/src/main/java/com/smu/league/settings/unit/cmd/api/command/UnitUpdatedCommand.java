@@ -8,11 +8,9 @@ import java.io.Serializable;
 
 @Schema(name = "Unit updated command")
 public record UnitUpdatedCommand(
-        @NotNull(message = "Ne doit pas être nul")
-        @Pattern(regexp = "^[A-Z0-9]{6,}$", message = "Ce champ doit avoir entre 6 et 60 caractères!")
-        String code,
+        @NotNull(message = "Ce champ est obligatoire")
+        String unitId,
         @NotNull(message = "Ce champ est obligatoire")
         @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,100}$", message = "Le nom doit contenir entre 2 et 100 caractères (lettres, chiffres, espaces, apostrophes et tirets autorisés).")
-        String unitName,
-        String user) implements Serializable {
+        String unitName) implements Serializable {
 }

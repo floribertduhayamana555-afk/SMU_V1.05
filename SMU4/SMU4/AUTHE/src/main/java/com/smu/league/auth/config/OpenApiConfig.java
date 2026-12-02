@@ -11,18 +11,21 @@ import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.List;
 
 @Configuration
 public class OpenApiConfig {
     @Bean
-    public OpenAPI openAPI() {
+    public OpenAPI openAPI() throws UnknownHostException {
+        String hostIp = InetAddress.getLocalHost().getHostAddress();
         var devServer = new Server();
-        devServer.setUrl("http://10.186.187.113:6001");
+        devServer.setUrl("http://" + hostIp + ":6001");
         devServer.setDescription("Server URL development environment");
 
         var prodServer = new Server();
-        prodServer.setUrl("http://10.186.187.113:6001");
+        prodServer.setUrl("http://" + hostIp + ":6001");
         prodServer.setDescription("Server URL production environment");
 // 127.0.0.1
         var contact = new Contact();

@@ -2,6 +2,8 @@ package com.smu.league.crash.query.api.controller;
 
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.crash.query.api.dto.AllLookupCrashResponse;
+import com.smu.league.crash.query.api.response.CrashSumByStatusResponse;
+import com.smu.league.feign.query.query.CrashSumQuery;
 import com.smu.league.crash.query.api.dto.LookupCrashResponse;
 import com.smu.league.crash.query.api.handler.CrashQueryHandler;
 import io.swagger.v3.oas.annotations.Operation;
@@ -38,6 +40,13 @@ public class CrashLookupController {
         return crashQueryHandler.findByCode(query)
                 .map(crashResponse -> new LookupCrashResponse(true, crashResponse))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Crash not found")))
+                .map(ResponseEntity::ok);
+    }
+
+    @Operation(summary = "Get sum of amounts by status (04 and 05) with optional filters")
+    @PutMapping(path = "get-sum-by-status-in-crash", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<CrashSumByStatusResponse>> getSumByStatus(@Valid @RequestBody CrashSumQuery query) {
+        return crashQueryHandler.getSumByStatus(query)
                 .map(ResponseEntity::ok);
     }
 }

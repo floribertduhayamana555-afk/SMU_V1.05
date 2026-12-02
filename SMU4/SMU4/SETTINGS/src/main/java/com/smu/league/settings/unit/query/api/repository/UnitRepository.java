@@ -15,8 +15,13 @@ public interface UnitRepository extends R2dbcRepository<Unit, String> {
 
     Mono<Unit> findByUnitName(@Param("unitName") String unitName);
 
+    Mono<Unit> findByUnitId(@Param("unitId") String unitId);
+
     Mono<Unit> findByUnitCode(@Param("code") String code);
 
     @Query("SELECT * FROM units ORDER BY unit_code DESC")
     Flux<Unit> findByCodeDesc();
+
+    @Query("SELECT * FROM units ORDER BY unit_code")
+    Flux<Unit> findAllOrdered();
 }

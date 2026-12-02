@@ -8,5 +8,7 @@ import reactor.core.publisher.Mono;
 public interface UnitQueryHandler {
     Flux<UnitResponse> findAll();
 
+    Mono<UnitResponse> findById(String unitId);
+
     Mono<UnitResponse> findByCode(GetByCodeQuery query);
 }

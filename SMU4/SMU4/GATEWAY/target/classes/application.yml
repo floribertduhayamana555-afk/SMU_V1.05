@@ -27,14 +27,14 @@ spring:
       routes:
 
         - id: auth-service
-          uri: http://10.186.187.113:6001
+          uri: http://${HOST_IP:localhost}:6001
           predicates:
             - Path=/api/v1/smu/league/auth/**
           filters:
             - StripPrefix=0
 
         - id: global-service
-          uri: http://10.186.187.113:6002
+          uri: http://${HOST_IP:localhost}:6002
           predicates:
             - Path=/api/v1/smu/league/settings/**
           filters:
@@ -43,7 +43,7 @@ spring:
 
 
         - id: purchase-service
-          uri: http://10.186.187.113:6003
+          uri: http://${HOST_IP:localhost}:6003
           predicates:
             - Path=/api/v1/smu/league/purchase/**
           filters:
@@ -52,7 +52,7 @@ spring:
 
 
         - id: stocks-service
-          uri: http://10.186.187.113:6004
+          uri: http://${HOST_IP:localhost}:6004
           predicates:
             - Path=/api/v1/smu/league/stocks/**
           filters:
@@ -60,14 +60,14 @@ spring:
 
 
         - id: invoice-service
-          uri: http://10.186.187.113:6005
+          uri: http://${HOST_IP:localhost}:6005
           predicates:
             - Path=/api/v1/smu/league/invoices/**
           filters:
             - StripPrefix=0
 
         - id: banks-service
-          uri: http://10.186.187.113:6006
+          uri: http://${HOST_IP:localhost}:6006
           predicates:
             - Path=/api/v1/smu/league/banks/**
           filters:
@@ -76,7 +76,7 @@ spring:
 
 
         - id: controls-service
-          uri: http://10.186.187.113:6007
+          uri: http://${HOST_IP:localhost}:6007
           predicates:
             - Path=/api/v1/smu/league/controls/**
           filters:
@@ -85,7 +85,7 @@ spring:
 
 
         - id: operation-service
-          uri: http://10.186.187.113:6009
+          uri: http://${HOST_IP:localhost}:6009
           predicates:
             - Path=/api/v1/smu/league/operations/**
           filters:
@@ -98,7 +98,7 @@ spring:
 
 
         - id: stocks-service
-          uri: http://10.186.187.113:6004
+          uri: http://${HOST_IP:localhost}:6004
           predicates:
             - Path=/api/v1/smu/league/stocks/**
           filters:

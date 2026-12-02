@@ -10,7 +10,7 @@ public record ExpenseResponse(
         String expenseCode,
         String amount,
         String status,
-        String userFullname,
+        String username,
         String expenseDate,
         String logCreatedAt,
         String logCreatedDate,

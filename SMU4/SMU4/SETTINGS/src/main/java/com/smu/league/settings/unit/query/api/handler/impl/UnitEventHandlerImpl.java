@@ -41,7 +41,7 @@ public class UnitEventHandlerImpl implements UnitEventHandler {
 
     @Override
     public Mono<Unit> update(UnitUpdatedCommand command) {
-        return unitRepository.findByUnitCode(command.code())
+        return unitRepository.findByUnitId(command.unitId())
                 .flatMap(unit -> {
                     unit.setUnitName(command.unitName());
                     return unitRepository.save(unit);

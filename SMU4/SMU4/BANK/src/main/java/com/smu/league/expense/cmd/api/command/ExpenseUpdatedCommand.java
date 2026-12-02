@@ -13,7 +13,5 @@ public record ExpenseUpdatedCommand(
         String code,
         @NotNull(message = "Ce champ est obligatoire")
         String amount,
-        String userFullname,
-        String expenseDate,
-        String user) implements Serializable {
+        String expenseDate) implements Serializable {
 }

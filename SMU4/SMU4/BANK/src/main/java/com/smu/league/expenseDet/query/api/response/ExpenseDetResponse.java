@@ -17,7 +17,7 @@ public record ExpenseDetResponse(
         String expenseTypeName,
         String expenseDate,
         String status,
-        String userFullname,
+        String username,
         String logCreatedAt,
         String logCreatedDate,
         String logCreatedMonth,

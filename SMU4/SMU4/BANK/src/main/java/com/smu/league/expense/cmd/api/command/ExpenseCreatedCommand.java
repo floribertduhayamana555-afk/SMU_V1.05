@@ -13,7 +13,7 @@ public record ExpenseCreatedCommand(
         String pharmaCode,
         String pharmaName,
         String amount,
-        String user,
+        String username,
         double size,
         List<ExpenseDetCreatedCommand> expenseDetCreatedCommandList
 ) implements Serializable {
