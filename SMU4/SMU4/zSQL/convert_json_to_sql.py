@@ -30,26 +30,26 @@ def convert_json_to_sql(json_file, table_name, columns, output_file):
 
 # Convert communes
 convert_json_to_sql(
-    'communes.json',
+    '../zJSON/communes.json',
     'communes',
     ['province_id', 'commune_id', 'commune_name'],
-    'communes.sql'
+    'zSQL/communes.sql'
 )
 
 # Convert zones
 convert_json_to_sql(
-    'zones.json',
+    '../zJSON/zones.json',
     'zones',
     ['commune_id', 'zone_id', 'zone_name'],
-    'zones.sql'
+    'zSQL/zones.sql'
 )
 
 # Convert collines_quarters
 convert_json_to_sql(
-    'collines_quarters.json',
+    '../zJSON/collines_quarters.json',
     'collines_quarters',
     ['zone_id', 'colline_quarter_id', 'colline_quarter_name'],
-    'collines_quarters.sql'
+    'zSQL/collines_quarters.sql'
 )
 
 print("Conversion completed!")

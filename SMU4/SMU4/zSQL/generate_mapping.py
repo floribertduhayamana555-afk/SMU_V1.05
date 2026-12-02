@@ -2,7 +2,7 @@ import json
 import uuid
 
 # Read the mapping.json file
-with open('D:\\VIRUS\\SMU_V1.04-master\\SMU4\\SMU4\\mapping.json', 'r', encoding='utf-8') as f:
+with open('/SMU4/mapping.json', 'r', encoding='utf-8') as f:
     data = json.load(f)
 
 # Initialize lists for each table
@@ -66,16 +66,16 @@ for province in data['provinces']:
                 })
 
 # Write the 5 JSON files
-with open('D:\\VIRUS\\SMU_V1.04-master\\SMU4\\SMU4\\provinces.json', 'w', encoding='utf-8') as f:
+with open('/SMU4/provinces.json', 'w', encoding='utf-8') as f:
     json.dump(provinces, f, indent=2, ensure_ascii=False)
 
-with open('D:\\VIRUS\\SMU_V1.04-master\\SMU4\\SMU4\\communes.json', 'w', encoding='utf-8') as f:
+with open('/SMU4/communes.json', 'w', encoding='utf-8') as f:
     json.dump(communes, f, indent=2, ensure_ascii=False)
 
-with open('D:\\VIRUS\\SMU_V1.04-master\\SMU4\\SMU4\\zones.json', 'w', encoding='utf-8') as f:
+with open('/SMU4/zones.json', 'w', encoding='utf-8') as f:
     json.dump(zones, f, indent=2, ensure_ascii=False)
 
-with open('D:\\VIRUS\\SMU_V1.04-master\\SMU4\\SMU4\\collines_quarters.json', 'w', encoding='utf-8') as f:
+with open('/SMU4/collines_quarters.json', 'w', encoding='utf-8') as f:
     json.dump(collines_quarters, f, indent=2, ensure_ascii=False)
 
 print("Generated 5 JSON files:")

@@ -121,7 +121,7 @@ management:
 #
 #feign:
 #  village:
-#    url: http://192.168.10.120:6002
+#    url: http://${HOST_IP:localhost}:6002
 #
 #app:
 #  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
