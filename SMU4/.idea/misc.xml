@@ -18,6 +18,14 @@
         <option value="$PROJECT_DIR$/pha/stocks/pom.xml" />
         <option value="$PROJECT_DIR$/SMU4/AUTHE/pom.xml" />
         <option value="$PROJECT_DIR$/SMU4/FEIGN/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/BANK/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/CONTROLS/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/GATEWAY/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/OPERATIONS/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/PURCHASES/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/SALE/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/SETTINGS/pom.xml" />
+        <option value="$PROJECT_DIR$/SMU4/STOCKS/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">

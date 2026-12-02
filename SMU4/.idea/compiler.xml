@@ -8,7 +8,6 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="MEDIA" />
-        <module name="GATEWAY" />
       </profile>
       <profile name="Annotation profile for AUTHE" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -18,9 +17,6 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
         </processorPath>
-        <module name="SALE" />
-        <module name="BANK" />
-        <module name="STOCKS" />
         <module name="AUTHE" />
         <module name="PURCHASE" />
       </profile>
@@ -34,9 +30,24 @@
         <module name="feign" />
         <module name="FEIGN" />
       </profile>
+      <profile name="Annotation profile for STOCKS" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
+        </processorPath>
+        <module name="SALE" />
+        <module name="GATEWAY" />
+        <module name="BANK" />
+        <module name="OPERATIONS" />
+        <module name="STOCKS" />
+        <module name="SETTINGS" />
+        <module name="PURCHASES" />
+        <module name="CONTROLS" />
+      </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
-      <module name="SETTINGS" target="23" />
       <module name="STOCK" target="23" />
     </bytecodeTargetLevel>
   </component>
@@ -44,9 +55,12 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="AUTHE" options="-parameters" />
       <module name="BANK" options="-parameters" />
+      <module name="CONTROLS" options="-parameters" />
       <module name="GATEWAY" options="-parameters" />
       <module name="MEDIA" options="-parameters" />
+      <module name="OPERATIONS" options="-parameters" />
       <module name="PURCHASE" options="-parameters" />
+      <module name="PURCHASES" options="-parameters" />
       <module name="SALE" options="-parameters" />
       <module name="SETTINGS" options="-parameters" />
       <module name="STOCK" options="-parameters" />

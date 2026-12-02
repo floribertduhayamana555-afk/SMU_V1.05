@@ -21,12 +21,9 @@ public interface CrashRepository extends R2dbcRepository<Crash, String> {
     Flux<Crash> findByPharmacyCodeAndStatus(@Param("code") String code,@Param("status") String status);
     Mono<Crash> findByPharmacyCode(@Param("code") String code);
 
-    Flux<Crash> findAllByLogCreatedDateAndUsernameAndPharmacyCodeAndStatus
-            (@Param("logCreatedAt") String logCreatedAt, @Param("username") String username, @Param("pharmacyCode")
-            String pharmacyCode,@Param("status") String status);
+    Flux<Crash> findAllByLogCreatedDateAndUsernameAndPharmacyCodeAndStatus (@Param("logCreatedAt") String logCreatedAt, @Param("username") String username, @Param("pharmacyCode") String pharmacyCode,@Param("status") String status);
 
-    @Query(
-            "SELECT * FROM crashes WHERE log_created_date = :logCreatedAt AND username = :username AND pharmacy_code = :pharmacyCode " +
+    @Query("SELECT * FROM crashes WHERE log_created_date = :logCreatedAt AND username = :username AND pharmacy_code = :pharmacyCode " +
                     "AND status IN (:statuses)")
     Flux<Crash> findAllByLogCreatedDateAndUsernameAndPharmacyCodeAndStatusIn(
             @Param("logCreatedAt") String logCreatedAt, @Param("username") String username, @Param("pharmacyCode")
@@ -37,11 +34,11 @@ public interface CrashRepository extends R2dbcRepository<Crash, String> {
     @Query("SELECT * FROM crashes ORDER BY crash_code DESC")
     Flux<Crash> findByCodeDesc();
 
-    @Query("SELECT SUM(amount) FROM crashes WHERE status = :status")
-    Mono<Double> sumAmountByStatus(@Param("status") String status);
-
-    @Query("SELECT SUM(amount) FROM crashes WHERE status = :status AND (:pharmacyCode IS NULL OR pharmacy_code = :pharmacyCode)")
-    Mono<Double> sumAmountByStatusWithFilters(
-            @Param("status") String status,
-            @Param("pharmacyCode") String pharmacyCode);
+//    @Query("SELECT SUM(amount) FROM crashes WHERE status = :status")
+//    Mono<Double> sumAmountByStatus(@Param("status") String status);
+//
+//    @Query("SELECT SUM(amount) FROM crashes WHERE status = :status AND (:pharmacyCode IS NULL OR pharmacy_code = :pharmacyCode)")
+//    Mono<Double> sumAmountByStatusWithFilters(
+//            @Param("status") String status,
+//            @Param("pharmacyCode") String pharmacyCode);
 }
