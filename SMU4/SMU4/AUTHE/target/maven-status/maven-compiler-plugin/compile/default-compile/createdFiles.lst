@@ -1,6 +1,7 @@
 com\smu\league\role\query\api\handler\impl\RoleEventHandlerImpl.class
 com\smu\league\user\cmd\api\command\UserUpdatedCommand.class
 com\smu\league\user\query\api\dto\AllLookupUserResponse.class
+com\smu\league\auth\config\AuthMessageSourceConfig.class
 com\smu\league\role\query\api\handler\RoleQueryHandler.class
 com\smu\league\auth\config\OpenApiConfig.class
 com\smu\league\user\cmd\api\command\UpdatePasswordCommand.class

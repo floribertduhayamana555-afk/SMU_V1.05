@@ -19,4 +19,6 @@ public interface ClosureRepository extends R2dbcRepository<Closure, String> {
 
     @Query("SELECT * FROM closures ORDER BY closure_code DESC")
     Flux<Closure> findByCodeDesc();
+
+    Flux<Closure> findByPharmacyCode(@Param("pharmacyCode") String pharmacyCode);
 }

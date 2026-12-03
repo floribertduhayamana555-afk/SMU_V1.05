@@ -1,6 +1,7 @@
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\AUTHE\src\main\java\com\smu\league\auth\command\EssayCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\AUTHE\src\main\java\com\smu\league\auth\command\LoginSignInCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\AUTHE\src\main\java\com\smu\league\auth\command\LogoutCommand.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\AUTHE\src\main\java\com\smu\league\auth\config\AuthMessageSourceConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\AUTHE\src\main\java\com\smu\league\auth\config\CorsConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\AUTHE\src\main\java\com\smu\league\auth\config\FlywayConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\AUTHE\src\main\java\com\smu\league\auth\config\OpenApiConfig.java

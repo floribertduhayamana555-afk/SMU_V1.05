@@ -9,6 +9,11 @@ spring:
   application:
     name: SMU API-GATEWAY
 
+  messages:
+    basename: messages
+    encoding: UTF-8
+    default-locale: fr_FR
+
   cloud:
     gateway:
 

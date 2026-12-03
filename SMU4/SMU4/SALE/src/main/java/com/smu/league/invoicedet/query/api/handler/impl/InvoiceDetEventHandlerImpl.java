@@ -13,6 +13,8 @@ import com.smu.league.invoice.query.api.repository.InvoiceRepository;
 import com.smu.league.invoicedet.cmd.api.command.CreateInvoiceDetCommand;
 import com.smu.league.invoicedet.core.model.InvoiceDet;
 import com.smu.league.invoicedet.core.payload.InvoiceDetPayload;
+import com.smu.league.invoicedet.query.api.dto.LookupInvoiceDetResponse;
+import com.smu.league.invoicedet.query.api.response.InvoiceDetResponse;
 import com.smu.league.invoicedet.query.api.handler.InvoiceDetEventHandler;
 import com.smu.league.invoicedet.query.api.repository.InvoiceDetRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +34,7 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
     private final FeignPayload feignPayload;
     private final R2dbcEntityTemplate template;
     @Override
-    public Mono<InvoiceDet> create(CreateInvoiceCommand command) {
+    public Mono<LookupInvoiceDetResponse> create(CreateInvoiceCommand command) {
         List<CreateInvoiceDetCommand> detCommands = command.createInvoiceDetCommandList();
         if (detCommands == null || detCommands.isEmpty()) {
             return Mono.error(new IllegalArgumentException("La liste des détails de la facture est vide ou nulle"));}
@@ -141,6 +143,28 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
 
                                                 )
                                                 .then(Mono.just(savedDets.get(0)))
+                                                .map(savedDet -> {
+                                                    InvoiceDetResponse response = new InvoiceDetResponse(
+                                                            savedDet.getInvoiceDetId(),
+                                                            savedDet.getInvoiceDetCode(),
+                                                            savedDet.getInvoiceCode(),
+                                                            savedDet.getPharmaCode(),
+                                                            savedDet.getPharmaName(),
+                                                            savedDet.getDrugCode(),
+                                                            savedDet.getDrugName(),
+                                                            savedDet.getQty(),
+                                                            savedDet.getPrice(),
+                                                            savedDet.getAmount(),
+                                                            savedDet.getUsername(),
+                                                            savedDet.getRecordDate(),
+                                                            savedDet.getStatus(),
+                                                            savedDet.getLogCreatedAt(),
+                                                            savedDet.getLogCreatedDate(),
+                                                            savedDet.getLogCreatedMonth(),
+                                                            savedDet.getLogCreatedYear()
+                                                    );
+                                                    return new LookupInvoiceDetResponse(true, response);
+                                                })
                                 )
 
 

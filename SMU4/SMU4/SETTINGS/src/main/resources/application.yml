@@ -12,6 +12,11 @@ spring:
   application:
     name: SETTINGS
 
+  messages:
+    basename: messages
+    encoding: UTF-8
+    default-locale: fr_FR
+
   # ----------------------------------------------------------
   # R2DBC — Connexion réactive à PostgreSQL
   # (c'est ce qu'utilise votre application à l'exécution)

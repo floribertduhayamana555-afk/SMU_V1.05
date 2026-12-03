@@ -63,7 +63,7 @@ public class BankAccountEventHandlerImpl implements BankAccountEventHandler {
             if (amount > 1_000_000_000) {
                 return Mono.error(new IllegalArgumentException("Le montant dépasse la limite autorisée."));
             }
-            bankAccount.setAmount(amount);
+            bankAccount.setAmount(bankAccount.getAmount() + amount);
             return bankAccountRepository.save(bankAccount).doOnSuccess(saved -> log.info("Montant mis à jour pour le compte {} : {}", saved.getBankAccountCode(), saved.getAmount())).doOnError(err -> log.error("Erreur lors de la mise à jour du montant : {}", err.getMessage()));
         });
     }

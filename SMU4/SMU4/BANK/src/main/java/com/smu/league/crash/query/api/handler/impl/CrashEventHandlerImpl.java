@@ -11,6 +11,7 @@ import com.smu.league.bankAccountWithdraw.core.payload.BankAccountWithdrawPayloa
 import com.smu.league.bankAccountWithdraw.query.api.repository.BankAccountWithdrawRepository;
 import com.smu.league.closure.core.model.Closure;
 import com.smu.league.closure.core.payload.ClosurePayload;
+import com.smu.league.closure.query.api.repository.ClosureRepository;
 import com.smu.league.crash.cmd.api.command.CrashClosedCommand;
 import com.smu.league.crash.query.api.response.CrashSumByStatusResponse;
 import com.smu.league.feign.cmd.CrashCreatedCommand;
@@ -40,6 +41,7 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
     private final CrashPayload crashPayload;
     private final R2dbcEntityTemplate template;
     private final ClosurePayload closurePayload;
+    private final ClosureRepository closureRepository;
     private final BankAccountDepositPayload bankAccountDepositPayload;
     private final BankAccountDepositRepository bankAccountDepositRepository;
     private final BankAccountEventHandler bankAccountEventHandler;
@@ -263,82 +265,111 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
     public Mono<Crash> deposit(BankAccountDepositCreatedCommand command) {
         Locale locale = Locale.FRENCH;
 
-        return crashRepository.findByPharmacyCodeAndStatus(command.pharmacyCode(), STATUS.VALID.getCode())
+        // Récupérer les closures de la pharmacie pour vérifier les ventes et l'excess
+        return closureRepository.findByPharmacyCode(command.pharmacyCode())
                 .collectList()
-                .flatMap(crashes -> {
-                    if (crashes.isEmpty()) {
-                        String message = messageSource.getMessage("error.no.crash", null, locale);
+                .flatMap(closures -> {
+                    // Si aucune closure n'existe, bloquer le dépôt
+                    if (closures.isEmpty()) {
+                        String message = messageSource.getMessage("error.no.closure.for.deposit", null, locale);
+                        log.error("Aucune closure trouvée pour la pharmacie {}. Dépôt bloqué.", command.pharmacyCode());
                         return Mono.error(new IllegalArgumentException(message));
                     }
 
-                    double totalAmount = crashes.stream().mapToDouble(Crash::getAmount).sum();
+                    // Calculer le total des ventes et l'excess total
+                    double totalVentes = closures.stream().mapToDouble(Closure::getAmount).sum();
+                    double totalExcess = closures.stream().mapToDouble(Closure::getExcess).sum();
+                    double maxDepotAutorise = totalVentes + totalExcess;
 
-                    if (command.amount() <= 0) {
-                        String message = messageSource.getMessage("error.invalid.amount", null, locale);
+                    log.info("Vérification closure - Ventes totales: {}, Excess total: {}, Max dépôt autorisé: {}",
+                            totalVentes, totalExcess, maxDepotAutorise);
+
+                    // Vérifier si le montant demandé dépasse le maximum autorisé
+                    if (command.amount() > maxDepotAutorise) {
+                        String message = messageSource.getMessage("error.exceeds.closure.limit",
+                                new Object[]{command.amount(), maxDepotAutorise, totalVentes, totalExcess}, locale);
+                        log.error("Montant {} dépasse le maximum autorisé de {} (ventes: {} + excess: {})",
+                                command.amount(), maxDepotAutorise, totalVentes, totalExcess);
                         return Mono.error(new IllegalArgumentException(message));
                     }
 
-                    if (totalAmount < command.amount()) {
-                        String message = messageSource.getMessage("error.insufficient.amount",
-                                new Object[]{totalAmount, crashes.size()}, locale);
-                        return Mono.error(new IllegalArgumentException(message));
-                    }
+                    return crashRepository.findByPharmacyCodeAndStatus(command.pharmacyCode(), STATUS.VALID.getCode())
+                            .collectList()
+                            .flatMap(crashes -> {
+                                if (crashes.isEmpty()) {
+                                    String message = messageSource.getMessage("error.no.crash", null, locale);
+                                    return Mono.error(new IllegalArgumentException(message));
+                                }
 
-                    // Générer les combinaisons possibles (AUCUNE MODIFICATION EN BASE)
-                    Map<Double, CrashSumByStatusResponse.RetraitCombination> resultatsMap = new HashMap<>();
-                    genererCombinaisons(crashes, new ArrayList<>(), 0, 0, 3, resultatsMap);
+                                double totalAmount = crashes.stream().mapToDouble(Crash::getAmount).sum();
 
-                    // Vérifier si le montant demandé correspond à une combinaison possible (AUCUNE MODIFICATION EN BASE)
-                    if (!resultatsMap.containsKey(command.amount())) {
-                        String message = messageSource.getMessage("error.invalid.combination",
-                                new Object[]{command.amount()}, locale);
-                        log.error("Montant {} ne correspond à aucune combinaison possible. Combinaisons disponibles : {}",
-                                command.amount(), resultatsMap.keySet());
-                        return Mono.error(new IllegalArgumentException(message));
-                    }
+                                if (command.amount() <= 0) {
+                                    String message = messageSource.getMessage("error.invalid.amount", null, locale);
+                                    return Mono.error(new IllegalArgumentException(message));
+                                }
 
-                    log.info("Montant {} valide - correspond à une combinaison possible", command.amount());
+                                if (totalAmount < command.amount()) {
+                                    String message = messageSource.getMessage("error.insufficient.amount",
+                                            new Object[]{totalAmount, crashes.size()}, locale);
+                                    return Mono.error(new IllegalArgumentException(message));
+                                }
 
-                    // === TOUTES LES CONDITIONS SONT REMPLIES - ON PROCÈDE AUX MODIFICATIONS EN BASE ===
-                    // Mettre à jour le compte bancaire
-                    return bankAccountEventHandler.updateAmount(command.accountNo(), command.amount())
-                            .flatMap(updatedAccount -> bankAccountDepositPayload.getCode().flatMap(code -> {
-                                BankAccountDeposit bankAccountDeposit = BankAccountDeposit.builder()
-                                        .bankAccountDepositId(UUID.randomUUID().toString())
-                                        .bankAccountDepositCode(code)
-                                        .motif("DEPOT")
-                                        .accountNo(command.accountNo())
-                                        .ownerFullname(command.ownerFullname())
-                                        .amount(command.amount())
-                                        .username(command.username())
-                                        .issuedAt(command.issuedAt())
-                                        .pharmacyCode(command.pharmacyCode())
-                                        .pharmacyName(command.pharmacyName())
-                                        .transactionNo(command.transactionNo())
-                                        .status(STATUS.ENABLE.getCode())
-                                        .logCreatedAt(LOGCREATED.AT())
-                                        .logCreatedDate(LOGCREATED.DATE())
-                                        .logCreatedMonth(LOGCREATED.MONTH())
-                                        .logCreatedYear(LOGCREATED.YEAR())
-                                        .build();
+                                // Générer les combinaisons possibles (AUCUNE MODIFICATION EN BASE)
+                                Map<Double, CrashSumByStatusResponse.RetraitCombination> resultatsMap = new HashMap<>();
+                                genererCombinaisons(crashes, new ArrayList<>(), 0, 0, 3, resultatsMap);
 
-                                return template.insert(bankAccountDeposit)
-                                        .flatMap(savedDeposit -> {
-                                            String successMsg = messageSource.getMessage("deposit.success",
-                                                    new Object[]{savedDeposit.getBankAccountDepositCode(), updatedAccount.getBankAccountCode()}, locale);
-                                            log.info(successMsg);
+                                // Vérifier si le montant demandé correspond à une combinaison possible (AUCUNE MODIFICATION EN BASE)
+                                if (!resultatsMap.containsKey(command.amount())) {
+                                    String message = messageSource.getMessage("error.invalid.combination",
+                                            new Object[]{command.amount()}, locale);
+                                    log.error("Montant {} ne correspond à aucune combinaison possible. Combinaisons disponibles : {}",
+                                            command.amount(), resultatsMap.keySet());
+                                    return Mono.error(new IllegalArgumentException(message));
+                                }
 
-                                            // ✅ APPEL DE LA MÉTHODE AVEC BLOCAGE
-                                            return reduceCrashAmountAndMarkAsDeposited(crashes, command.amount())
-                                                    .thenReturn(crashes.get(0));
+                                log.info("Montant {} valide - correspond à une combinaison possible", command.amount());
+
+                                // === TOUTES LES CONDITIONS SONT REMPLIES - ON PROCÈDE AUX MODIFICATIONS EN BASE ===
+                                // Mettre à jour le compte bancaire
+                                return bankAccountEventHandler.updateAmount(command.accountNo(), command.amount())
+                                        .flatMap(updatedAccount -> bankAccountDepositPayload.getCode().flatMap(code -> {
+                                            BankAccountDeposit bankAccountDeposit = BankAccountDeposit.builder()
+                                                    .bankAccountDepositId(UUID.randomUUID().toString())
+                                                    .bankAccountDepositCode(code)
+                                                    .motif("DEPOT")
+                                                    .accountNo(command.accountNo())
+                                                    .ownerFullname(command.ownerFullname())
+                                                    .amount(command.amount())
+                                                    .username(command.username())
+                                                    .issuedAt(command.issuedAt())
+                                                    .pharmacyCode(command.pharmacyCode())
+                                                    .pharmacyName(command.pharmacyName())
+                                                    .transactionNo(command.transactionNo())
+                                                    .status(STATUS.ENABLE.getCode())
+                                                    .logCreatedAt(LOGCREATED.AT())
+                                                    .logCreatedDate(LOGCREATED.DATE())
+                                                    .logCreatedMonth(LOGCREATED.MONTH())
+                                                    .logCreatedYear(LOGCREATED.YEAR())
+                                                    .build();
+
+                                            return template.insert(bankAccountDeposit)
+                                                    .flatMap(savedDeposit -> {
+                                                        String successMsg = messageSource.getMessage("deposit.success",
+                                                                new Object[]{savedDeposit.getBankAccountDepositCode(), updatedAccount.getBankAccountCode()}, locale);
+                                                        log.info(successMsg);
+
+                                                        // ✅ APPEL DE LA MÉTHODE AVEC BLOCAGE
+                                                        return reduceCrashAmountAndMarkAsDeposited(crashes, command.amount())
+                                                                .thenReturn(crashes.get(0));
+                                                    });
+                                        }))
+                                        .onErrorResume(e -> {
+                                            // 🛑 GESTION DE L'ERREUR DE COMBINAISON
+                                            String message = messageSource.getMessage("error.deposit.failed",
+                                                    new Object[]{e.getMessage()}, locale);
+                                            log.error(message);
+                                            return Mono.error(new IllegalArgumentException(message));
                                         });
-                            }))
-                            .onErrorResume(e -> {
-                                // 🛑 GESTION DE L'ERREUR DE COMBINAISON
-                                String message = messageSource.getMessage("error.deposit.failed",
-                                        new Object[]{e.getMessage()}, locale);
-                                log.error(message);
-                                return Mono.error(new IllegalArgumentException(message));
                             });
                 })
                 .doOnError(err -> {
