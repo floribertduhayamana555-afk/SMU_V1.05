@@ -33,8 +33,7 @@ public interface StockRepository extends R2dbcRepository<Stock, String> {
 
     Flux<Stock> findByPharmaCodeAndExpirationLessThanEqual(String pharmaCode, String expiration);
 
-
-    Flux<Stock> findByPharmaCodeAndExpirationGreaterThanEqual(String pharmaCode, String expiration);
+    Flux<Stock> findByPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(String pharmaCode, String expiration, double qty);
 
     Flux<Stock> findByProductCodeAndStatusAndExpirationGreaterThanEqual(String pharmaCode, String status, String expiration);
 

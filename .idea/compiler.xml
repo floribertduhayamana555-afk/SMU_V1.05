@@ -17,16 +17,6 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
       </profile>
-      <profile name="Annotation profile for FEIGN" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
-        </processorPath>
-        <module name="feign" />
-      </profile>
       <profile name="Annotation profile for GATEWAY" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
@@ -37,7 +27,17 @@
         </processorPath>
         <module name="GATEWAY" />
       </profile>
-      <profile name="Annotation profile for STOCKS" enabled="true">
+      <profile name="Annotation profile for FEIGN" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+        </processorPath>
+        <module name="feign" />
+      </profile>
+      <profile name="Annotation profile for MAPPING" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -54,6 +54,7 @@
         <module name="CONTROLS" />
         <module name="setting" />
         <module name="operations" />
+        <module name="MAPPING" />
         <module name="STOCKS" />
         <module name="PURCHASES" />
         <module name="gateway" />
@@ -67,6 +68,7 @@
       <module name="CONTROLS" options="-parameters" />
       <module name="GATEWAY" options="-parameters" />
       <module name="GLOBAL" options="-parameters" />
+      <module name="MAPPING" options="-parameters" />
       <module name="OPERATIONS" options="-parameters" />
       <module name="PURCHASES" options="-parameters" />
       <module name="SALE" options="-parameters" />

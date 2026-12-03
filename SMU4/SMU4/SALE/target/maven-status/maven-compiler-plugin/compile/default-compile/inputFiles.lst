@@ -1,6 +1,7 @@
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\FlywayConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\JwtContextFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\OpenApiConfig.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\SaleMessageSourceConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\secu\SecurityConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\WebConfig.java

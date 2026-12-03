@@ -8,13 +8,14 @@
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/AUTHE/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/BANK/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/CONTROLS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/SMU4/FEIGN/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/SMU4/FEIGN/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/GATEWAY/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/SMU4/MAPPING/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/SMU4/OPERATIONS/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/PURCHASES/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/SALE/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/SETTINGS/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/SMU4/SMU4/STOCKS/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/SMU4/SMU4/feign/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/SMU4/SMU4/feign/src/main/resources" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/SMU4/SMU4/operations/src/main/java" charset="UTF-8" />
   </component>
 </project>

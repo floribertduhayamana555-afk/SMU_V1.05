@@ -128,14 +128,6 @@
         </dependency>
 
         <dependency>
-
-
-            <groupId>com.smu.league</groupId>
-            <artifactId>FEIGN</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
-
-        </dependency>
-        <dependency>
             <groupId>com.smu.league</groupId>
             <artifactId>FEIGN</artifactId>
             <version>0.0.1-SNAPSHOT</version>

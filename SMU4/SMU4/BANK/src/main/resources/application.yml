@@ -45,4 +45,4 @@ logging:
     console: UTF-8
     file: UTF-8
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } [%15.15t] %-40.40logger{39} : %m%n%wEx"
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){yellow} %clr(%5p){red} %clr(${PID:- }){magenta} %clr([%15.15t]){green} %clr(%-40.40logger{39}){cyan} %clr(:){yellow} %clr(%m){white}%n%wEx"

@@ -1,0 +1,84 @@
+# ============================================================
+# Configuration du serveur HTTP (Netty, car WebFlux réactif)
+# ============================================================
+server:
+  port: 6010
+  address: 0.0.0.0
+
+# ============================================================
+# Configuration Spring Boot
+# ============================================================
+spring:
+  application:
+    name: MAPPING
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+    default-locale: fr_FR
+
+  # ----------------------------------------------------------
+  # R2DBC — Connexion réactive à PostgreSQL
+  # ----------------------------------------------------------
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/MAPPING
+    username: Fofo
+    password: Fofo@2026
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+      max-life-time: 60m
+      validation-query: SELECT 1
+      validation-depth: local
+
+  # ----------------------------------------------------------
+  # Flyway — Migrations de schéma
+  # ----------------------------------------------------------
+  flyway:
+    enabled: true
+    url: jdbc:postgresql://localhost:5432/MAPPING
+    user: Fofo
+    password: Fofo@2026
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    clean-disabled: true
+    out-of-order: false
+
+# ============================================================
+# Configuration applicative (JWT, sécurité)
+# ============================================================
+app:
+  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
+  jwt-expiration-milliseconds: 43200000
+
+# ============================================================
+# Logs (utile pour diagnostiquer Flyway, R2DBC, sécurité)
+# ============================================================
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){yellow} %clr(%5p){red} %clr(${PID:- }){magenta} %clr([%15.15t]){green} %clr(%-40.40logger{39}){cyan} %clr(:){yellow} %clr(%m){white}%n%wEx"
+  level:
+    root: INFO
+    com.smu.league: DEBUG
+    org.flywaydb: INFO
+    org.springframework.r2dbc: INFO
+    io.r2dbc.postgresql: INFO
+    org.springframework.data.r2dbc: DEBUG
+
+# ============================================================
+# Actuator (optionnel — endpoints de santé/métriques)
+# ============================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: when-authorized

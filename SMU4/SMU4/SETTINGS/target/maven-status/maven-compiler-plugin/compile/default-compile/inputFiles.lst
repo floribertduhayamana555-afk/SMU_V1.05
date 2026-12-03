@@ -2,6 +2,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settin
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\auth\core\config\JwtContextFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\auth\core\config\OpenApiConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\auth\core\config\secu\SecurityConfig.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\auth\core\config\SettingsMessageSourceConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\auth\core\config\WebConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\auth\filter\AuthoritiesLoggingAfterFilter.java

@@ -40,7 +40,7 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
     @Override
     public Flux<StockResponse> getNoExpiredByCodes(GetByCodeQuery query) {
         String today = LocalDate.now().toString();
-        return stockRepository.findByPharmaCodeAndExpirationGreaterThanEqual(query.code(), today).filter(stock -> stock.getExpiration() != null ).map(this::toResponse);
+        return stockRepository.findByPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(query.code(), today, 0).map(this::toResponse);
     }
     // handler pour le controller
     @Override
