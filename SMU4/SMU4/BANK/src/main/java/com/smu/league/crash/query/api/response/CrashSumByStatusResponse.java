@@ -1,10 +1,15 @@
 package com.smu.league.crash.query.api.response;
-import io.swagger.v3.oas.annotations.media.Schema;
-import java.io.Serializable;
-@Schema(name = "CrashSumByStatusResponse")
+
+import java.util.List;
+
 public record CrashSumByStatusResponse(
-        double amount,
+        double totalAmount,
         String pharmacyCode,
         String pharmacyName,
-        String status
-)implements Serializable{ }
+        String status,
+        List<RetraitCombination> possibleWithdrawals
+) {
+    public record RetraitCombination(
+            double montantTotalProbality
+    ) {}
+}

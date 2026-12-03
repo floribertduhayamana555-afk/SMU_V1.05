@@ -30,7 +30,7 @@ public class CreateBankAccountDepositController {
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<?>> create(@Valid @RequestBody BankAccountDepositCreatedCommand command) {
         return bankAccountDepositPayload.createException(command).flatMap(exists -> {
-            if (exists) return Mono.just(ResponseEntity.badRequest().body(new MessageResponse(false, MSGRESP.NAME_EXIST)));
+            if (exists) return Mono.just(ResponseEntity.badRequest().body(new MessageResponse(false, MSGRESP.TRANSACTION_EXIST)));
             else return crashEventHandler.deposit(command).flatMap(bankAccountDeposit -> {
                 if (bankAccountDeposit != null)
                     return Mono.just(ResponseEntity.ok(new MessageResponse(true, MSGRESP.CREATED)));

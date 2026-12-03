@@ -8,6 +8,7 @@ public final class MSGRESP {
     public static final String CREATED = "Resource created successfully";
     public static final String DELETED = "Resource deleted successfully";
     public static final String NAME_EXIST = "Name already exists";
+    public static final String TRANSACTION_EXIST = "Transaction already exists";
     public static final String EMAIL_EXIST = "Email already exists";
     public static final String NIF_EXIST = "NIF already exists";
     public static final String CODE_EXIST = "Code already exists";

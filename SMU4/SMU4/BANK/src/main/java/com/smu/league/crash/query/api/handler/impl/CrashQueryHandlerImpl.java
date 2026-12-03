@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.*;
+
 @Component
 @AllArgsConstructor
 public class CrashQueryHandlerImpl implements CrashQueryHandler {
@@ -37,6 +39,9 @@ public class CrashQueryHandlerImpl implements CrashQueryHandler {
                 .flatMap(crash -> Mono.just(getCrash(crash)));
     }
 
+
+
+
     @Override
     public Mono<CrashSumByStatusResponse> getSumByStatus(CrashSumQuery query) {
         return crashRepository.findByPharmacyCodeAndStatus(query.pharmacyCode(), query.status())
@@ -44,14 +49,128 @@ public class CrashQueryHandlerImpl implements CrashQueryHandler {
                 .map(crashes -> {
                     double totalAmount = crashes.stream().mapToDouble(Crash::getAmount).sum();
                     String pharmacyName = crashes.isEmpty() ? null : crashes.get(0).getPharmacyName();
+
+                    // 1. Trier les lignes (par exemple, de la plus petite à la plus grande)
+                    crashes.sort(Comparator.comparing(Crash::getAmount));
+
+                    // 2. Utilisation d'une Map<Montant, Combinaison> pour éliminer les doublons
+                    Map<Double, CrashSumByStatusResponse.RetraitCombination> resultatsMap = new HashMap<>();
+
+                    // On génère les combinaisons (max 3 lignes par combinaison)
+                    genererCombinaisons(crashes, new ArrayList<>(), 0, 0, 3, resultatsMap);
+
+                    // 3. On extrait les valeurs uniques de la Map et on les trie par montant
+                    List<CrashSumByStatusResponse.RetraitCombination> combinations = new ArrayList<>(resultatsMap.values());
+                    combinations.sort(Comparator.comparing(CrashSumByStatusResponse.RetraitCombination::montantTotalProbality));
+
                     return new CrashSumByStatusResponse(
                             totalAmount,
                             query.pharmacyCode(),
                             pharmacyName,
-                            query.status()
+                            query.status(),
+                            combinations
                     );
                 });
     }
+
+
+
+//
+//    @Override
+//    public Mono<CrashSumByStatusResponse> getSumByStatus(CrashSumQuery query) {
+//        return crashRepository.findByPharmacyCodeAndStatus(query.pharmacyCode(), query.status())
+//                .collectList()
+//                .map(crashes -> {
+//                    // 1. Calcul du total général
+//                    double totalAmount = crashes.stream().mapToDouble(Crash::getAmount).sum();
+//                    String pharmacyName = crashes.isEmpty() ? null : crashes.get(0).getPharmacyName();
+//
+//                    // 2. Trier les lignes par montant croissant pour faciliter les combinaisons
+//                    crashes.sort(Comparator.comparing(Crash::getAmount));
+//
+//                    // 3. Générer toutes les combinaisons possibles
+//                    List<CrashSumByStatusResponse.RetraitCombination> combinations = new ArrayList<>();
+//
+//                    // On va lister les combinaisons de 1 à 3 lignes max pour garder la réponse lisible
+//                    genererCombinaisons(crashes, new ArrayList<>(), 0, 0, 3, combinations);
+//
+//                    // 4. Trier les combinaisons par montant croissant pour un affichage propre
+//                    combinations.sort(Comparator.comparing(CrashSumByStatusResponse.RetraitCombination::montantTotalProbality));
+//
+//                    return new CrashSumByStatusResponse(
+//                            totalAmount,
+//                            query.pharmacyCode(),
+//                            pharmacyName,
+//                            query.status(),
+//                            combinations
+//                    );
+//                });
+//    }
+
+    // On utilise une Map pour stocker les résultats uniques par montant
+    private void genererCombinaisons(List<Crash> crashes, List<String> actuels, int index, double sommeActuelle, int maxLignes, Map<Double, CrashSumByStatusResponse.RetraitCombination> resultatsMap) {
+
+        if (actuels.size() > maxLignes) return;
+
+        // Si on a sélectionné au moins une ligne
+        if (!actuels.isEmpty()) {
+            // ✅ LA MAGIE EST ICI : On utilise putIfAbsent.
+            // Si le montant existe déjà dans la Map, on ne fait rien.
+            // S'il n'existe pas, on l'ajoute.
+            resultatsMap.putIfAbsent(sommeActuelle, new CrashSumByStatusResponse.RetraitCombination(sommeActuelle));
+        }
+
+        if (index >= crashes.size()) return;
+
+        // Option 1 : On prend la ligne actuelle
+        Crash crash = crashes.get(index);
+        actuels.add(crash.getCrashCode() + " (" + crash.getAmount() + ")");
+        genererCombinaisons(crashes, actuels, index + 1, sommeActuelle + crash.getAmount(), maxLignes, resultatsMap);
+
+        // Option 2 : On ne prend pas la ligne (Backtracking)
+        actuels.remove(actuels.size() - 1);
+        genererCombinaisons(crashes, actuels, index + 1, sommeActuelle, maxLignes, resultatsMap);
+    }
+
+//    // --- MÉTHODE RÉCURSIVE POUR GÉNÉRER LES COMBINAISONS ---
+//    private void genererCombinaisons(List<Crash> crashes, List<String> actuels, int index, double sommeActuelle, int maxLignes, List<CrashSumByStatusResponse.RetraitCombination> resultats) {
+//        // Si on a atteint le nombre max de lignes, on arrête
+//        if (actuels.size() > maxLignes) return;
+//
+//        // Si on a sélectionné au moins une ligne, on l'ajoute aux résultats
+//        if (!actuels.isEmpty()) {
+//            String description = String.join(" + ", actuels);
+//            resultats.add(new CrashSumByStatusResponse.RetraitCombination(sommeActuelle, new ArrayList<>(actuels)));
+//        }
+//
+//        // Si on est au bout de la liste, on arrête
+//        if (index >= crashes.size()) return;
+//
+//        // Option 1 : On prend la ligne actuelle
+//        Crash crash = crashes.get(index);
+//        actuels.add(crash.getCrashCode() + " (" + crash.getAmount() + "K)"); // Adapte le format ici
+//        genererCombinaisons(crashes, actuels, index + 1, sommeActuelle + crash.getAmount(), maxLignes, resultats);
+//
+//        // Option 2 : On ne prend pas la ligne (Backtracking)
+//        actuels.remove(actuels.size() - 1);
+//        genererCombinaisons(crashes, actuels, index + 1, sommeActuelle, maxLignes, resultats);
+//    }
+
+//    @Override
+//    public Mono<CrashSumByStatusResponse> getSumByStatus(CrashSumQuery query) {
+//        return crashRepository.findByPharmacyCodeAndStatus(query.pharmacyCode(), query.status())
+//                .collectList()
+//                .map(crashes -> {
+//                    double totalAmount = crashes.stream().mapToDouble(Crash::getAmount).sum();
+//                    String pharmacyName = crashes.isEmpty() ? null : crashes.get(0).getPharmacyName();
+//                    return new CrashSumByStatusResponse(
+//                            totalAmount,
+//                            query.pharmacyCode(),
+//                            pharmacyName,
+//                            query.status()
+//                    );
+//                });
+//    }
 
 
 
