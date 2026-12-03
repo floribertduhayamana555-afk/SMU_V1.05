@@ -7,6 +7,12 @@ spring:
   application:
     name: BANK_ACCOUNT
 
+  # Configuration de la langue (français)
+  messages:
+    basename: messages
+    encoding: UTF-8
+    default-locale: fr_FR
+
   # ✅ R2DBC — URL SANS le préfixe "pool:"
   r2dbc:
     url: r2dbc:postgresql://localhost:5432/BANK_ACCOUNT
@@ -32,3 +38,11 @@ spring:
 app:
   jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
   jwt-expiration-milliseconds: 43200000
+
+# Configuration de l'encodage UTF-8 pour les logs
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p ${PID:- } [%15.15t] %-40.40logger{39} : %m%n%wEx"

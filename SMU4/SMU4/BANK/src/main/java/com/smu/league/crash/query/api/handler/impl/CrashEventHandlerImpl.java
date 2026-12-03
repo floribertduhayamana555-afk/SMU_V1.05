@@ -21,6 +21,7 @@ import com.smu.league.crash.query.api.handler.CrashEventHandler;
 import com.smu.league.crash.query.api.repository.CrashRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -29,6 +30,7 @@ import reactor.core.publisher.Mono;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 
@@ -45,6 +47,7 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
     private final BankAccountEventHandler bankAccountEventHandler;
     private final BankAccountWithdrawPayload bankAccountWithdrawPayload;
     private final BankAccountWithdrawRepository bankAccountWithdrawRepository;
+    private final MessageSource messageSource;
 
     @Override
     public Mono<ResponseEntity<Void>> create(CrashCreatedCommand command) {
@@ -179,22 +182,36 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
 
     @Override
     public Mono<Crash> deposit(BankAccountDepositCreatedCommand command) {
+        Locale locale = Locale.FRENCH; // ou Locale.ENGLISH selon vos besoins
+
         return crashRepository.findByPharmacyCodeAndStatus(command.pharmacyCode(), STATUS.VALID.getCode())
                 .collectList()
                 .flatMap(crashes -> {
                     if (crashes.isEmpty()) {
-                        return Mono.error(new IllegalArgumentException("Aucun crash trouvé pour cette pharmacie."));
+                        String message = messageSource.getMessage("error.no.crash", null, locale);
+                        return Mono.error(new IllegalArgumentException(message));
                     }
                     double totalAmount = crashes.stream().mapToDouble(Crash::getAmount).sum();
                     if (command.amount() <= 0) {
-                        return Mono.error(new IllegalArgumentException("Le montant du dépôt doit être supérieur à zéro."));
+                        String message = messageSource.getMessage("error.invalid.amount", null, locale);
+                        return Mono.error(new IllegalArgumentException(message));
                     }
                     if (totalAmount < command.amount()) {
-                        return Mono.error(new IllegalArgumentException("Montant insuffisant. Total disponible : " + totalAmount));
+                        String message = messageSource.getMessage("error.insufficient.amount",
+                                new Object[]{totalAmount, crashes.size()}, locale);
+                        return Mono.error(new IllegalArgumentException(message));
                     }
-                    // je veux le changement de status en crash si toutes les conditions sont remplis mais en respectant ma structure
 
+                    // Log de probabilités : afficher les crashes disponibles
+                    log.info("=== ANALYSE DES CRASHS DISPONIBLES POUR DÉPÔT ===");
+                    log.info("Pharmacie : {}, Montant à déposer : {}", command.pharmacyCode(), command.amount());
+                    log.info("Nombre de crashes disponibles : {}, Total disponible : {}", crashes.size(), totalAmount);
+                    for (Crash crash : crashes) {
+                        log.info("  - Crash ID: {}, Code: {}, Montant: {}, Status: {}",
+                                crash.getCrashId(), crash.getCrashCode(), crash.getAmount(), crash.getStatus());
+                    }
 
+                    // Mettre à jour le compte bancaire
                     return bankAccountEventHandler.updateAmount(command.accountNo(), command.amount())
                             .flatMap(updatedAccount -> bankAccountDepositPayload.getCode().flatMap(code -> {
                                 BankAccountDeposit bankAccountDeposit = BankAccountDeposit.builder()
@@ -216,20 +233,27 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
 
                                 return template.insert(bankAccountDeposit)
                                         .flatMap(savedDeposit -> {
-                                            log.info("Dépôt {} effectué et compte {} mis à jour.",
-                                                    savedDeposit.getBankAccountDepositCode(), updatedAccount.getBankAccountCode());
+                                            String successMsg = messageSource.getMessage("deposit.success",
+                                                    new Object[]{savedDeposit.getBankAccountDepositCode(), updatedAccount.getBankAccountCode()}, locale);
+                                            log.info(successMsg);
 
-//                                            return crashRepository.findByPharmacyCodeAndStatus(command.pharmacyCode(), STATUS.VALID.getCode())
-
-                                        })
-                                        .thenReturn(crashes.get(0));
+                                            // Réduire les montants des crashes et changer leur status en DEPOSITED (06)
+                                            return reduceCrashAmountAndMarkAsDeposited(crashes, command.amount())
+                                                    .thenReturn(crashes.get(0));
+                                        });
                             }))
                             .onErrorResume(e -> {
-                                log.error("Échec du dépôt : {}", e.getMessage());
-                                return Mono.error(new IllegalArgumentException("Échec du dépôt : " + e.getMessage()));
+                                String message = messageSource.getMessage("error.deposit.failed",
+                                        new Object[]{e.getMessage()}, locale);
+                                log.error(message);
+                                return Mono.error(new IllegalArgumentException(message));
                             });
                 })
-                .doOnError(err -> log.error("Erreur globale lors du dépôt : {}", err.getMessage()));
+                .doOnError(err -> {
+                    String message = messageSource.getMessage("error.global.deposit",
+                            new Object[]{err.getMessage()}, locale);
+                    log.error(message);
+                });
     }
 
 
@@ -342,6 +366,69 @@ public class CrashEventHandlerImpl implements CrashEventHandler {
                 .then()
                 .doOnSuccess(v -> log.info("Augmentation de l'encaisse terminée. Montant ajouté : {}", amountToAdd))
                 .doOnError(e -> log.error("Erreur lors de l'augmentation de l'encaisse : {}", e.getMessage()));
+    }
+
+    /**
+     * Réduit intelligemment les montants des crashes et les marque comme déposés (status 06)
+     * Stratégie : utilise les crashes dans l'ordre jusqu'à ce que le montant soit couvert
+     * - Si un crash est entièrement consommé : status passe à DEPOSITED (06) et montant = 0
+     * - Si un crash est partiellement consommé : montant réduit, status reste VALID (05)
+     * - Évite les dépôts dupliqués en vérifiant le status avant modification
+     */
+    private Mono<Void> reduceCrashAmountAndMarkAsDeposited(List<Crash> crashes, double amountToDeduct) {
+        double[] remaining = {amountToDeduct};
+        int[] crashesMarkedAsDeposited = {0};
+        double[] totalDeducted = {0};
+
+        log.info("=== DÉBUT DE LA RÉDUCTION DES CRASHS ===");
+        log.info("Montant à déduire : {}", amountToDeduct);
+
+        return Flux.fromIterable(crashes)
+                .flatMap(crash -> {
+                    // Vérifier que le crash est toujours en status VALID (05)
+                    if (!STATUS.VALID.getCode().equals(crash.getStatus())) {
+                        log.warn("Crash {} ignoré car status n'est pas VALID : {}", crash.getCrashCode(), crash.getStatus());
+                        return Mono.empty();
+                    }
+
+                    if (remaining[0] <= 0) {
+                        log.info("Montant entièrement couvert, crashes restants ignorés");
+                        return Mono.empty();
+                    }
+
+                    double crashAmount = crash.getAmount();
+                    log.info("Traitement du crash {} - Montant actuel : {}, Reste à déduire : {}", 
+                            crash.getCrashCode(), crashAmount, remaining[0]);
+
+                    if (crashAmount <= remaining[0]) {
+                        // Le crash est entièrement consommé
+                        remaining[0] -= crashAmount;
+                        totalDeducted[0] += crashAmount;
+                        crash.setAmount(0);
+                        crash.setStatus(STATUS.DEPOSITED.getCode()); // Change status to 06
+                        crashesMarkedAsDeposited[0]++;
+                        log.info("Crash {} entièrement consommé. Status changé en DEPOSITED (06)", crash.getCrashCode());
+                    } else {
+                        // Le crash est partiellement consommé
+                        double deducted = remaining[0];
+                        crash.setAmount(crashAmount - deducted);
+                        remaining[0] = 0;
+                        totalDeducted[0] += deducted;
+                        // Status reste VALID (05) car le crash a encore un montant
+                        log.info("Crash {} partiellement consommé. Nouveau montant : {}, Status reste VALID (05)", 
+                                crash.getCrashCode(), crash.getAmount());
+                    }
+
+                    return crashRepository.save(crash);
+                })
+                .then()
+                .doOnSuccess(v -> {
+                    log.info("=== RÉDUCTION DES CRASHS TERMINÉE ===");
+                    log.info("Total déduit : {}", totalDeducted[0]);
+                    log.info("Crashes marqués comme DEPOSITED (06) : {}", crashesMarkedAsDeposited[0]);
+                    log.info("Reste à déduire : {}", remaining[0]);
+                })
+                .doOnError(e -> log.error("Erreur lors de la réduction des crashes : {}", e.getMessage()));
     }
 
 }
