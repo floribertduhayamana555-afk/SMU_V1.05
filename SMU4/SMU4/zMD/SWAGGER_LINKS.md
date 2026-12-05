@@ -6,19 +6,19 @@ AccÃ©dez Ã  la documentation Swagger de chaque microservice via les liens ci
 
 | Microservice | Port | Lien Swagger |
 |--------------|------|--------------|
-| **API Gateway** | 6000 | http://10.230.167.13:6000/webjars/swagger-ui/index.html#/ |
-| **Auth Service** | 6001 | http://10.230.167.13:6001/webjars/swagger-ui/index.html#/ |
-| **Settings Service** | 6002 | http://10.230.167.13:6002/webjars/swagger-ui/index.html#/ |
-| **Purchases Service** | 6003 | http://10.230.167.13:6003/webjars/swagger-ui/index.html#/ |
-| **Stocks Service** | 6004 | http://10.230.167.13:6004/webjars/swagger-ui/index.html#/ |
-| **Invoices Service** | 6005 | http://10.230.167.13:6005/webjars/swagger-ui/index.html#/ |
-| **Bank Service** | 6006 | http://10.230.167.13:6006/webjars/swagger-ui/index.html#/ |
-| **Controls Service** | 6007 | http://10.230.167.13:6007/webjars/swagger-ui/index.html#/ |
-| **Operations Service** | 6009 | http://10.230.167.13:6009/webjars/swagger-ui/index.html#/ |
+| **API Gateway** | 6000 | http://192.168.10.129:6000/webjars/swagger-ui/index.html#/ |
+| **Auth Service** | 6001 | http://192.168.10.129:6001/webjars/swagger-ui/index.html#/ |
+| **Settings Service** | 6002 | http://192.168.10.129:6002/webjars/swagger-ui/index.html#/ |
+| **Purchases Service** | 6003 | http://192.168.10.129:6003/webjars/swagger-ui/index.html#/ |
+| **Stocks Service** | 6004 | http://192.168.10.129:6004/webjars/swagger-ui/index.html#/ |
+| **Invoices Service** | 6005 | http://192.168.10.129:6005/webjars/swagger-ui/index.html#/ |
+| **Bank Service** | 6006 | http://192.168.10.129:6006/webjars/swagger-ui/index.html#/ |
+| **Controls Service** | 6007 | http://192.168.10.129:6007/webjars/swagger-ui/index.html#/ |
+| **Operations Service** | 6009 | http://192.168.10.129:6009/webjars/swagger-ui/index.html#/ |
 
 ## Notes
 
-- Adresse IP dÃ©tectÃ©e automatiquement: **10.230.167.13**
+- Adresse IP dÃ©tectÃ©e automatiquement: **192.168.10.129**
 - Assurez-vous que tous les microservices sont dÃ©marrÃ©s
 - VÃ©rifiez que le pare-feu Windows autorise les connexions sur ces ports
 
@@ -40,6 +40,6 @@ netsh advfirewall firewall add rule name="SMU Microservices - Port 6009" dir=in 
 
 ---
 
-*Fichier gÃ©nÃ©rÃ© automatiquement le: 2026-12-03 00:01:53*
-*Adresse IP: 10.230.167.13*
+*Fichier gÃ©nÃ©rÃ© automatiquement le: 2026-12-05 12:42:03*
+*Adresse IP: 192.168.10.129*
 

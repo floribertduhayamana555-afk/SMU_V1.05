@@ -1,4 +1,5 @@
 package com.smu.league.invoicedet.query.api.handler.impl;
+
 import com.smu.league.feign.cmd.CrashCreatedCommand;
 import com.smu.league.feign.cmd.UpdateStockCommand;
 import com.smu.league.feign.common.LOGCREATED;
@@ -13,6 +14,7 @@ import com.smu.league.invoice.query.api.repository.InvoiceRepository;
 import com.smu.league.invoicedet.cmd.api.command.CreateInvoiceDetCommand;
 import com.smu.league.invoicedet.core.model.InvoiceDet;
 import com.smu.league.invoicedet.core.payload.InvoiceDetPayload;
+import com.smu.league.invoicedet.query.api.dto.CreateInvoiceResponse;
 import com.smu.league.invoicedet.query.api.dto.LookupInvoiceDetResponse;
 import com.smu.league.invoicedet.query.api.response.InvoiceDetResponse;
 import com.smu.league.invoicedet.query.api.handler.InvoiceDetEventHandler;
@@ -23,8 +25,10 @@ import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
 import java.util.List;
 import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -33,11 +37,13 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
     private final InvoicePayload invoicePayload;
     private final FeignPayload feignPayload;
     private final R2dbcEntityTemplate template;
+
     @Override
-    public Mono<LookupInvoiceDetResponse> create(CreateInvoiceCommand command) {
+    public Mono<CreateInvoiceResponse> create(CreateInvoiceCommand command) {
         List<CreateInvoiceDetCommand> detCommands = command.createInvoiceDetCommandList();
         if (detCommands == null || detCommands.isEmpty()) {
-            return Mono.error(new IllegalArgumentException("La liste des détails de la facture est vide ou nulle"));}
+            return Mono.error(new IllegalArgumentException("La liste des détails de la facture est vide ou nulle"));
+        }
         return invoicePayload.generateCode()
                 .doOnNext(invoiceCode -> log.info("[CREATE] invoiceCode généré = {}", invoiceCode))
                 .flatMap(invoiceCode ->
@@ -115,7 +121,7 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
 
 
                                     CrashCreatedCommand crashCreatedCommand = new CrashCreatedCommand(
-                                            "Vente"+"-"+ LOGCREATED.AT(),
+                                            "Vente" + "-" + LOGCREATED.AT(),
                                             savedDets.stream().mapToDouble(InvoiceDet::getAmount).sum(),
                                             command.pharmaCode(),
                                             command.pharmaName(),
@@ -137,46 +143,33 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
                                                                 savedDet.getDrugCode(),
                                                                 savedDet.getQty(),
                                                                 command.username()
-                                                        )) .flatMap(response -> Boolean.TRUE.equals(response.success())
+                                                        )).flatMap(response -> Boolean.TRUE.equals(response.success())
                                                                 ? Mono.just(response)                                    // OK → continue
                                                                 : Mono.error(new StockSellException(response.message())))  // ❌ STOCK EMPTY
 
                                                 )
-                                                .then(Mono.just(savedDets.get(0)))
-                                                .map(savedDet -> {
-                                                    InvoiceDetResponse response = new InvoiceDetResponse(
-                                                            savedDet.getInvoiceDetId(),
-                                                            savedDet.getInvoiceDetCode(),
-                                                            savedDet.getInvoiceCode(),
-                                                            savedDet.getPharmaCode(),
-                                                            savedDet.getPharmaName(),
-                                                            savedDet.getDrugCode(),
-                                                            savedDet.getDrugName(),
-                                                            savedDet.getQty(),
-                                                            savedDet.getPrice(),
-                                                            savedDet.getAmount(),
-                                                            savedDet.getUsername(),
-                                                            savedDet.getRecordDate(),
-                                                            savedDet.getStatus(),
-                                                            savedDet.getLogCreatedAt(),
-                                                            savedDet.getLogCreatedDate(),
-                                                            savedDet.getLogCreatedMonth(),
-                                                            savedDet.getLogCreatedYear()
+                                                .then(Mono.just(savedDets))
+                                                .map(savedDetsList -> {
+                                                    return new CreateInvoiceResponse(
+                                                            command.pharmaCode(),
+                                                            command.pharmaName(),
+                                                            command.amount(),
+                                                            command.qty(),
+                                                            command.username(),
+                                                            command.recordDate(),
+                                                            command.createInvoiceDetCommandList()
                                                     );
-                                                    return new LookupInvoiceDetResponse(true, response);
                                                 })
                                 )
-
 
 
                 );
 
 
-
     }
+
     private final InvoiceRepository invoiceRepository;
     private final InvoiceDetRepository invoiceDetRepository;
-
 
 
     @Override

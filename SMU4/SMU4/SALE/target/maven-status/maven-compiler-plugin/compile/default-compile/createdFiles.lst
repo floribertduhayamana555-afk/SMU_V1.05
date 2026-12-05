@@ -1,1 +1,2 @@
 com\smu\league\auth\core\config\SaleMessageSourceConfig.class
+com\smu\league\invoicedet\query\api\dto\CreateInvoiceResponse.class

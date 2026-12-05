@@ -6,6 +6,7 @@ import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.feign.exception.response.StockSellException;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.invoice.cmd.api.command.CreateInvoiceCommand;
+import com.smu.league.invoicedet.query.api.dto.CreateInvoiceResponse;
 import com.smu.league.invoicedet.query.api.handler.InvoiceDetEventHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,16 +36,16 @@ public class CreateInvoiceDetController {
 
     @Operation(summary = "Create InvoiceDet")
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<MessageResponse>> create(@Valid @RequestBody CreateInvoiceCommand command) {
+    public Mono<ResponseEntity<CreateInvoiceResponse>> create(@Valid @RequestBody CreateInvoiceCommand command) {
         return invoiceDetEventHandler.create(command)
-                .map(res -> ResponseEntity.ok(new MessageResponse(true, MSGRESP.CREATED)))
-                .onErrorResume(StockSellException.class, e -> Mono.just(
-                        ResponseEntity.status(HttpStatus.CONFLICT)   // 409 = stock insuffisant
-                                .body(new MessageResponse(false, e.getMessage()))))
+                .map(res -> ResponseEntity.ok(res))
+                .onErrorResume(StockSellException.class, e -> {
+                    log.error("Stock error: {}", e.getMessage());
+                    return Mono.just(ResponseEntity.status(HttpStatus.CONFLICT).body(null));
+                })
                 .onErrorResume(e -> {
                     log.error("Error to create invoice: {}", e.getMessage(), e);
-                    return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body(new MessageResponse(false, e.getMessage())));
+                    return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null));
                 });
     }
 //    public Mono<ResponseEntity<MessageResponse>> create(@Valid @RequestBody CreateInvoiceCommand command) {
