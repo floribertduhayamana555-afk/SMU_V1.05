@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping(path = "api/v1/smu/league/settings/province/lookup-province/")
+@RequestMapping(path = "api/v1/smu/league/mappings/province/lookup-province/")
 @Tag(name="Mapping", description = "Data REST API for province resource")
 @RequiredArgsConstructor
 public class ProvinceLookupController {

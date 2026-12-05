@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping(path = "api/v1/smu/league/settings/zone/lookup-zone/")
+@RequestMapping(path = "api/v1/smu/league/mappings/zone/lookup-zone/")
 @Tag(name="Mapping", description = "Data REST API for zone resource")
 @RequiredArgsConstructor
 public class ZoneLookupController {

@@ -110,6 +110,14 @@ spring:
             - StripPrefix=0
 
 
+        - id: mappings-service
+          uri: http://${HOST_IP:localhost}:6010
+          predicates:
+            - Path=/api/v1/smu/league/mappings/**
+          filters:
+            - StripPrefix=0
+
+
 
 
 

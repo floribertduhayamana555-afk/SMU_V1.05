@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping(path = "api/v1/smu/league/settings/province/update")
+@RequestMapping(path = "api/v1/smu/league/mappings/province/update")
 @Tag(name = "Mapping", description = "Data REST API for province resource")
 public class UpdateProvinceController {
     private final ProvinceEventHandler provinceEventHandler;

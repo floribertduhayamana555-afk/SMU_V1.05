@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping(path = "api/v1/smu/league/settings/commune/update")
+@RequestMapping(path = "api/v1/smu/league/mappings/commune/update")
 @Tag(name = "Mapping", description = "Data REST API for commune resource")
 public class UpdateCommuneController {
     private final CommuneEventHandler communeEventHandler;

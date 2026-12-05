@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping(path = "api/v1/smu/league/settings/commune/lookup-commune/")
+@RequestMapping(path = "api/v1/smu/league/mappings/commune/lookup-commune/")
 @Tag(name="Mapping", description = "Data REST API for commune resource")
 @RequiredArgsConstructor
 public class CommuneLookupController {

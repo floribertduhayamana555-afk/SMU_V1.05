@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping(path = "api/v1/smu/league/settings/colline/lookup-colline-quarter/")
+@RequestMapping(path = "api/v1/smu/league/mappings/colline/lookup-colline-quarter/")
 @Tag(name="Mapping", description = "Data REST API for colline quarter resource")
 @RequiredArgsConstructor
 public class CollineQuarterLookupController {

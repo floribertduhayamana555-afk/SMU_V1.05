@@ -10,7 +10,7 @@ server:
 # ============================================================
 spring:
   application:
-    name: MAPPING
+    name: MAPPINGS
 
   messages:
     basename: messages
@@ -19,6 +19,7 @@ spring:
 
   # ----------------------------------------------------------
   # R2DBC — Connexion réactive à PostgreSQL
+  # (c'est ce qu'utilise votre application à l'exécution)
   # ----------------------------------------------------------
   r2dbc:
     url: r2dbc:postgresql://localhost:5432/MAPPING
@@ -35,6 +36,7 @@ spring:
 
   # ----------------------------------------------------------
   # Flyway — Migrations de schéma
+  # (utilise JDBC en interne, d'où la double URL)
   # ----------------------------------------------------------
   flyway:
     enabled: true
@@ -51,8 +53,17 @@ spring:
 # Configuration applicative (JWT, sécurité)
 # ============================================================
 app:
-  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
+  jwt-secret: OpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTcOpRtQ8hKUftGTuirHSU1FVJdVE6LRU4yLiTc
   jwt-expiration-milliseconds: 43200000
+
+# ============================================================
+# Configuration du stockage de fichiers
+# ============================================================
+file:
+  storage:
+    base-path: ./uploads
+    photos-path: photos
+    docs-path: docs
 
 # ============================================================
 # Logs (utile pour diagnostiquer Flyway, R2DBC, sécurité)
@@ -69,6 +80,8 @@ logging:
     org.flywaydb: INFO
     org.springframework.r2dbc: INFO
     io.r2dbc.postgresql: INFO
+    #    org.springframework.r2dbc: DEBUG
+    #    io.r2dbc.postgresql: DEBUG
     org.springframework.data.r2dbc: DEBUG
 
 # ============================================================

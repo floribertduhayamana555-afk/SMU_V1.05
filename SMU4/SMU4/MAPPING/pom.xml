@@ -13,7 +13,7 @@
     <artifactId>MAPPING</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>MAPPING</name>
-    <description>SMU LEAGUE PROJECT - MAPPING SERVICE</description>
+    <description>SMU LEAGUE PROJECT</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -24,27 +24,27 @@
     </properties>
 
     <dependencies>
-        <!-- R2DBC (PostgreSQL réactif) -->
+        <!-- ✅ R2DBC (PostgreSQL réactif) — REMPLACE MongoDB -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-r2dbc</artifactId>
         </dependency>
 
-        <!-- Driver PostgreSQL réactif -->
+        <!-- ✅ Driver PostgreSQL réactif (indispensable) -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>r2dbc-postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Driver JDBC PostgreSQL (nécessaire pour Flyway) -->
+        <!-- ✅ Driver JDBC PostgreSQL (nécessaire pour Flyway) -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Flyway (migrations SQL) -->
+        <!-- ✅ Flyway (migrations SQL) -->
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-core</artifactId>
@@ -52,6 +52,12 @@
         <dependency>
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
         <dependency>
@@ -81,12 +87,14 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- SpringDoc 2.8.3 compatible Spring Boot 3.4.4 -->
+
+        <!-- ✅ SpringDoc 2.8.3 compatible Spring Boot 3.4.4 -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
             <version>2.8.3</version>
         </dependency>
+
 
         <dependency>
             <groupId>org.apache.commons</groupId>
@@ -100,7 +108,7 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- JWT moderne (jjwt 0.12.x) -->
+        <!-- ✅ JWT moderne (jjwt 0.12.x) -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
@@ -137,7 +145,7 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>${lombok.version}</version>
+                            <version>${lombok.version}</version>  <!-- 👈 Ajoutez cette ligne -->
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

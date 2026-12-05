@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping(path = "api/v1/smu/league/settings/zone/update")
+@RequestMapping(path = "api/v1/smu/league/mappings/zone/update")
 @Tag(name = "Mapping", description = "Data REST API for zone resource")
 public class UpdateZoneController {
     private final ZoneEventHandler zoneEventHandler;

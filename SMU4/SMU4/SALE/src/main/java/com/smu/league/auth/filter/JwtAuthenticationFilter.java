@@ -1,10 +1,9 @@
 package com.smu.league.auth.filter;
 
-import com.smu.league.auth.util.ReactiveUserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
-import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
@@ -12,11 +11,13 @@ import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter implements WebFilter {
     private final JwtTokenProvider tokenProvider;
-    private final ReactiveUserDetailsServiceImpl userDetailsService;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
@@ -31,15 +32,18 @@ public class JwtAuthenticationFilter implements WebFilter {
         }
 
         String username = tokenProvider.getUsernameFromJWT(token);
+        List<String> authorities = tokenProvider.getAuthoritiesFromToken(token);
 
-        return userDetailsService.findByUsername(username)
-                .flatMap(userDetails -> {
-                    AbstractAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            userDetails, null, userDetails.getAuthorities());
-                    return chain.filter(exchange)
-                            .contextWrite(org.springframework.security.core.context.ReactiveSecurityContextHolder
-                                    .withSecurityContext(Mono.just(new SecurityContextImpl(authToken))));
-                });
+        List<SimpleGrantedAuthority> grantedAuthorities = authorities.stream()
+                .map(SimpleGrantedAuthority::new)
+                .collect(Collectors.toList());
+
+        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                username, null, grantedAuthorities);
+
+        return chain.filter(exchange)
+                .contextWrite(org.springframework.security.core.context.ReactiveSecurityContextHolder
+                        .withSecurityContext(Mono.just(new SecurityContextImpl(authToken))));
     }
 
     private String getTokenFromRequest(ServerWebExchange exchange) {
