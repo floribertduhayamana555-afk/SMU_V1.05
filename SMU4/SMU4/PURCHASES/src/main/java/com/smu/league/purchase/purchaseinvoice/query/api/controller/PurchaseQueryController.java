@@ -5,6 +5,7 @@ import com.smu.league.feign.query.query.GetByStatusQuery;
 import com.smu.league.purchase.purchaseinvoice.query.api.dto.AllLookupPurchaseResponse;
 import com.smu.league.purchase.purchaseinvoice.query.api.dto.LookupPurchaseResponse;
 import com.smu.league.purchase.purchaseinvoice.query.api.handler.PurchaseQueryHandler;
+import com.smu.league.purchase.purchaseinvoice.query.api.response.PurchaseAnalyseResponse;
 import com.smu.league.purchase.purchaseinvoice.query.api.response.PurchaseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 
@@ -53,6 +54,18 @@ public class PurchaseQueryController {
         return handler.getByStatus(query)
                 .collectList()
                 .map(list -> new AllLookupPurchaseResponse(true, list))
+                .map(ResponseEntity::ok);
+    }
+
+    @Operation(summary = "Analyse purchases")
+    @GetMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<PurchaseAnalyseResponse>> analyse(
+            @RequestParam String status,
+            @RequestParam String username,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return handler.analyse(status, username, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
 }

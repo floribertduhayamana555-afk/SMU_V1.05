@@ -3,7 +3,6 @@ package com.smu.league.mapping.zone.cmd.api.controller;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.mapping.zone.cmd.api.command.ZoneUpdatedCommand;
-import com.smu.league.mapping.zone.core.model.Zone;
 import com.smu.league.mapping.zone.core.payload.ZonePayload;
 import com.smu.league.mapping.zone.query.api.handler.ZoneEventHandler;
 import io.swagger.v3.oas.annotations.Operation;

@@ -45,13 +45,13 @@ public class PurchaseDet {
     @Column("log_created_date")         private String logCreatedDate;
     @Column("log_created_month")        private String logCreatedMonth;
     @Column("log_created_year")         private String logCreatedYear;
-    @Column("family_code")                private String familyCode;
-    @Column("family_name")                private String familyName;
+    @Column("family_code")              private String familyCode;
+    @Column("family_name")              private String familyName;
     @Column("unit_code")                private String unitCode;
     @Column("unit_name")                private String unitName;
     @Column("type_code")                private String typeCode;
     @Column("type_name")                private String typeName;
     @Column("package_code")             private String packageCode;
     @Column("package_name")             private String packageName;
-    @Column("dosage")             private String dosage;
+    @Column("dosage")                   private String dosage;
 }

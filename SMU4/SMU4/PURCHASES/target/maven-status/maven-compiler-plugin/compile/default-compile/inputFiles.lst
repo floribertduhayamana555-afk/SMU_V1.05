@@ -28,6 +28,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purch
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\purchaseinvoice\query\api\handler\PurchaseEventHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\purchaseinvoice\query\api\handler\PurchaseQueryHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\purchaseinvoice\query\api\repository\PurchaseRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\purchaseinvoice\query\api\response\PurchaseAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\purchaseinvoice\query\api\response\PurchaseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\purchaseinvoicedet\cmd\api\command\CreatePurchaseDetCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\purchaseinvoicedet\cmd\api\command\DeletePurchaseDetCommand.java

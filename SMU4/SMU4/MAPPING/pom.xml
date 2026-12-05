@@ -123,12 +123,6 @@
             <artifactId>FEIGN</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
-        <dependency>
-            <groupId>com.smu.league</groupId>
-            <artifactId>AUTHE</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
-            <scope>compile</scope>
-        </dependency>
     </dependencies>
 
     <build>

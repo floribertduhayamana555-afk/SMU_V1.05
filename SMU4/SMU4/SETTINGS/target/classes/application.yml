@@ -22,7 +22,7 @@ spring:
   # (c'est ce qu'utilise votre application à l'exécution)
   # ----------------------------------------------------------
   r2dbc:
-    url: r2dbc:postgresql://localhost:5432/MAPPING
+    url: r2dbc:postgresql://localhost:5432/SETTINGS
     username: Fofo
     password: Fofo@2026
     pool:

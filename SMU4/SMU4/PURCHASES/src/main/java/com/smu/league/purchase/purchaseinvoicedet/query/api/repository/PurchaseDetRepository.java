@@ -7,6 +7,8 @@ import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Repository
 public interface PurchaseDetRepository extends R2dbcRepository<PurchaseDet, String> {
     @Query("SELECT * FROM purchase_dets ORDER BY purchase_det_code DESC")
@@ -18,5 +20,7 @@ public interface PurchaseDetRepository extends R2dbcRepository<PurchaseDet, Stri
     Flux<PurchaseDet> findByStatus(String status);
 
     Flux<PurchaseDet> findByPurchaseCode(String purchaseCode);
+
+    Flux<PurchaseDet> findByPurchaseCodeIn(List<String> purchaseCodes);
 
 }

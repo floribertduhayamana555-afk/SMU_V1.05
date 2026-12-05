@@ -17,4 +17,6 @@ public interface PurchaseRepository extends R2dbcRepository<Purchase, String> {
 
     Flux<Purchase> findByStatus(String status);
 
+    Flux<Purchase> findByStatusAndUsernameAndRecordDateBetween(String status, String username, String startDate, String endDate);
+
 }
