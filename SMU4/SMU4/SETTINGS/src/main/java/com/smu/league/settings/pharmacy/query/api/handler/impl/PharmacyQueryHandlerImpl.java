@@ -35,7 +35,14 @@ public class PharmacyQueryHandlerImpl implements PharmacyQueryHandler {
                 pharmacy.getNickname(),
                 pharmacy.getOwnerCode(),
                 pharmacy.getOwnerFullname(),
-                pharmacy.getAddress(),
+                pharmacy.getProvince(),
+                pharmacy.getCommune(),
+                pharmacy.getZone(),
+                pharmacy.getQuarter(),
+                pharmacy.getLongitude(),
+                pharmacy.getLatitude(),
+                pharmacy.getRayon(),
+                pharmacy.getAddressName(),
                 pharmacy.getRouteNo(),
                 pharmacy.getHouseNo(),
                 pharmacy.getPhoneNo(),
@@ -43,9 +50,9 @@ public class PharmacyQueryHandlerImpl implements PharmacyQueryHandler {
                 pharmacy.getRc(),
                 pharmacy.getStatus(),
                 pharmacy.getLogCreatedAt(),
-                pharmacy.getLogCreatedDate(),
                 pharmacy.getLogCreatedMonth(),
-                pharmacy.getLogCreatedYear()
+                pharmacy.getLogCreatedYear(),
+                pharmacy.getLogCreatedDate()
         );
     }
 }

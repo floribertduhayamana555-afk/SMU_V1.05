@@ -26,7 +26,14 @@ public class Pharmacy {
     @Column("nickname")           private String nickname;
     @Column("owner_code")         private String ownerCode;
     @Column("owner_fullname")     private String ownerFullname;
-    @Column("address")            private String address;
+    @Column("province") private String province;
+    @Column("commune") private String commune;
+    @Column("zone") private String zone;
+    @Column("quarter") private String quarter;
+    @Column("longitude") private String longitude;
+    @Column("latitude") private String latitude;
+    @Column("rayon") private String rayon;
+    @Column("address_name") private String addressName;
     @Column("route_no")           private String routeNo;
     @Column("house_no")           private String houseNo;
     @Column("phone_no")           private String phoneNo;

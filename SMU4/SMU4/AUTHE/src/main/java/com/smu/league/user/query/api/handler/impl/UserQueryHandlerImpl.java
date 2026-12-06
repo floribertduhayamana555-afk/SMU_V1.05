@@ -59,7 +59,9 @@ public class UserQueryHandlerImpl implements UserQueryHandler {
 
 
     private Mono<UserResponse> getUser(User user) {
-        return Mono.just(new UserResponse(user.getUserId(), user.getUserCode(), user.getUsername(), user.getFullname(), user.getPhoneNo(), user.getEmail(), user.getCountryCode(), user.getCountryName(), user.getProvince(), user.getCommune(), user.getZone(), user.getQuarter(), user.getPharmaName(), user.getPharmaCode(), user.getRoleCode(), user.getRoleName(), user.getStatus(), user.getImage(), user.getLogCreatedDate(), user.getLogCreatedAt(), user.getLogCreatedMonth(), user.getLogCreatedYear(), user.getLogUpdatedDate()));
+        return Mono.just(new UserResponse(user.getUserId(), user.getUserCode(), user.getUsername(), user.getFullname(), user.getPhoneNo(), user.getEmail(), user.getCountryCode(), user.getCountryName(), user.getProvince(),
+                user.getCommune(), user.getZone(), user.getQuarter(), user.getAddressName(),
+                user.getPharmaName(), user.getPharmaCode(), user.getRoleCode(), user.getRoleName(), user.getStatus(), user.getImage(), user.getLogCreatedDate(), user.getLogCreatedAt(), user.getLogCreatedMonth(), user.getLogCreatedYear(), user.getLogUpdatedDate()));
     }
 
 

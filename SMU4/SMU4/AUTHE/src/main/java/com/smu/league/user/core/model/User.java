@@ -31,6 +31,9 @@ public class User {
     @Column("commune") private String commune;
     @Column("zone") private String zone;
     @Column("quarter") private String quarter;
+    @Column("longitude") private String longitude;
+    @Column("latitude") private String latitude;
+    @Column("address_name") private String addressName;
     @Column("pharma_name") private String pharmaName;
     @Column("pharma_code") private String pharmaCode;// penser a atribuer bcp de pharm
     @Column("password") private String password;

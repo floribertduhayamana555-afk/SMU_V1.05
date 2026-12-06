@@ -4,6 +4,7 @@ import com.smu.league.feign.common.LOGCREATED;
 import com.smu.league.feign.common.STATUS;
 
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyCreatedCommand;
+import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedAddressCommand;
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedCommand;
 import com.smu.league.settings.pharmacy.core.model.Pharmacy;
 import com.smu.league.settings.pharmacy.core.payload.PharmacyPayload;
@@ -37,7 +38,14 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                             .nickname(command.nickname())
                             .ownerCode(command.ownerCode())
                             .ownerFullname(command.ownerFullname())
-                            .address(command.address())
+                            .province(command.province())
+                            .commune(command.commune())
+                            .zone(command.zone())
+                            .quarter(command.quarter())
+                            .longitude(command.longitude())
+                            .latitude(command.latitude())
+                            .rayon(command.rayon())
+                            .addressName(command.address())
                             .routeNo(command.routeNo())
                             .houseNo(command.houseNo())
                             .phoneNo(command.phoneNo())
@@ -64,12 +72,31 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                     pharmacy.setNickname(command.nickname());
                     pharmacy.setOwnerCode(command.ownerCode());
                     pharmacy.setOwnerFullname(command.ownerFullname());
-                    pharmacy.setAddress(command.address());
+                    pharmacy.setAddressName(command.address());
                     pharmacy.setRouteNo(command.routeNo());
                     pharmacy.setHouseNo(command.houseNo());
                     pharmacy.setPhoneNo(command.phoneNo());
                     pharmacy.setNif(command.nif());
                     pharmacy.setRc(command.rc());
+                    return pharmacyRepository.save(pharmacy);
+                });
+    }
+
+
+
+    @Override
+    public Mono<Pharmacy> updateAddres(PharmacyUpdatedAddressCommand command) {
+        return pharmacyRepository.findByPharmacyCode(command.code())
+                .flatMap(pharmacy -> {
+                    pharmacy.setProvince(command.province());
+                    pharmacy.setCommune(command.commune());
+                    pharmacy.setZone(command.zone());
+                    pharmacy.setQuarter(command.quarter());
+                    pharmacy.setLongitude(command.longitude());
+                    pharmacy.setLatitude(command.latitude());
+                    pharmacy.setRayon(command.rayon());
+                    pharmacy.setAddressName(command.addressName());
+
                     return pharmacyRepository.save(pharmacy);
                 });
     }

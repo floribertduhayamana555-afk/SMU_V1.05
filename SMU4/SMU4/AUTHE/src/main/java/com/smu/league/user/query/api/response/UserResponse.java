@@ -18,6 +18,7 @@ public record UserResponse(
         String commune,
         String zone,
         String quarter,
+        String addressName,
         String pharmaName,
         String pharmaCode,
         String roleCode,

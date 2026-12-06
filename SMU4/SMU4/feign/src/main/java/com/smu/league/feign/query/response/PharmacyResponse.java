@@ -12,7 +12,14 @@ public record PharmacyResponse(
         String nickname,
         String ownerCode,
         String ownerFullname,
-        String address,
+        String province,
+        String commune,
+        String zone,
+        String quarter,
+        String longitude,
+        String latitude,
+        String rayon,
+        String addressName,
         String routeNo,
         String houseNo,
         String phoneNo,
@@ -20,7 +27,7 @@ public record PharmacyResponse(
         String rc,
         String status,
         String logCreatedAt,
-        String logCreatedDate,
         String logCreatedMonth,
-        String logCreatedYear
+        String logCreatedYear,
+        String logCreatedDate
 ) implements Serializable {}

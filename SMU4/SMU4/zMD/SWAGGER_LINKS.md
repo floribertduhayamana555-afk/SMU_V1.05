@@ -15,6 +15,7 @@ AccÃ©dez Ã  la documentation Swagger de chaque microservice via les liens ci
 | **Bank Service** | 6006 | http://192.168.10.129:6006/webjars/swagger-ui/index.html#/ |
 | **Controls Service** | 6007 | http://192.168.10.129:6007/webjars/swagger-ui/index.html#/ |
 | **Operations Service** | 6009 | http://192.168.10.129:6009/webjars/swagger-ui/index.html#/ |
+| **Operations Service** | 6010 | http://192.168.10.129:6010/webjars/swagger-ui/index.html#/ |
 
 ## Notes
 
