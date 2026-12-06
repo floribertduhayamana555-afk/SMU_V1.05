@@ -1,5 +1,6 @@
 package com.smu.league.operations.operation.query.api.handler.impl;
 
+import com.smu.league.feign.common.OPERATION_NAMES;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.operations.operation.core.model.Operation;
 import com.smu.league.operations.operation.query.api.handler.OperationQueryHandler;
@@ -36,7 +37,7 @@ public class OperationQueryHandlerImpl implements OperationQueryHandler {
         return new OperationResponse(
                 t.getOperationId(),
                 t.getOperationCode(),
-                t.getOperationName(),
+                OPERATION_NAMES.getNameByCode(t.getOperationName()),
                 t.getOldValue(),
                 t.getNewValue(),
                 t.getRecordDate(),

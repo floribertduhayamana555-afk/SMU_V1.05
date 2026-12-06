@@ -29,7 +29,7 @@ public class ChangePharmacyController {
     public Mono<ResponseEntity<?>> disable(@Valid @RequestBody UserUpdatedPharmaCommand command) {
         return userEventHandler.changePharma(command).flatMap(user -> {
             if (user != null)
-                return Mono.just(ResponseEntity.ok(new MessageResponse(true, MSGRESP.DISABLE)));
+                return Mono.just(ResponseEntity.ok(new MessageResponse(true, MSGRESP.UPDATED)));
             else return Mono.just(ResponseEntity.badRequest()
                     .body(new MessageResponse(false, MSGRESP.FAILED)));
         });

@@ -1,7 +1,10 @@
 package com.smu.league.settings.pharmacy.query.api.handler.impl;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
 import com.smu.league.feign.common.STATUS;
+import com.smu.league.feign.core.payload.FeignPayload;
 
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyCreatedCommand;
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedAddressCommand;
@@ -26,6 +29,7 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
     private final PharmacyRepository pharmacyRepository;
     private final PharmacyPayload pharmacyPayload;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
 
     @Override
     public Mono<ResponseEntity<Void>> create(PharmacyCreatedCommand command) {
@@ -68,6 +72,7 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
     public Mono<Pharmacy> update(PharmacyUpdatedCommand command) {
         return pharmacyRepository.findByPharmacyCode(command.code())
                 .flatMap(pharmacy -> {
+                    String oldValue = pharmacy.getPharmacyName();
                     pharmacy.setPharmacyName(command.pharmacyName());
                     pharmacy.setNickname(command.nickname());
                     pharmacy.setOwnerCode(command.ownerCode());
@@ -78,7 +83,19 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                     pharmacy.setPhoneNo(command.phoneNo());
                     pharmacy.setNif(command.nif());
                     pharmacy.setRc(command.rc());
-                    return pharmacyRepository.save(pharmacy);
+                    return pharmacyRepository.save(pharmacy)
+                            .flatMap(savedPharmacy -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_PHARMACY.getCode(),
+                                        oldValue,
+                                        savedPharmacy.getPharmacyName(),
+                                        LOGCREATED.DATE(),
+                                        savedPharmacy.getPharmacyCode(),
+                                        savedPharmacy.getPharmacyName(),
+                                        savedPharmacy.getOwnerFullname()
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedPharmacy);
+                            });
                 });
     }
 
@@ -88,6 +105,7 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
     public Mono<Pharmacy> updateAddres(PharmacyUpdatedAddressCommand command) {
         return pharmacyRepository.findByPharmacyCode(command.code())
                 .flatMap(pharmacy -> {
+                    String oldValue = pharmacy.getAddressName();
                     pharmacy.setProvince(command.province());
                     pharmacy.setCommune(command.commune());
                     pharmacy.setZone(command.zone());
@@ -96,7 +114,19 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                     pharmacy.setLatitude(command.latitude());
                     pharmacy.setRayon(command.rayon());
                     pharmacy.setAddressName(command.addressName());
-                    return pharmacyRepository.save(pharmacy);
+                    return pharmacyRepository.save(pharmacy)
+                            .flatMap(savedPharmacy -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_PHARMACY_ADDRESS.getCode(),
+                                        oldValue,
+                                        savedPharmacy.getAddressName(),
+                                        LOGCREATED.DATE(),
+                                        savedPharmacy.getPharmacyCode(),
+                                        savedPharmacy.getPharmacyName(),
+                                        savedPharmacy.getOwnerFullname()
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedPharmacy);
+                            });
                 });
     }
 }

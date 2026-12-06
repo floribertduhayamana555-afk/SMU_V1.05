@@ -1,8 +1,8 @@
 package com.smu.league.operations.operation.cmd.api.controller;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.utils.MSGRESP;
-import com.smu.league.operations.operation.cmd.api.command.CreateOperationCommand;
 import com.smu.league.operations.operation.query.api.handler.OperationEventHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

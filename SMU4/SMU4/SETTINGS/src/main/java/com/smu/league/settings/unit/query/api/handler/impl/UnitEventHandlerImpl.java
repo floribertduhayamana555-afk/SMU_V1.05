@@ -1,5 +1,9 @@
 package com.smu.league.settings.unit.query.api.handler.impl;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
+import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.settings.unit.cmd.api.command.UnitCreatedCommand;
 import com.smu.league.settings.unit.cmd.api.command.UnitUpdatedCommand;
 import com.smu.league.settings.unit.core.model.Unit;
@@ -22,6 +26,7 @@ public class UnitEventHandlerImpl implements UnitEventHandler {
     private final UnitRepository unitRepository;
     private final UnitPayload unitPayload;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
 
     @Override
     public Mono<ResponseEntity<Void>> create(UnitCreatedCommand command) {
@@ -43,8 +48,21 @@ public class UnitEventHandlerImpl implements UnitEventHandler {
     public Mono<Unit> update(UnitUpdatedCommand command) {
         return unitRepository.findByUnitId(command.unitId())
                 .flatMap(unit -> {
+                    String oldValue = unit.getUnitName();
                     unit.setUnitName(command.unitName());
-                    return unitRepository.save(unit);
+                    return unitRepository.save(unit)
+                            .flatMap(savedUnit -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_UNIT.getCode(),
+                                        oldValue,
+                                        savedUnit.getUnitName(),
+                                        LOGCREATED.DATE(),
+                                        "",
+                                        "",
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedUnit);
+                            });
                 });
     }
 }

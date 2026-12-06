@@ -1,7 +1,10 @@
 package com.smu.league.settings.supplier.query.api.handler.impl;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
 import com.smu.league.feign.common.STATUS;
+import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.settings.supplier.cmd.api.command.SupplierCreatedCommand;
 import com.smu.league.settings.supplier.cmd.api.command.SupplierUpdatedCommand;
 import com.smu.league.settings.supplier.core.model.Supplier;
@@ -24,6 +27,7 @@ public class SupplierEventHandlerImpl implements SupplierEventHandler {
     private final SupplierRepository supplierRepository;
     private final SupplierPayload supplierPayload;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
 
     @Override
     public Mono<ResponseEntity<Void>> create(SupplierCreatedCommand command) {
@@ -57,6 +61,7 @@ public class SupplierEventHandlerImpl implements SupplierEventHandler {
     public Mono<Supplier> update(SupplierUpdatedCommand command) {
         return supplierRepository.findBySupplierCode(command.code())
                 .flatMap(supplier -> {
+                    String oldValue = supplier.getSupplierName();
                     supplier.setSupplierName(command.supplierName());
                     supplier.setNickname(command.nickname());
                     supplier.setPhoneNo(command.phoneNo());
@@ -65,7 +70,19 @@ public class SupplierEventHandlerImpl implements SupplierEventHandler {
                     supplier.setAddress(command.address());
                     supplier.setRouteNo(command.routeNo());
                     supplier.setHouseNo(command.houseNo());
-                    return supplierRepository.save(supplier);
+                    return supplierRepository.save(supplier)
+                            .flatMap(savedSupplier -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_SUPPLIER.getCode(),
+                                        oldValue,
+                                        savedSupplier.getSupplierName(),
+                                        LOGCREATED.DATE(),
+                                        "",
+                                        "",
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedSupplier);
+                            });
                 });
     }
 }

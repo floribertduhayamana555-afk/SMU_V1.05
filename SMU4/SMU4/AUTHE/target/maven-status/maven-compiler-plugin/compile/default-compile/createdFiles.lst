@@ -1,5 +1,6 @@
 com\smu\league\role\query\api\handler\impl\RoleEventHandlerImpl.class
 com\smu\league\user\cmd\api\command\UserUpdatedCommand.class
+com\smu\league\user\cmd\api\command\UserUpdatedPharmaCommand.class
 com\smu\league\user\query\api\dto\AllLookupUserResponse.class
 com\smu\league\auth\config\AuthMessageSourceConfig.class
 com\smu\league\role\query\api\handler\RoleQueryHandler.class
@@ -16,6 +17,8 @@ com\smu\league\user\cmd\api\controller\UpdateUserController.class
 com\smu\league\common\handler\CommonQueryHandler.class
 com\smu\league\auth\reponse\ui\JWTAuthResponse.class
 com\smu\league\role\cmd\api\command\RoleCreatedCommand.class
+com\smu\league\user\cmd\api\controller\ChangePharmacyController.class
+com\smu\league\user\cmd\api\controller\EnableGeoUserController.class
 com\smu\league\auth\controller\LogoutController.class
 com\smu\league\user\cmd\api\controller\DisableUserController.class
 com\smu\league\role\core\model\Role$RoleBuilder.class
@@ -28,7 +31,6 @@ com\smu\league\user\cmd\api\command\UserChangeStatusCommand.class
 com\smu\league\user\cmd\api\controller\UpdatePasswordController.class
 com\smu\league\auth\controller\CommonLookupController.class
 com\smu\league\role\core\payload\impl\RolePayloadImpl.class
-com\smu\league\user\cmd\api\command\UserChangeRoleCommand.class
 com\smu\league\user\cmd\api\controller\CreateSuperAdminController.class
 com\smu\league\role\query\api\dto\AllLookupRoleResponse.class
 com\smu\league\role\query\api\response\RoleResponse.class
@@ -49,6 +51,7 @@ com\smu\league\common\response\CommonResponse.class
 com\smu\league\auth\filter\JwtAccessDeniedHandler.class
 com\smu\league\role\core\exception\RoleIdNotExistedExceptionResponse.class
 com\smu\league\auth\command\LogoutCommand.class
+com\smu\league\user\cmd\api\controller\UpdateUserImageController.class
 com\smu\league\role\cmd\api\controller\CreateRoleController.class
 com\smu\league\user\core\model\User.class
 com\smu\league\auth\filter\JwtAuthenticationFilter.class
@@ -58,6 +61,7 @@ com\smu\league\user\query\api\handler\UserEventHandler.class
 com\smu\league\user\core\model\User$UserBuilder.class
 com\smu\league\user\cmd\api\command\ResetPasswordCommand.class
 com\smu\league\user\cmd\api\command\UserCreatedSecondCommand.class
+com\smu\league\user\cmd\api\controller\DisableGeoUserController.class
 com\smu\league\user\cmd\api\command\UserCreatedCommand.class
 com\smu\league\mo\model\Address.class
 com\smu\league\auth\logout\JwtBlacklistService.class
@@ -66,7 +70,6 @@ com\smu\league\user\core\payload\impl\UserPayloadImpl.class
 com\smu\league\auth\config\WebConfig.class
 com\smu\league\role\cmd\api\command\RoleUpdatedCommand.class
 com\smu\league\user\core\model\BlacklistedToken$BlacklistedTokenBuilder.class
-com\smu\league\user\cmd\api\command\UserAddedAddressCommand.class
 com\smu\league\role\core\exception\RoleIdExceptionRegexpResponse.class
 com\smu\league\role\core\exception\RoleDescriptionExceptionResponse.class
 com\smu\league\user\cmd\api\command\SuperUserItCreatedCommand.class
@@ -88,6 +91,6 @@ com\smu\league\common\dto\LookupCommonResponse.class
 com\smu\league\auth\config\WebSecurityConfig.class
 com\smu\league\mo\model\Address$AddressBuilder.class
 com\smu\league\role\query\api\dto\LookupRoleResponse.class
-com\smu\league\user\cmd\api\command\ActivityUpdatedCommand.class
 com\smu\league\user\cmd\api\controller\ChangeRoleUserController.class
 com\smu\league\role\core\exception\RoleNameExceptionResponse.class
+com\smu\league\user\cmd\api\command\UserImageUpdatedCommand.class

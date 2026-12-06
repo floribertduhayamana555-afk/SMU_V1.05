@@ -1,5 +1,9 @@
 package com.smu.league.settings.shelf.query.api.handler.impl;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
+import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.settings.shelf.cmd.api.command.ShelfCreatedCommand;
 import com.smu.league.settings.shelf.cmd.api.command.ShelfUpdatedCommand;
 import com.smu.league.settings.shelf.core.model.Shelf;
@@ -22,6 +26,7 @@ public class ShelfEventHandlerImpl implements ShelfEventHandler {
     private final ShelfRepository shelfRepository;
     private final ShelfPayload shelfPayload;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
 
     @Override
     public Mono<ResponseEntity<Void>> create(ShelfCreatedCommand command) {
@@ -43,8 +48,21 @@ public class ShelfEventHandlerImpl implements ShelfEventHandler {
     public Mono<Shelf> update(ShelfUpdatedCommand command) {
         return shelfRepository.findByShelfCode(command.code())
                 .flatMap(shelf -> {
+                    String oldValue = shelf.getShelfName();
                     shelf.setShelfName(command.shelfName());
-                    return shelfRepository.save(shelf);
+                    return shelfRepository.save(shelf)
+                            .flatMap(savedShelf -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_SHELF.getCode(),
+                                        oldValue,
+                                        savedShelf.getShelfName(),
+                                        LOGCREATED.DATE(),
+                                        "",
+                                        "",
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedShelf);
+                            });
                 });
     }
 }

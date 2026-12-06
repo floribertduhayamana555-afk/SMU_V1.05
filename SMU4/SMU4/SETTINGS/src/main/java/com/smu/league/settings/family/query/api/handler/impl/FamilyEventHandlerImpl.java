@@ -1,5 +1,9 @@
 package com.smu.league.settings.family.query.api.handler.impl;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
+import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.settings.family.cmd.api.command.FamilyCreatedCommand;
 import com.smu.league.settings.family.cmd.api.command.FamilyUpdatedCommand;
 import com.smu.league.settings.family.core.model.Family;
@@ -22,6 +26,7 @@ public class FamilyEventHandlerImpl implements FamilyEventHandler {
     private final FamilyRepository familyRepository;
     private final FamilyPayload familyPayload;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
 
     @Override
     public Mono<ResponseEntity<Void>> create(FamilyCreatedCommand command) {
@@ -43,8 +48,21 @@ public class FamilyEventHandlerImpl implements FamilyEventHandler {
     public Mono<Family> update(FamilyUpdatedCommand command) {
         return familyRepository.findByFamilyCode(command.code())
                 .flatMap(family -> {
+                    String oldValue = family.getFamilyName();
                     family.setFamilyName(command.familyName());
-                    return familyRepository.save(family);
+                    return familyRepository.save(family)
+                            .flatMap(savedFamily -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_FAMILY.getCode(),
+                                        oldValue,
+                                        savedFamily.getFamilyName(),
+                                        LOGCREATED.DATE(),
+                                        "",
+                                        "",
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedFamily);
+                            });
                 });
     }
 }

@@ -1,5 +1,9 @@
 package com.smu.league.settings.packge.query.api.handler.impl;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
+import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
+import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.settings.packge.cmd.api.command.PackgeCreatedCommand;
 import com.smu.league.settings.packge.cmd.api.command.PackgeUpdatedCommand;
 import com.smu.league.settings.packge.core.model.Packge;
@@ -22,6 +26,7 @@ public class PackgeEventHandlerImpl implements PackgeEventHandler {
     private final PackgeRepository packageRepository;
     private final PackgePayload packagePayload;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
 
     @Override
     public Mono<ResponseEntity<Void>> create(PackgeCreatedCommand command) {
@@ -43,8 +48,21 @@ public class PackgeEventHandlerImpl implements PackgeEventHandler {
     public Mono<Packge> update(PackgeUpdatedCommand command) {
         return packageRepository.findByPackageCode(command.code())
                 .flatMap(pkg -> {
+                    String oldValue = pkg.getPackageName();
                     pkg.setPackageName(command.packageName());
-                    return packageRepository.save(pkg);
+                    return packageRepository.save(pkg)
+                            .flatMap(savedPkg -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_PACKAGE.getCode(),
+                                        oldValue,
+                                        savedPkg.getPackageName(),
+                                        LOGCREATED.DATE(),
+                                        "",
+                                        "",
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedPkg);
+                            });
                 });
     }
 }

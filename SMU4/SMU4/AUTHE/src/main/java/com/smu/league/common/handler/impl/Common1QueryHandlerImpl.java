@@ -90,4 +90,15 @@ public class Common1QueryHandlerImpl implements Common1QueryHandler {
     }
 
 
+    @Override
+    public LookupCommonResponse getOperationNames() {
+        List<CommonResponse> commonResponses =
+                Arrays.stream(OPERATION_NAMES.values())
+                        .map(expenseType  -> new CommonResponse(expenseType.getCode(), expenseType.getName()))
+                        .collect(Collectors.toList());
+        return new LookupCommonResponse(true, commonResponses);
+    }
+
+
+
 }

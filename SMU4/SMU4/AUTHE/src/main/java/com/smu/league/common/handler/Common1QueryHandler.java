@@ -17,4 +17,6 @@ public interface Common1QueryHandler {
     LookupCommonResponse getExpenseType();
 
     LookupCommonCountryResponse getCountries();
+
+    LookupCommonResponse getOperationNames();
 }

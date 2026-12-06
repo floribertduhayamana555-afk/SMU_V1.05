@@ -27,7 +27,7 @@ public class ChangeRoleUserController {
     @Operation(summary = "Change user role")
     @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<?>> changeRole (@Valid @RequestBody UserChangedRoleCommand command) {
-        return userEventHandler.changeRole (command).flatMap(user -> {
+        return userEventHandler.changeRole(command).flatMap(user -> {
             if (user != null)
                 return Mono.just(ResponseEntity.ok(new MessageResponse(true, MSGRESP.ROLECHANGED)));
             else return Mono.just(ResponseEntity.badRequest()

@@ -3,6 +3,7 @@ package com.smu.league.settings.drug.query.api.handler.impl;
 import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.cmd.UpdateStatusCommand;
 import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
 import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.exception.ResourceNotFoundException;
@@ -46,12 +47,25 @@ public class DrugEventHandlerImpl implements DrugEventHandler {
     @Override
     public Mono<Drug> update(DrugUpdatedCommand command) {
         return drugRepository.findByDrugCode(command.code()).flatMap(drug -> {
+            String oldValue = drug.getDrugName();
             drug.setDrugName(command.drugName());
             drug.setShelfCode(command.shelfCode());
             drug.setShelfName(command.shelfName());
             drug.setGenericName(command.genericName());
             drug.setGrpMedicine(command.grpMedicine());
-            return drugRepository.save(drug);
+            return drugRepository.save(drug)
+                    .flatMap(savedDrug -> {
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.UPDATE_DRUG.getCode(),
+                                oldValue,
+                                savedDrug.getDrugName(),
+                                LOGCREATED.DATE(),
+                                "",
+                                "",
+                                ""
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedDrug);
+                    });
         });
     }
 
@@ -59,10 +73,19 @@ public class DrugEventHandlerImpl implements DrugEventHandler {
     @Override
     public Mono<Drug> enable(UpdateStatusCommand command) {
         return drugRepository.findByDrugCode(command.code()).switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.code()))).flatMap(existing -> {
+            String oldStatus = existing.getStatus();
             existing.setStatus(STATUS.ENABLE.getCode());
             return drugRepository.save(existing).flatMap(saved -> {
-                CreateOperationCommand operation = new CreateOperationCommand("ENABLED", existing.getStatus(), STATUS.ENABLE.getCode(), LOGCREATED.AT(), "P1Y10000000", "MUNAZI", "Jewe");
-                return feignPayload.createOperation(operation).then(drugRepository.save(saved).doOnSuccess(v -> log.info("Drug enabled: {}", saved.getDrugName())).thenReturn(saved));
+                CreateOperationCommand operation = new CreateOperationCommand(
+                        OPERATION_NAMES.ENABLE_DRUG.getCode(),
+                        oldStatus,
+                        saved.getStatus(),
+                        LOGCREATED.DATE(),
+                        "",
+                        "",
+                        ""
+                );
+                return feignPayload.createOperation(operation).thenReturn(saved);
             });
         }).doOnError(err -> log.error("Error updating drug: {}", err.getMessage()));
     }
@@ -71,10 +94,19 @@ public class DrugEventHandlerImpl implements DrugEventHandler {
     @Override
     public Mono<Drug> disable(UpdateStatusCommand command) {
         return drugRepository.findByDrugCode(command.code()).switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.code()))).flatMap(existing -> {
+            String oldStatus = existing.getStatus();
             existing.setStatus(STATUS.DISABLE.getCode());
             return drugRepository.save(existing).flatMap(saved -> {
-                CreateOperationCommand operation = new CreateOperationCommand("DISABLED", existing.getStatus(), STATUS.DISABLE.getCode(), LOGCREATED.AT(), "P1Y10000000", "MUNAZI", "Jewe");
-                return feignPayload.createOperation(operation).then(drugRepository.save(saved).doOnSuccess(v -> log.info("Drug disabled: {}", saved.getDrugName())).thenReturn(saved));
+                CreateOperationCommand operation = new CreateOperationCommand(
+                        OPERATION_NAMES.DISABLE_DRUG.getCode(),
+                        oldStatus,
+                        saved.getStatus(),
+                        LOGCREATED.DATE(),
+                        "",
+                        "",
+                        ""
+                );
+                return feignPayload.createOperation(operation).thenReturn(saved);
             });
         }).doOnError(err -> log.error("Error updating drug: {}", err.getMessage()));
     }

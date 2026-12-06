@@ -1,8 +1,10 @@
 package com.smu.league.user.query.api.handler.impl;
 
 import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
 import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.core.payload.FeignPayload;
+import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.exception.ExceptionResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.role.core.model.Role;
@@ -56,13 +58,19 @@ public class UserEventHandlerImpl implements UserEventHandler {
             String code = tuple.getT1();
             String codeR = tuple.getT2();
             User user = User.builder().userId(UUID.randomUUID().toString()).userCode(code).fullname(command.userFullName())
-                    .countryCode(command.countryCode()).countryName(command.countryName())
+                    .countryCode(command.countryCode())
+                    .countryName(command.countryName())
                     .province(command.province())
                     .commune(command.commune())
                     .zone(command.zone())
                     .quarter(command.quarter())
+                    .phoneNo(command.mobileNo()).roleCode(codeR).roleName("SUPER_ADMIN_IT")
+                    .username(command.username()).password(passwordEncoder.encode(command.password()))
+                    .status(STATUS.ENABLE.getCode()).logCreatedAt(LOGCREATED.AT())
+                    .logCreatedYear(LOGCREATED.YEAR()).logCreatedMonth(LOGCREATED.MONTH())
+                    .logCreatedDate(LOGCREATED.DATE()).email("")
+                    .pharmaName("").pharmaCode("").build();
 
-                    .phoneNo(command.mobileNo()).roleCode(codeR).roleName("SUPER_ADMIN_IT").username(command.username()).password(passwordEncoder.encode(command.password())).status(STATUS.ENABLE.getCode()).logCreatedAt(LOGCREATED.AT()).logCreatedYear(LOGCREATED.YEAR()).logCreatedMonth(LOGCREATED.MONTH()).logCreatedDate(LOGCREATED.DATE()).email("").countryCode("").countryName("").pharmaName("").pharmaCode("").build();
             Role role = Role.builder().roleId(UUID.randomUUID().toString()).roleCode(codeR).roleName("SUPER_ADMIN_IT").permissions("ALL:ADMIN").build();
             return template.insert(user).then(template.insert(role)).thenReturn(user);
         });
@@ -73,13 +81,27 @@ public class UserEventHandlerImpl implements UserEventHandler {
     @Override
     public Mono<User> update(UserUpdatedCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
+            String oldValue = user.getFullname() + ", " + user.getUsername();
             user.setFullname(command.userFullName());
             user.setPhoneNo(command.mobileNo());
             user.setEmail(command.email());
             user.setUsername(command.username());
             user.setCountryCode(command.countryCode());
             user.setCountryName(command.countryName());
-            return userRepository.save(user);
+            return userRepository.save(user)
+                    .flatMap(savedUser -> {
+                        String newValue = savedUser.getFullname() + ", " + savedUser.getUsername();
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.UPDATE_USER.getCode(),
+                                oldValue,
+                                newValue,
+                                LOGCREATED.DATE(),
+                                savedUser.getPharmaCode(),
+                                savedUser.getPharmaName(),
+                                savedUser.getUsername()
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                    });
         });
     }
 
@@ -91,6 +113,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
     public Mono<User> updateImage(UserImageUpdatedCommand command) {
         return userRepository.findByUserCode(command.userCode())
                 .flatMap(user -> {
+                    String oldImage = user.getImage();
                     if (command.image() != null) {
                         FilePart filePart = command.image();
                         String originalFilename = filePart.filename();
@@ -145,7 +168,18 @@ public class UserEventHandlerImpl implements UserEventHandler {
                         return saveFile.then(Mono.defer(() -> {
                             user.setImage(destinationPhoto.toString());
                             return userRepository.save(user);
-                        }));
+                        })).flatMap(savedUser -> {
+                            CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                    OPERATION_NAMES.UPDATE_USER_IMAGE.getCode(),
+                                    oldImage,
+                                    savedUser.getImage(),
+                                    LOGCREATED.DATE(),
+                                    savedUser.getPharmaCode(),
+                                    savedUser.getPharmaName(),
+                                    savedUser.getUsername()
+                            );
+                            return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                        });
                     }
                     return userRepository.save(user);
                 });
@@ -156,7 +190,19 @@ public class UserEventHandlerImpl implements UserEventHandler {
     public Mono<User> enable(UserChangeStatusCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setStatus(STATUS.ENABLE.getCode());
-            return userRepository.save(user);
+            return userRepository.save(user)
+                    .flatMap(savedUser -> {
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.ENABLE_USER.getCode(),
+                                "DISABLE",
+                                "ENABLE",
+                                LOGCREATED.DATE(),
+                                savedUser.getPharmaCode(),
+                                savedUser.getPharmaName(),
+                                savedUser.getUsername()
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                    });
         });
     }
 
@@ -164,7 +210,19 @@ public class UserEventHandlerImpl implements UserEventHandler {
     public Mono<User> disable(UserChangeStatusCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setStatus(STATUS.DISABLE.getCode());
-            return userRepository.save(user);
+            return userRepository.save(user)
+                    .flatMap(savedUser -> {
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.DISABLE_USER.getCode(),
+                                "ENABLE",
+                                "DISABLE",
+                                LOGCREATED.DATE(),
+                                savedUser.getPharmaCode(),
+                                savedUser.getPharmaName(),
+                                savedUser.getUsername()
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                    });
         });
     }
 
@@ -173,38 +231,80 @@ public class UserEventHandlerImpl implements UserEventHandler {
     public Mono<User> disableGeo(UserChangeStatusCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setStatusGeo(STATUS.DISABLE.getCode());
-            return userRepository.save(user);
+            return userRepository.save(user)
+                    .flatMap(savedUser -> {
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.DISABLE_GEO.getCode(),
+                                "ENABLE",
+                                "DISABLE",
+                                LOGCREATED.DATE(),
+                                savedUser.getPharmaCode(),
+                                savedUser.getPharmaName(),
+                                savedUser.getUsername()
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                    });
         });
     }
 
     @Override
     public Mono<User> changePharma(UserUpdatedPharmaCommand command) {
         return userRepository.findByUserCode(command.userCode())
-                .flatMap(user -> feignPayload.retreivePharmaData(new GetByCodeQuery(command.pharmaCode()))
-                        .flatMap(lookupPharmacyResponse -> {
-                            if (lookupPharmacyResponse.success() && lookupPharmacyResponse.pharmacyResponse() != null) {
-                                user.setPharmaCode(command.pharmaCode());
-                                user.setPharmaName(lookupPharmacyResponse.pharmacyResponse().pharmacyName());
-                                user.setProvince(lookupPharmacyResponse.pharmacyResponse().province());
-                                user.setCommune(lookupPharmacyResponse.pharmacyResponse().commune());
-                                user.setZone(lookupPharmacyResponse.pharmacyResponse().zone());
-                                user.setQuarter(lookupPharmacyResponse.pharmacyResponse().quarter());
-                                user.setLongitude(lookupPharmacyResponse.pharmacyResponse().longitude());
-                                user.setLatitude(lookupPharmacyResponse.pharmacyResponse().latitude());
-                                user.setAddressName(lookupPharmacyResponse.pharmacyResponse().addressName());
-                                user.setRayon(lookupPharmacyResponse.pharmacyResponse().rayon());
-                                user.setStatusGeo(STATUS.ENABLE.getCode());
-                                return userRepository.save(user);
-                            }
-                            return Mono.empty();
-                        }));
+                .flatMap(user -> {
+                    String oldPharmaCode = user.getPharmaCode();
+                    return feignPayload.retreivePharmaData(new GetByCodeQuery(command.pharmaCode()))
+                            .flatMap(lookupPharmacyResponse -> {
+                                if (lookupPharmacyResponse.success() && lookupPharmacyResponse.pharmacyResponse() != null) {
+                                    user.setPharmaCode(command.pharmaCode());
+                                    user.setPharmaName(lookupPharmacyResponse.pharmacyResponse().pharmacyName());
+                                    user.setProvince(lookupPharmacyResponse.pharmacyResponse().province());
+                                    user.setCommune(lookupPharmacyResponse.pharmacyResponse().commune());
+                                    user.setZone(lookupPharmacyResponse.pharmacyResponse().zone());
+                                    user.setQuarter(lookupPharmacyResponse.pharmacyResponse().quarter());
+                                    user.setLongitude(lookupPharmacyResponse.pharmacyResponse().longitude());
+                                    user.setLatitude(lookupPharmacyResponse.pharmacyResponse().latitude());
+                                    user.setAddressName(lookupPharmacyResponse.pharmacyResponse().addressName());
+                                    user.setRayon(lookupPharmacyResponse.pharmacyResponse().rayon());
+                                    user.setStatusGeo(STATUS.ENABLE.getCode());
+                                    return userRepository.save(user);
+                                }
+                                return Mono.just(user);
+                            })
+                            .flatMap(savedUser -> {
+                                if (!savedUser.getPharmaCode().equals(oldPharmaCode)) {
+                                    CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                            OPERATION_NAMES.CHANGE_PHARMA.getCode(),
+                                            oldPharmaCode,
+                                            savedUser.getPharmaCode(),
+                                            LOGCREATED.DATE(),
+                                            savedUser.getPharmaCode(),
+                                            savedUser.getPharmaName(),
+                                            savedUser.getUsername()
+                                    );
+                                    return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                                }
+                                return Mono.just(savedUser);
+                            });
+                });
     }
 
     @Override
     public Mono<User> enableGeo(UserChangeStatusCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setStatusGeo(STATUS.ENABLE.getCode());
-            return userRepository.save(user);
+            return userRepository.save(user)
+                    .flatMap(savedUser -> {
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.ENABLE_GEO.getCode(),
+                                "DISABLE",
+                                "ENABLE",
+                                LOGCREATED.DATE(),
+                                savedUser.getPharmaCode(),
+                                savedUser.getPharmaName(),
+                                savedUser.getUsername()
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                    });
         });
     }
 
@@ -213,7 +313,19 @@ public class UserEventHandlerImpl implements UserEventHandler {
     public Mono<User> updatePassword(UpdatePasswordCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setPassword(passwordEncoder.encode(command.newPassword()));
-            return userRepository.save(user);
+            return userRepository.save(user)
+                    .flatMap(savedUser -> {
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.CHANGE_PASSWORD.getCode(),
+                                "******",
+                                "******",
+                                LOGCREATED.DATE(),
+                                savedUser.getPharmaCode(),
+                                savedUser.getPharmaName(),
+                                savedUser.getUsername()
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                    });
         });
     }
 
@@ -221,7 +333,19 @@ public class UserEventHandlerImpl implements UserEventHandler {
     public Mono<User> resetPassword(ResetPasswordCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setPassword(passwordEncoder.encode(command.password()));
-            return userRepository.save(user);
+            return userRepository.save(user)
+                    .flatMap(savedUser -> {
+                        CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                OPERATION_NAMES.RESET_PASSWORD.getCode(),
+                                "******",
+                                "******",
+                                LOGCREATED.DATE(),
+                                savedUser.getPharmaCode(),
+                                savedUser.getPharmaName(),
+                                savedUser.getUsername()
+                        );
+                        return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                    });
         });
     }
 
@@ -238,6 +362,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
     @Override
     public Mono<User> changeRole(UserChangedRoleCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
+            String oldRoleCode = user.getRoleCode();
             List<String> roleCodes = new ArrayList<>(rolePayload.stringToList(user.getRoleCode()));
             if (roleCodes.contains(command.roleCode())) {
                 return Mono.just(user);
@@ -246,7 +371,19 @@ public class UserEventHandlerImpl implements UserEventHandler {
             roleCodes.add(command.roleCode());
             return rolePayload.listToString(roleCodes).flatMap(updatedRoles -> {
                 user.setRoleCode(updatedRoles);
-                return userRepository.save(user);
+                return userRepository.save(user)
+                        .flatMap(savedUser -> {
+                            CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                    OPERATION_NAMES.CHANGE_ROLE.getCode(),
+                                    oldRoleCode,
+                                    savedUser.getRoleCode(),
+                                    LOGCREATED.DATE(),
+                                    savedUser.getPharmaCode(),
+                                    savedUser.getPharmaName(),
+                                    savedUser.getUsername()
+                            );
+                            return feignPayload.createOperation(operationCommand).thenReturn(savedUser);
+                        });
             });
         });
     }

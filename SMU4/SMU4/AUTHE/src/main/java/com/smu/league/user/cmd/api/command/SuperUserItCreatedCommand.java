@@ -10,9 +10,11 @@ import java.io.Serializable;
 public record SuperUserItCreatedCommand(
         @NotNull(message = "This field is required") @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,100}$", message = "The name must contain between 2 and 100 characters (letters, digits, spaces, apostrophes and hyphens allowed).") @Schema(description = "User full name", example = "Jean-Baptiste BITERE")
         String userFullName,
-        @NotNull(message = "This field is required") @Pattern(regexp = "^[A-Z0-9]{3,}$", message = "This field must consist of 3 to 50 uppercase letters and digits only")
+        @NotNull(message = "This field is required") @Pattern(regexp = "^[A-Z0-9]{3,}$",
+                message = "This field must consist of 3 to 50 uppercase letters and digits only")
         String countryCode,
-        @NotNull(message = "This field is required") @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,50}$", message = "This field must contain between 2 and 50 characters (spaces, apostrophes and hyphens allowed, digits allowed).")
+        @NotNull(message = "This field is required") @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,50}$",
+                message = "This field must contain between 2 and 50 characters (spaces, apostrophes and hyphens allowed, digits allowed).")
         String countryName,
         @NotNull(message = "This field is required") @Pattern(regexp = "^[0-9 -/+:.]{5,}$", message = "Invalid format")
         String mobileNo,

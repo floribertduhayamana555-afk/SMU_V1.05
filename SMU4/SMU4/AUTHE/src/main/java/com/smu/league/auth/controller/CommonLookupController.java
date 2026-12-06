@@ -67,4 +67,11 @@ public class CommonLookupController {
         return ResponseEntity.ok(common1QueryHandler.getExpenseType());
     }
 
+
+    @Operation(summary = "Get operation names ")
+    @GetMapping(path = "get-operation-names", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LookupCommonResponse> operationNames() {
+        return ResponseEntity.ok(common1QueryHandler.getOperationNames());
+    }
+
 }

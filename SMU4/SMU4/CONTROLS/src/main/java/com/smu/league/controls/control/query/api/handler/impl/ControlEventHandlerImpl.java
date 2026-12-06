@@ -1,7 +1,10 @@
 package com.smu.league.controls.control.query.api.handler.impl;
 
+import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
 import com.smu.league.feign.common.STATUS;
+import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.controls.control.cmd.api.command.ControlCreatedCommand;
 import com.smu.league.controls.control.cmd.api.command.ControlUpdatedCommand;
 import com.smu.league.controls.control.core.model.Control;
@@ -26,6 +29,7 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
     private final ControlRepository controlRepository;
     private final ControlPayload controlPayload;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
     @Override
     public Mono<ResponseEntity<Void>> create(ControlCreatedCommand command) {
         return controlPayload.getCode()
@@ -92,29 +96,26 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
                 .thenReturn(ResponseEntity.ok().build());
     }
 
-//    @Override
-//    public Mono<?> create(ControlCreatedCommand command) {
-//        return controlPayload.getCode().flatMap(code -> {
-//            Control control = Control.builder()
-//                    .controlId(UUID.randomUUID().toString())
-//                    .controlName(command.controlName())
-//                    .controlCode(code)
-//                    .controlStatus("DRAFT")
-//                    .status(Status.ENABLE.getCode())
-//                    .build();
-//            return template.insert(control);
-//        }).flatMap(ggggg->{
-//            log.info("===>"+ggggg);
-//            return Mono.just(ResponseEntity.ok());
-//        });
-//    }
 
     @Override
     public Mono<Control> update(ControlUpdatedCommand command) {
         return controlRepository.findByControlCode(command.code())
                 .flatMap(control -> {
+                    String oldValue = control.getControlName();
                     control.setControlName(command.controlName());
-                    return controlRepository.save(control);
+                    return controlRepository.save(control)
+                            .flatMap(savedControl -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_CONTROL.getCode(),
+                                        oldValue,
+                                        savedControl.getControlName(),
+                                        LOGCREATED.DATE(),
+                                        savedControl.getPharmacyCode(),
+                                        savedControl.getPharmacyName(),
+                                        savedControl.getUserName()
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedControl);
+                            });
                 });
     }
 }

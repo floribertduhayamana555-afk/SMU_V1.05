@@ -4,6 +4,7 @@ import com.smu.league.feign.cmd.CreateOperationCommand;
 import com.smu.league.feign.cmd.UpdateStatusCommand;
 
 import com.smu.league.feign.common.LOGCREATED;
+import com.smu.league.feign.common.OPERATION_NAMES;
 import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.core.utils.MSGRESP;
@@ -100,10 +101,10 @@ public class StockEventHandlerImpl implements StockEventHandler {
 
                     // Créer l'opération
                     CreateOperationCommand operation = new CreateOperationCommand(
-                            "Sale",
+                            OPERATION_NAMES.REMOVE_STOCK.getCode(),
                             String.valueOf(existing.getQty()),
                             String.valueOf(command.qty()),
-                            LOGCREATED.AT(),
+                            LOGCREATED.DATE(),
                             existing.getPharmaCode(),
                             existing.getPharmaName(),
                             command.username()
@@ -172,10 +173,10 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .flatMap(existing -> {
                     existing.setQty(existing.getQty()+command.qty());
                     CreateOperationCommand operation = new CreateOperationCommand(
-                            "Purchase",
+                            OPERATION_NAMES.ADD_STOCK.getCode(),
                             String.valueOf(existing.getQty()),
                             String.valueOf(command.qty()),
-                            LOGCREATED.AT(),
+                            LOGCREATED.DATE(),
                             existing.getPharmaCode(),
                             existing.getPharmaName(),
                             "Jewe");
@@ -193,10 +194,10 @@ public class StockEventHandlerImpl implements StockEventHandler {
                         "Stock", "drugCode", command.drugCode())))
                 .flatMap(existing -> {
                     CreateOperationCommand operation = new CreateOperationCommand(
-                            "Purchase",
+                            OPERATION_NAMES.UPDATE_STOCK.getCode(),
                             String.valueOf(existing.getQty()),
                             "0",
-                            LOGCREATED.AT(),
+                            LOGCREATED.DATE(),
                             existing.getPharmaCode(),
                             existing.getPharmaName(),
                             "Jewe");
@@ -224,8 +225,21 @@ public class StockEventHandlerImpl implements StockEventHandler {
         return stockRepository.findByStockCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.code())))
                 .flatMap(existing -> {
+                    String oldStatus = existing.getStatus();
                     existing.setStatus(STATUS.DISABLE.getCode());
-                    return repository.save(existing);
+                    return repository.save(existing)
+                            .flatMap(savedStock -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.DISABLE_STOCK.getCode(),
+                                        oldStatus,
+                                        savedStock.getStatus(),
+                                        LOGCREATED.DATE(),
+                                        savedStock.getPharmaCode(),
+                                        savedStock.getPharmaName(),
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedStock);
+                            });
                 })
                 .doOnSuccess(saved -> log.info(" enabled: {}", saved.getProductName()))
                 .doOnError(err -> log.error("Error enabled : {}", err.getMessage()));
@@ -245,9 +259,22 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .next()
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.drugCode())))
                 .flatMap(existing -> {
+                    String oldQty = String.valueOf(existing.getQty());
                     existing.setQty(command.qty());
                     existing.setExpiration(command.expiration());
-                    return stockRepository.save(existing); // ✅ J'ai remplacé 'repository' par 'stockRepository'
+                    return stockRepository.save(existing)
+                            .flatMap(savedStock -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.UPDATE_STOCK.getCode(),
+                                        oldQty,
+                                        String.valueOf(savedStock.getQty()),
+                                        LOGCREATED.DATE(),
+                                        savedStock.getPharmaCode(),
+                                        savedStock.getPharmaName(),
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedStock);
+                            });
                 })
                 .doOnSuccess(saved -> log.info("Stock updated: {}", saved.getProductName()))
                 .doOnError(err -> log.error("Error updating stock: {}", err.getMessage()));
@@ -273,8 +300,21 @@ public class StockEventHandlerImpl implements StockEventHandler {
         return stockRepository.findByStockCode(command.code())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.code())))
                 .flatMap(existing -> {
+                    String oldStatus = existing.getStatus();
                     existing.setStatus(STATUS.ENABLE.getCode());
-                    return repository.save(existing);
+                    return repository.save(existing)
+                            .flatMap(savedStock -> {
+                                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                        OPERATION_NAMES.ENABLE_STOCK.getCode(),
+                                        oldStatus,
+                                        savedStock.getStatus(),
+                                        LOGCREATED.DATE(),
+                                        savedStock.getPharmaCode(),
+                                        savedStock.getPharmaName(),
+                                        ""
+                                );
+                                return feignPayload.createOperation(operationCommand).thenReturn(savedStock);
+                            });
                 })
                 .doOnSuccess(saved -> log.info(" enabled: {}", saved.getProductName()))
                 .doOnError(err -> log.error("Error enabled : {}", err.getMessage()));
