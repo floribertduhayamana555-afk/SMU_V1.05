@@ -25,7 +25,7 @@ public class User {
     @Column("fullname") private String fullname;
     @Column("phone_no") private String phoneNo;
     @Column("email") private String email;
-    @Column("country_code") private String countryCode;
+    @Column("country_code") private String countryCode;//other countries
     @Column("country_name") private String countryName;
     @Column("province") private String province;
     @Column("commune") private String commune;
@@ -34,10 +34,11 @@ public class User {
     @Column("longitude") private String longitude;
     @Column("latitude") private String latitude;
     @Column("address_name") private String addressName;
+    @Column("rayon") private String rayon;
+    @Column("status_geo") private String statusGeo;//
     @Column("pharma_name") private String pharmaName;
-    @Column("pharma_code") private String pharmaCode;// penser a atribuer bcp de pharm
+    @Column("pharma_code") private String pharmaCode;
     @Column("password") private String password;
-    @Column("password1") private String password1;
     @Column("role_code") private String roleCode;
     @Column("role_name") private String roleName;
     @Column("status") private String status;

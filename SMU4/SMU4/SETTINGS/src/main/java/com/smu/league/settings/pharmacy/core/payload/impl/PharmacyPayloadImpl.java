@@ -2,6 +2,7 @@ package com.smu.league.settings.pharmacy.core.payload.impl;
 
 import com.smu.league.feign.common.CODE;
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyCreatedCommand;
+import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedAddressCommand;
 import com.smu.league.settings.pharmacy.cmd.api.command.PharmacyUpdatedCommand;
 import com.smu.league.settings.pharmacy.core.payload.PharmacyPayload;
 import com.smu.league.settings.pharmacy.query.api.repository.PharmacyRepository;
@@ -41,6 +42,16 @@ public class PharmacyPayloadImpl implements PharmacyPayload {
                     else return Mono.just(false);
                 });
             } return Mono.just(false);
+        });
+    }
+
+    @Override
+    public Mono<Boolean> updateAddressException(PharmacyUpdatedAddressCommand command) {
+        return pharmacyRepository.findByPharmacyCode(command.code()).flatMap(pharmacy -> {
+            if (pharmacy != null) {
+                return Mono.just(false);
+            }
+            return Mono.just(true);
         });
     }
 

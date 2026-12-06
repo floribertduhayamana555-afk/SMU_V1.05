@@ -6,12 +6,19 @@ import reactor.core.publisher.Mono;
 public interface UserEventHandler {
     Mono<User> createSuperAdmin(SuperUserItCreatedCommand command);
 
-
     Mono<User> update(UserUpdatedCommand command);
+
+    Mono<User> updateImage(UserImageUpdatedCommand command);
 
     Mono<User> enable(UserChangeStatusCommand command);
 
     Mono<User> disable(UserChangeStatusCommand command);
+
+    Mono<User> disableGeo(UserChangeStatusCommand command);
+
+    Mono<User> changePharma(UserUpdatedPharmaCommand command);
+
+    Mono<User> enableGeo(UserChangeStatusCommand command);
 
     Mono<User> updatePassword(UpdatePasswordCommand command);
 

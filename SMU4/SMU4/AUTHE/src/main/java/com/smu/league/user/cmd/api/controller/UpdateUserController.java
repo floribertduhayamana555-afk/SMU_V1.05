@@ -27,8 +27,8 @@ public class UpdateUserController {
     private final UserEventHandler userEventHandler;
 
     @Operation(summary = "Update user")
-    @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<MessageResponse>> update(@Valid @ModelAttribute UserUpdatedCommand command) {
+    @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<MessageResponse>> update(@Valid @RequestBody UserUpdatedCommand command) {
         log.info("Update user request received for userCode: {}", command.userCode());
         try {
             return userPayload.updateException(command)

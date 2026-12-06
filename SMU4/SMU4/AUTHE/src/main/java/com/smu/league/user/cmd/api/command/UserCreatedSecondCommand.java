@@ -24,7 +24,11 @@ public record UserCreatedSecondCommand(
         String province,
         String commune,
         String zone,
-        String quarter
+        String quarter,
+        String longitude,
+        String latitude,
+        String rayon,
+        String addressName
 
 ) implements Serializable {
 }

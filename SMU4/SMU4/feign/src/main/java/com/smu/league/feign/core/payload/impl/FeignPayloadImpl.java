@@ -4,6 +4,7 @@ package com.smu.league.feign.core.payload.impl;
 import com.smu.league.feign.cmd.*;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.payload.FeignPayload;
+import com.smu.league.feign.query.dto.LookupPharmacyResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import jakarta.annotation.PostConstruct;
@@ -285,6 +286,30 @@ public class FeignPayloadImpl implements FeignPayload {
             });
         });
     }
+
+
+
+    @Override
+    public Mono<LookupPharmacyResponse> retreivePharmaData(GetByCodeQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientSetting.put().uri("/api/v1/smu/league/settings/pharmacy/lookup-pharmacy/get-pharmacy-by-code", new Object[0])).contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+
+            }).retrieve().bodyToMono(LookupPharmacyResponse.class).doOnSuccess((response) -> {
+                log.info(" Pharmacy verification success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error verifying pharmacy existence: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupPharmacyResponse(false, null));
+            });
+        });
+    }
+
 
     @Override
     public Mono<MessageResponse> checkStock(GetByCodeQuery query) {

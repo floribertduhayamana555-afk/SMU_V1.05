@@ -34,6 +34,8 @@ public interface FeignPayload {
 
     Mono<MessageResponse> verifyDrugCode(GetByCodeQuery query);
 
+    Mono<LookupPharmacyResponse> retreivePharmaData(GetByCodeQuery query);
+
     Mono<MessageResponse> checkStock(GetByCodeQuery query);
     Mono<MessageResponse> verifyCatogoryCode(GetByCodeQuery query);
 

@@ -96,7 +96,6 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                     pharmacy.setLatitude(command.latitude());
                     pharmacy.setRayon(command.rayon());
                     pharmacy.setAddressName(command.addressName());
-
                     return pharmacyRepository.save(pharmacy);
                 });
     }

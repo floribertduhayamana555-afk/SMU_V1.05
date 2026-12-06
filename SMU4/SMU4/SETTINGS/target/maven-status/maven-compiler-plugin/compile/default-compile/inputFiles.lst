@@ -65,6 +65,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settin
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\pharmacy\cmd\api\command\PharmacyUpdatedAddressCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\pharmacy\cmd\api\command\PharmacyUpdatedCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\pharmacy\cmd\api\controller\CreatePharmacyController.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\pharmacy\cmd\api\controller\UpdateAddressPharmacyController.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\pharmacy\cmd\api\controller\UpdatePharmacyController.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\pharmacy\core\model\Pharmacy.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SETTINGS\src\main\java\com\smu\league\settings\pharmacy\core\payload\impl\PharmacyPayloadImpl.java

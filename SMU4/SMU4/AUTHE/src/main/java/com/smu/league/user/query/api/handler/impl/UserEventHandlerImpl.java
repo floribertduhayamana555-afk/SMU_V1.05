@@ -2,7 +2,9 @@ package com.smu.league.user.query.api.handler.impl;
 
 import com.smu.league.feign.common.LOGCREATED;
 import com.smu.league.feign.common.STATUS;
+import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.exception.ExceptionResponse;
+import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.role.core.model.Role;
 import com.smu.league.role.core.payload.RolePayload;
 import com.smu.league.role.query.api.repository.RoleRepository;
@@ -38,6 +40,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
     private final RolePayload rolePayload;
     private final PasswordEncoder passwordEncoder;
     private final R2dbcEntityTemplate template;
+    private final FeignPayload feignPayload;
     @Value("${file.storage.base-path:/mnt/uploads}")
     private String baseStoragePath;
     @Value("${file.storage.photos-path:photos}")
@@ -65,81 +68,87 @@ public class UserEventHandlerImpl implements UserEventHandler {
         });
     }
 
+
+
     @Override
     public Mono<User> update(UserUpdatedCommand command) {
-        Mono<User> updateUser = userRepository.findByUserCode(command.userCode()).flatMap(user -> {
+        return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setFullname(command.userFullName());
             user.setPhoneNo(command.mobileNo());
             user.setEmail(command.email());
             user.setUsername(command.username());
             user.setCountryCode(command.countryCode());
             user.setCountryName(command.countryName());
-            user.setPharmaCode(command.pharmaCode());
-            user.setPharmaName(command.pharmaName());
-            user.setRoleCode(command.roleCode());
-            user.setRoleName(command.roleName());
-            return Mono.just(user);
+            return userRepository.save(user);
         });
+    }
 
-        if (command.image() != null) {
-            FilePart filePart = command.image();
-            String originalFilename = filePart.filename();
-            String contentType = filePart.headers().getContentType() != null
-                    ? filePart.headers().getContentType().toString()
-                    : null;
 
-            if (!isValidImageType(contentType)) {
-                return Mono.error(new ExceptionResponse(
-                        "Invalid image type. Supported formats: JPEG, PNG, GIF, WebP, BMP, SVG"));
-            }
 
-            if (rootImage == null) {
-                if (baseStoragePath == null || photosPath == null || docsPath == null) {
-                    log.error("Storage configuration missing: baseStoragePath/photosPath/docsPath");
-                    return Mono.error(new ExceptionResponse("Storage system not properly initialized"));
-                }
-                rootImage = Path.of(baseStoragePath, photosPath).normalize().toAbsolutePath();
-                rootDocs = Path.of(baseStoragePath, docsPath).normalize().toAbsolutePath();
-                log.info("Storage paths initialized: rootImage={}, rootDocs={}", rootImage, rootDocs);
-            }
 
-            String fileExtension = getFileExtension(originalFilename, contentType);
-            String cleanPhotoName = sanitizeFilename(
-                    command.username() != null ? command.username() : "user");
 
-            String photoFileName = String.format(
-                    "PHOTO_%s_%s_%d%s",
-                    LOGCREATED.DATE().replaceAll("[\\s:]", "-"),
-                    cleanPhotoName,
-                    System.currentTimeMillis(),
-                    fileExtension);
+    @Override
+    public Mono<User> updateImage(UserImageUpdatedCommand command) {
+        return userRepository.findByUserCode(command.userCode())
+                .flatMap(user -> {
+                    if (command.image() != null) {
+                        FilePart filePart = command.image();
+                        String originalFilename = filePart.filename();
+                        String contentType = filePart.headers().getContentType() != null
+                                ? filePart.headers().getContentType().toString()
+                                : null;
 
-            final Path destinationPhoto = rootImage.resolve(photoFileName).normalize().toAbsolutePath();
-            log.info("Saving photo to: {}", destinationPhoto);
-
-            Mono<Void> saveFile = Mono.fromRunnable(() -> {
-                        try {
-                            if (!Files.exists(rootImage)) {
-                                Files.createDirectories(rootImage);
-                                log.info("Created directory: {}", rootImage);
-                            }
-                        } catch (IOException e) {
-                            throw new RuntimeException("Cannot create storage directory: " + e.getMessage(), e);
+                        if (!isValidImageType(contentType)) {
+                            return Mono.error(new ExceptionResponse(
+                                    "Invalid image type. Supported formats: JPEG, PNG, GIF, WebP, BMP, SVG"));
                         }
-                    })
-                    .subscribeOn(Schedulers.boundedElastic())
-                    .then(DataBufferUtils.write(filePart.content(), destinationPhoto))
-                    .doOnSuccess(v -> log.info("Photo saved: {}", destinationPhoto))
-                    .doOnError(e -> log.error("Failed to save photo: {}", e.getMessage(), e))
-                    .then();
 
-            return saveFile.then(updateUser.flatMap(user -> {
-                user.setImage(destinationPhoto.toString());
-                return userRepository.save(user);
-            }));
-        }
+                        if (rootImage == null) {
+                            if (baseStoragePath == null || photosPath == null || docsPath == null) {
+                                log.error("Storage configuration missing: baseStoragePath/photosPath/docsPath");
+                                return Mono.error(new ExceptionResponse("Storage system not properly initialized"));
+                            }
+                            rootImage = Path.of(baseStoragePath, photosPath).normalize().toAbsolutePath();
+                            rootDocs = Path.of(baseStoragePath, docsPath).normalize().toAbsolutePath();
+                            log.info("Storage paths initialized: rootImage={}, rootDocs={}", rootImage, rootDocs);
+                        }
 
-        return updateUser.flatMap(userRepository::save);
+                        String fileExtension = getFileExtension(originalFilename, contentType);
+                        String cleanPhotoName = sanitizeFilename(user.getUsername());
+
+                        String photoFileName = String.format(
+                                "PHOTO_%s_%s_%d%s",
+                                LOGCREATED.DATE().replaceAll("[\\s:]", "-"),
+                                cleanPhotoName,
+                                System.currentTimeMillis(),
+                                fileExtension);
+
+                        final Path destinationPhoto = rootImage.resolve(photoFileName).normalize().toAbsolutePath();
+                        log.info("Saving photo to: {}", destinationPhoto);
+
+                        Mono<Void> saveFile = Mono.fromRunnable(() -> {
+                                    try {
+                                        if (!Files.exists(rootImage)) {
+                                            Files.createDirectories(rootImage);
+                                            log.info("Created directory: {}", rootImage);
+                                        }
+                                    } catch (IOException e) {
+                                        throw new RuntimeException("Cannot create storage directory: " + e.getMessage(), e);
+                                    }
+                                })
+                                .subscribeOn(Schedulers.boundedElastic())
+                                .then(DataBufferUtils.write(filePart.content(), destinationPhoto))
+                                .doOnSuccess(v -> log.info("Photo saved: {}", destinationPhoto))
+                                .doOnError(e -> log.error("Failed to save photo: {}", e.getMessage(), e))
+                                .then();
+
+                        return saveFile.then(Mono.defer(() -> {
+                            user.setImage(destinationPhoto.toString());
+                            return userRepository.save(user);
+                        }));
+                    }
+                    return userRepository.save(user);
+                });
     }
 
 
@@ -155,6 +164,46 @@ public class UserEventHandlerImpl implements UserEventHandler {
     public Mono<User> disable(UserChangeStatusCommand command) {
         return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
             user.setStatus(STATUS.DISABLE.getCode());
+            return userRepository.save(user);
+        });
+    }
+
+
+    @Override
+    public Mono<User> disableGeo(UserChangeStatusCommand command) {
+        return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
+            user.setStatusGeo(STATUS.DISABLE.getCode());
+            return userRepository.save(user);
+        });
+    }
+
+    @Override
+    public Mono<User> changePharma(UserUpdatedPharmaCommand command) {
+        return userRepository.findByUserCode(command.userCode())
+                .flatMap(user -> feignPayload.retreivePharmaData(new GetByCodeQuery(command.pharmaCode()))
+                        .flatMap(lookupPharmacyResponse -> {
+                            if (lookupPharmacyResponse.success() && lookupPharmacyResponse.pharmacyResponse() != null) {
+                                user.setPharmaCode(command.pharmaCode());
+                                user.setPharmaName(lookupPharmacyResponse.pharmacyResponse().pharmacyName());
+                                user.setProvince(lookupPharmacyResponse.pharmacyResponse().province());
+                                user.setCommune(lookupPharmacyResponse.pharmacyResponse().commune());
+                                user.setZone(lookupPharmacyResponse.pharmacyResponse().zone());
+                                user.setQuarter(lookupPharmacyResponse.pharmacyResponse().quarter());
+                                user.setLongitude(lookupPharmacyResponse.pharmacyResponse().longitude());
+                                user.setLatitude(lookupPharmacyResponse.pharmacyResponse().latitude());
+                                user.setAddressName(lookupPharmacyResponse.pharmacyResponse().addressName());
+                                user.setRayon(lookupPharmacyResponse.pharmacyResponse().rayon());
+                                user.setStatusGeo(STATUS.ENABLE.getCode());
+                                return userRepository.save(user);
+                            }
+                            return Mono.empty();
+                        }));
+    }
+
+    @Override
+    public Mono<User> enableGeo(UserChangeStatusCommand command) {
+        return userRepository.findByUserCode(command.userCode()).flatMap(user -> {
+            user.setStatusGeo(STATUS.ENABLE.getCode());
             return userRepository.save(user);
         });
     }
@@ -292,6 +341,9 @@ public class UserEventHandlerImpl implements UserEventHandler {
                             .commune(command.commune())
                             .zone(command.zone())
                             .quarter(command.quarter())
+                            .longitude(command.longitude())
+                            .latitude(command.latitude())
+                            .rayon(command.rayon())
                             .image(destinationPhoto.toString())
                             .build();
 

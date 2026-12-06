@@ -117,6 +117,7 @@ com\smu\league\settings\packge\query\api\handler\PackgeEventHandler.class
 com\smu\league\settings\shelf\query\api\dto\AllLookupShelfResponse.class
 com\smu\league\settings\auth\core\config\secu\SecurityConfig.class
 com\smu\league\settings\shelf\query\api\handler\impl\ShelfQueryHandlerImpl.class
+com\smu\league\settings\pharmacy\cmd\api\controller\UpdateAddressPharmacyController.class
 com\smu\league\settings\unit\query\api\controller\UnitLookupController.class
 com\smu\league\settings\auth\filter\JwtAuthenticationEntryPoint.class
 com\smu\league\settings\type\query\api\controller\TypeLookupController.class

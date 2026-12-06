@@ -22,15 +22,6 @@ public record UserUpdatedCommand(
         @Pattern(regexp = "^[A-Z0-9]{3,}$", message = "This field must consist of 3 to 50 uppercase letters and digits only")
         String countryCode,
         @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,50}$", message = "This field must contain between 2 and 50 characters (spaces, apostrophes and hyphens allowed, digits allowed).")
-        String countryName,
-        @Pattern(regexp = "^[A-Z0-9]{3,}$", message = "This field must consist of 3 to 50 uppercase letters and digits only")
-        String pharmaCode,
-        @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,100}$", message = "The name must contain between 2 and 100 characters (letters, digits, spaces, apostrophes and hyphens allowed).")
-        String pharmaName,
-        @Pattern(regexp = "^[A-Z0-9]{3,}$", message = "This field must consist of 3 to 50 uppercase letters and digits only")
-        String roleCode,
-        @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '_-]{2,50}$", message = "This field must contain between 2 and 50 characters (spaces, apostrophes and hyphens allowed, digits allowed).")
-        String roleName,
-        FilePart image
+        String countryName
 ) implements Serializable {
 }
