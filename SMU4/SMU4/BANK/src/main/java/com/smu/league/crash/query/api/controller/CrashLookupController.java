@@ -2,6 +2,7 @@ package com.smu.league.crash.query.api.controller;
 
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.crash.query.api.dto.AllLookupCrashResponse;
+import com.smu.league.crash.query.api.response.CrashAnalyseResponse;
 import com.smu.league.crash.query.api.response.CrashSumByStatusResponse;
 import com.smu.league.feign.query.query.CrashSumQuery;
 import com.smu.league.crash.query.api.dto.LookupCrashResponse;
@@ -47,6 +48,18 @@ public class CrashLookupController {
     @PutMapping(path = "get-sum-by-status-in-crash", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<CrashSumByStatusResponse>> getSumByStatus(@Valid @RequestBody CrashSumQuery query) {
         return crashQueryHandler.getSumByStatus(query)
+                .map(ResponseEntity::ok);
+    }
+
+    @Operation(summary = "Analyse crashes")
+    @GetMapping(path = "analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<CrashAnalyseResponse>> analyse(
+            @RequestParam String status,
+            @RequestParam String username,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return crashQueryHandler.analyse(status, username, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
 }

@@ -12,4 +12,5 @@ public interface InvoiceDetRepository extends R2dbcRepository<InvoiceDet, String
     Mono<InvoiceDet> findByInvoiceDetCode(@Param("code") String code);
     @Query("SELECT * FROM invoice_dets ORDER BY invoice_det_code DESC")
     Flux<InvoiceDet> findByCodeDetDesc();
+    Flux<InvoiceDet> findByInvoiceCodeIn(java.util.List<String> invoiceCodes);
 }

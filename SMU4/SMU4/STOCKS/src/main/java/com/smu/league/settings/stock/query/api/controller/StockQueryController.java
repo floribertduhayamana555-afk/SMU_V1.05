@@ -6,6 +6,7 @@ import com.smu.league.settings.stock.query.api.dto.AllLookupStockResponse;
 import com.smu.league.settings.stock.query.api.dto.LookupCheckStockResponse;
 import com.smu.league.settings.stock.query.api.dto.LookupStockResponse;
 import com.smu.league.settings.stock.query.api.handler.StockQueryHandler;
+import com.smu.league.settings.stock.query.api.response.StockAnalyseResponse;
 import com.smu.league.settings.stock.query.api.response.StockResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -65,6 +66,18 @@ public class StockQueryController {
     @PostMapping(path = "/check-stock", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<LookupStockResponse>> checkStock(@Valid @RequestBody GetByCodeQuery query) {
         return handler.checkStock(query).map(e -> ResponseEntity.ok(new LookupStockResponse(true, e))).defaultIfEmpty(ResponseEntity.status(HttpStatus.NOT_FOUND).body(new LookupStockResponse(false, null)));
+    }
+
+    @Operation(summary = "Analyse stocks")
+    @GetMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<StockAnalyseResponse>> analyse(
+            @RequestParam String status,
+            @RequestParam String username,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return handler.analyse(status, username, pharmacyCode, start, end)
+                .map(ResponseEntity::ok);
     }
 
 

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 
 import java.io.Serializable;
 
-@Schema(name = "Pharmacy updated command")
+@Schema(name = "PharmacyUpdatedAddressCommand")
 public record PharmacyUpdatedAddressCommand(
         @NotNull(message = "Ne doit pas être nul")
         @Pattern(regexp = "^[A-Z0-9]{6,}$", message = "Ce champ doit avoir entre 6 et 60 caractères!")

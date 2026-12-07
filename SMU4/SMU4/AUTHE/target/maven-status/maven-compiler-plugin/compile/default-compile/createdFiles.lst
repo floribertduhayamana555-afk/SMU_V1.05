@@ -63,7 +63,6 @@ com\smu\league\user\cmd\api\command\ResetPasswordCommand.class
 com\smu\league\user\cmd\api\command\UserCreatedSecondCommand.class
 com\smu\league\user\cmd\api\controller\DisableGeoUserController.class
 com\smu\league\user\cmd\api\command\UserCreatedCommand.class
-com\smu\league\mo\model\Address.class
 com\smu\league\auth\logout\JwtBlacklistService.class
 com\smu\league\auth\filter\JwtTokenProvider.class
 com\smu\league\user\core\payload\impl\UserPayloadImpl.class
@@ -89,7 +88,6 @@ com\smu\league\user\query\api\handler\impl\UserQueryHandlerImpl.class
 com\smu\league\role\core\util\Permissions.class
 com\smu\league\common\dto\LookupCommonResponse.class
 com\smu\league\auth\config\WebSecurityConfig.class
-com\smu\league\mo\model\Address$AddressBuilder.class
 com\smu\league\role\query\api\dto\LookupRoleResponse.class
 com\smu\league\user\cmd\api\controller\ChangeRoleUserController.class
 com\smu\league\role\core\exception\RoleNameExceptionResponse.class

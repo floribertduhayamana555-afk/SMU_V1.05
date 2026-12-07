@@ -12,4 +12,6 @@ public interface InvoiceRepository extends R2dbcRepository<Invoice, String> {
     Mono<Invoice> findByInvoiceCode(@Param("code") String code);
     @Query("SELECT * FROM invoices ORDER BY invoice_code DESC")
     Flux<Invoice> findByCodeDesc();
+    Flux<Invoice> findByStatusAndUsernameAndPharmaCodeAndRecordDateBetween(String status, String username, String pharmaCode, String startDate, String endDate);
+    Flux<Invoice> findByUsernameAndPharmaCodeAndRecordDateBetween(String username, String pharmaCode, String startDate, String endDate);
 }

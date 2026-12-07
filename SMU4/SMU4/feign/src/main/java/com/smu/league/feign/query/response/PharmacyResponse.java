@@ -10,8 +10,6 @@ public record PharmacyResponse(
         String pharmacyCode,
         String pharmacyName,
         String nickname,
-        String ownerCode,
-        String ownerFullname,
         String province,
         String commune,
         String zone,

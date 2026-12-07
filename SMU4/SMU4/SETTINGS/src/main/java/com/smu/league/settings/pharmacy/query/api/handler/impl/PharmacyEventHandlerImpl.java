@@ -40,8 +40,6 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                             .pharmacyCode(code)
                             .pharmacyName(command.pharmacyName())
                             .nickname(command.nickname())
-                            .ownerCode(command.ownerCode())
-                            .ownerFullname(command.ownerFullname())
                             .province(command.province())
                             .commune(command.commune())
                             .zone(command.zone())
@@ -75,9 +73,6 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                     String oldValue = pharmacy.getPharmacyName();
                     pharmacy.setPharmacyName(command.pharmacyName());
                     pharmacy.setNickname(command.nickname());
-                    pharmacy.setOwnerCode(command.ownerCode());
-                    pharmacy.setOwnerFullname(command.ownerFullname());
-                    pharmacy.setAddressName(command.address());
                     pharmacy.setRouteNo(command.routeNo());
                     pharmacy.setHouseNo(command.houseNo());
                     pharmacy.setPhoneNo(command.phoneNo());
@@ -92,7 +87,7 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                                         LOGCREATED.DATE(),
                                         savedPharmacy.getPharmacyCode(),
                                         savedPharmacy.getPharmacyName(),
-                                        savedPharmacy.getOwnerFullname()
+                                        command.user()
                                 );
                                 return feignPayload.createOperation(operationCommand).thenReturn(savedPharmacy);
                             });
@@ -123,7 +118,7 @@ public class PharmacyEventHandlerImpl implements PharmacyEventHandler {
                                         LOGCREATED.DATE(),
                                         savedPharmacy.getPharmacyCode(),
                                         savedPharmacy.getPharmacyName(),
-                                        savedPharmacy.getOwnerFullname()
+                                        command.user()
                                 );
                                 return feignPayload.createOperation(operationCommand).thenReturn(savedPharmacy);
                             });

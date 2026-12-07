@@ -2,7 +2,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\core\
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\core\config\JwtContextFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\core\config\OpenApiConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\core\config\secu\SecurityConfig.java
-D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\core\config\WebConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\filter\AuthoritiesLoggingAfterFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\auth\filter\JwtAccessDeniedHandler.java
@@ -43,6 +42,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccoun
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountDeposit\query\api\handler\impl\BankAccountDepositEventHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountDeposit\query\api\handler\impl\BankAccountDepositQueryHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountDeposit\query\api\repository\BankAccountDepositRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountDeposit\query\api\response\BankAccountDepositAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountDeposit\query\api\response\BankAccountDepositResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountWithdraw\cmd\api\command\BankAccountWithdrawCreatedCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountWithdraw\cmd\api\command\BankAccountWithdrawUpdatedCommand.java
@@ -59,6 +59,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccoun
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountWithdraw\query\api\handler\impl\BankAccountWithdrawEventHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountWithdraw\query\api\handler\impl\BankAccountWithdrawQueryHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountWithdraw\query\api\repository\BankAccountWithdrawRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountWithdraw\query\api\response\BankAccountWithdrawAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\bankAccountWithdraw\query\api\response\BankAccountWithdrawResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\BankApplication.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\closure\cmd\api\command\ClosureCreatedCommand.java
@@ -76,6 +77,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\closure\qu
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\closure\query\api\handler\impl\ClosureEventHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\closure\query\api\handler\impl\ClosureQueryHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\closure\query\api\repository\ClosureRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\closure\query\api\response\ClosureAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\closure\query\api\response\ClosureResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\cmd\api\command\CloseUpdatedCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\cmd\api\command\CrashClosedCommand.java
@@ -93,6 +95,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\quer
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\query\api\handler\impl\CrashEventHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\query\api\handler\impl\CrashQueryHandlerImpl.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\query\api\repository\CrashRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\query\api\response\CrashAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\query\api\response\CrashResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\crash\query\api\response\CrashSumByStatusResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\BANK\src\main\java\com\smu\league\expense\cmd\api\command\ExpenseCreatedCommand.java

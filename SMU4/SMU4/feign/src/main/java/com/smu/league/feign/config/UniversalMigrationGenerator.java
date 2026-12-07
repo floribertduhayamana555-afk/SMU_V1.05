@@ -162,8 +162,8 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
                 jdbcTemplate.execute(createSQL);
             } else {
                 System.out.println("  ✅ Table existe déjà: " + tableName);
-                // 🔧 Vérifier et ajouter les colonnes manquantes
-                addMissingColumns(entityClass, tableName);
+                // 🔧 Synchroniser les colonnes (ajout et suppression)
+                syncColumns(entityClass, tableName);
             }
 
             // Dans tous les cas, on alimente le fichier Flyway
@@ -177,10 +177,10 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
     }
 
     /**
-     * Ajoute les colonnes manquantes à une table existante.
-     * Compare les colonnes de l'entité Java avec celles de la base de données.
+     * Synchronise les colonnes d'une table existante avec l'entité Java.
+     * Ajoute les colonnes manquantes et supprime les colonnes obsolètes.
      */
-    private void addMissingColumns(Class<?> entityClass, String tableName) {
+    private void syncColumns(Class<?> entityClass, String tableName) {
         try {
             // Récupérer les colonnes existantes dans la table
             List<String> existingColumns = jdbcTemplate.queryForList(
@@ -205,9 +205,41 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
                     jdbcTemplate.execute(alterSQL);
                 }
             }
+
+            // Trouver et supprimer les colonnes obsolètes (sauf si c'est une clé primaire)
+            for (String existingColumn : existingColumns) {
+                if (!entityColumns.containsKey(existingColumn)) {
+                    // Vérifier si c'est une clé primaire
+                    String primaryKey = getPrimaryKeyColumn(tableName);
+                    if (!existingColumn.equals(primaryKey)) {
+                        String dropSQL = "ALTER TABLE " + tableName + " DROP COLUMN " + existingColumn;
+                        System.out.println("  ➖ Suppression colonne obsolète: " + tableName + "." + existingColumn);
+                        jdbcTemplate.execute(dropSQL);
+                    } else {
+                        System.out.println("  ⚠️  Impossible de supprimer la clé primaire: " + tableName + "." + existingColumn);
+                    }
+                }
+            }
         } catch (Exception e) {
-            System.err.println("  ⚠️ Erreur lors de l'ajout des colonnes manquantes: " + e.getMessage());
-            warnings.add("Erreur ajout colonnes " + tableName + ": " + e.getMessage());
+            System.err.println("  ⚠️ Erreur lors de la synchronisation des colonnes: " + e.getMessage());
+            warnings.add("Erreur sync colonnes " + tableName + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * Récupère le nom de la colonne clé primaire d'une table.
+     */
+    private String getPrimaryKeyColumn(String tableName) {
+        try {
+            return jdbcTemplate.queryForObject(
+                    "SELECT column_name FROM information_schema.key_column_usage " +
+                            "WHERE table_schema = ? AND table_name = ? AND constraint_name LIKE '%_pkey'",
+                    String.class,
+                    PG_SCHEMA,
+                    tableName
+            );
+        } catch (Exception e) {
+            return null;
         }
     }
 

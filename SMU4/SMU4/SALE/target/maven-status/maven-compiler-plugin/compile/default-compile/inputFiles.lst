@@ -3,7 +3,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\OpenApiConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\SaleMessageSourceConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\secu\SecurityConfig.java
-D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\core\config\WebConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\filter\AuthoritiesLoggingAfterFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\auth\filter\JwtAccessDeniedHandler.java
@@ -28,6 +27,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoice\qu
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoice\query\api\handler\InvoiceEventHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoice\query\api\handler\InvoiceQueryHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoice\query\api\repository\InvoiceRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoice\query\api\response\InvoiceAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoice\query\api\response\InvoiceResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoicedet\cmd\api\command\CreateInvoiceDetCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\SALE\src\main\java\com\smu\league\invoicedet\cmd\api\controller\CreateInvoiceDetController.java

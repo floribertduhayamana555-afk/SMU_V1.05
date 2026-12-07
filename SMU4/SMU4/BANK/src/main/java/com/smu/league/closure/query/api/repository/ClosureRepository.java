@@ -21,4 +21,6 @@ public interface ClosureRepository extends R2dbcRepository<Closure, String> {
     Flux<Closure> findByCodeDesc();
 
     Flux<Closure> findByPharmacyCode(@Param("pharmacyCode") String pharmacyCode);
+
+    Flux<Closure> findByStatusAndUsernameAndIssuedAtBetween(String status, String username, String startDate, String endDate);
 }

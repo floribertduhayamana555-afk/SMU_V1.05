@@ -3,6 +3,7 @@ package com.smu.league.bankAccountDeposit.query.api.controller;
 import com.smu.league.bankAccountDeposit.query.api.dto.AllLookupBankAccountDepositResponse;
 import com.smu.league.bankAccountDeposit.query.api.dto.LookupBankAccountDepositResponse;
 import com.smu.league.bankAccountDeposit.query.api.handler.BankAccountDepositQueryHandler;
+import com.smu.league.bankAccountDeposit.query.api.response.BankAccountDepositAnalyseResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,6 +39,18 @@ public class BankAccountDepositLookupController {
         return bankAccountDepositQueryHandler.findByCode(query)
                 .map(bankAccountDepositResponse -> new LookupBankAccountDepositResponse(true, bankAccountDepositResponse))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "BankAccountDeposit not found")))
+                .map(ResponseEntity::ok);
+    }
+
+    @Operation(summary = "Analyse deposits")
+    @GetMapping(path = "analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<BankAccountDepositAnalyseResponse>> analyse(
+            @RequestParam String status,
+            @RequestParam String username,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return bankAccountDepositQueryHandler.analyse(status, username, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
 }

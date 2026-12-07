@@ -15,6 +15,7 @@ com\smu\league\feign\query\query\GetByProCodeAndPharmaAndExpirationQuery.class
 com\smu\league\feign\query\query\GetByCodeQuery.class
 com\smu\league\feign\query\response\PharmacyResponse.class
 com\smu\league\feign\common\MONTHS.class
+com\smu\league\feign\common\OPERATION_NAMES.class
 com\smu\league\feign\cmd\UpdateStatusCommand.class
 com\smu\league\feign\common\EXPENSE_TYPE.class
 com\smu\league\feign\core\payload\impl\FeignPayloadImpl.class

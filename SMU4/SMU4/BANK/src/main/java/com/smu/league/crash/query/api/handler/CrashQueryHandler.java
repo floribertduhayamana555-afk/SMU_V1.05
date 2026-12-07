@@ -1,5 +1,6 @@
 package com.smu.league.crash.query.api.handler;
 
+import com.smu.league.crash.query.api.response.CrashAnalyseResponse;
 import com.smu.league.crash.query.api.response.CrashSumByStatusResponse;
 import com.smu.league.feign.query.query.CrashSumQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
@@ -16,4 +17,6 @@ public interface CrashQueryHandler {
     Mono<CrashResponse> findByCode(GetByCodeQuery query);
 
     Mono<CrashSumByStatusResponse> getSumByStatus(CrashSumQuery filter);
+
+    Mono<CrashAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end);
 }

@@ -15,9 +15,6 @@ public record PharmacyUpdatedCommand(
         @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,100}$", message = "Le nom doit contenir entre 2 et 100 caractères (lettres, chiffres, espaces, apostrophes et tirets autorisés).")
         String pharmacyName,
         String nickname,
-        String ownerCode,
-        String ownerFullname,
-        String address,
         String routeNo,
         String houseNo,
         String phoneNo,

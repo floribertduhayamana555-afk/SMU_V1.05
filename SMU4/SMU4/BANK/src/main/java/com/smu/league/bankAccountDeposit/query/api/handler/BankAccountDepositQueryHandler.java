@@ -1,5 +1,6 @@
 package com.smu.league.bankAccountDeposit.query.api.handler;
 
+import com.smu.league.bankAccountDeposit.query.api.response.BankAccountDepositAnalyseResponse;
 import com.smu.league.bankAccountDeposit.query.api.response.BankAccountDepositResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import reactor.core.publisher.Flux;
@@ -9,4 +10,6 @@ public interface BankAccountDepositQueryHandler {
     Flux<BankAccountDepositResponse> findAll();
 
     Mono<BankAccountDepositResponse> findByCode(GetByCodeQuery query);
+
+    Mono<BankAccountDepositAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end);
 }

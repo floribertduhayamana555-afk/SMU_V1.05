@@ -4,6 +4,7 @@ package com.smu.league.settings.stock.query.api.handler;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import com.smu.league.feign.query.query.GetByStatusQuery;
+import com.smu.league.settings.stock.query.api.response.StockAnalyseResponse;
 import com.smu.league.settings.stock.query.api.response.StockResponse;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -25,4 +26,6 @@ public interface StockQueryHandler {
 
     Mono<StockResponse> getProductCodeAndPerishableTypeAndVillageCodeAndExpirationByCode(
             GetByProCodeAndPharmaAndExpirationQuery query);
+
+    Mono<StockAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end);
 }

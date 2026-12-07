@@ -3,7 +3,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purch
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\auth\core\config\OpenApiConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\auth\core\config\PurchasesMessageSourceConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\auth\core\config\secu\SecurityConfig.java
-D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\auth\core\config\WebConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\auth\filter\AuthoritiesLoggingAfterFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\PURCHASES\src\main\java\com\smu\league\purchase\auth\filter\JwtAccessDeniedHandler.java

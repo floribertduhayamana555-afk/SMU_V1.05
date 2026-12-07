@@ -3,6 +3,7 @@ package com.smu.league.bankAccountWithdraw.query.api.controller;
 import com.smu.league.bankAccountWithdraw.query.api.dto.AllLookupBankAccountWithdrawResponse;
 import com.smu.league.bankAccountWithdraw.query.api.dto.LookupBankAccountWithdrawResponse;
 import com.smu.league.bankAccountWithdraw.query.api.handler.BankAccountWithdrawQueryHandler;
+import com.smu.league.bankAccountWithdraw.query.api.response.BankAccountWithdrawAnalyseResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,6 +39,18 @@ public class BankAccountWithdrawLookupController {
         return bankAccountWithdrawQueryHandler.findByCode(query)
                 .map(bankAccountWithdrawResponse -> new LookupBankAccountWithdrawResponse(true, bankAccountWithdrawResponse))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "BankAccountWithdraw not found")))
+                .map(ResponseEntity::ok);
+    }
+
+    @Operation(summary = "Analyse withdraws")
+    @GetMapping(path = "analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<BankAccountWithdrawAnalyseResponse>> analyse(
+            @RequestParam String status,
+            @RequestParam String username,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return bankAccountWithdrawQueryHandler.analyse(status, username, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
 }

@@ -48,7 +48,6 @@ com\smu\league\purchase\auth\core\config\secu\SecurityConfig.class
 com\smu\league\purchase\purchaseinvoice\core\payload\impl\PurchasePayloadImpl.class
 com\smu\league\purchase\purchaseinvoicedet\query\api\dto\AllLookupPurchaseDetResponse.class
 com\smu\league\purchase\purchaseinvoice\query\api\response\PurchaseAnalyseResponse$PharmaStat.class
-com\smu\league\purchase\auth\core\config\UniversalMigrationGenerator.class
 com\smu\league\purchase\purchaseinvoice\query\api\response\PurchaseAnalyseResponse$ExpirationAlert.class
 com\smu\league\purchase\purchaseinvoicedet\query\api\handler\impl\PurchaseDetQueryHandlerImpl.class
 com\smu\league\purchase\purchaseinvoice\query\api\handler\PurchaseQueryHandler.class

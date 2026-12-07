@@ -24,8 +24,6 @@ public class Pharmacy {
     @Column("pharmacy_code")      private String pharmacyCode;
     @Column("pharmacy_name")      private String pharmacyName;
     @Column("nickname")           private String nickname;
-    @Column("owner_code")         private String ownerCode;
-    @Column("owner_fullname")     private String ownerFullname;
     @Column("province") private String province;
     @Column("commune") private String commune;
     @Column("zone") private String zone;

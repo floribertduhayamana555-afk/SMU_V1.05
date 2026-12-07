@@ -21,7 +21,7 @@ import reactor.core.publisher.Mono;
 @RestController
 @Slf4j
 @RequiredArgsConstructor
-@RequestMapping(path = "api/v1/smu/league/auth/user/update-user")
+@RequestMapping(path = "api/v1/smu/league/auth/user/update-user-image")
 @Tag(name = "User", description = "Data REST API for user resource")
 public class UpdateUserImageController {
     private final UserEventHandler userEventHandler;

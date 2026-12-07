@@ -3,7 +3,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\auth\core\config\OpenApiConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\auth\core\config\secu\SecurityConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\auth\core\config\StocksMessageSourceConfig.java
-D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\auth\core\config\WebConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\auth\filter\AuthoritiesLoggingAfterFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\auth\filter\JwtAccessDeniedHandler.java
@@ -36,5 +35,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\stock\query\api\handler\StockEventHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\stock\query\api\handler\StockQueryHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\stock\query\api\repository\StockRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\stock\query\api\response\StockAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\stock\query\api\response\StockResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\STOCKS\src\main\java\com\smu\league\settings\StocksApplication.java

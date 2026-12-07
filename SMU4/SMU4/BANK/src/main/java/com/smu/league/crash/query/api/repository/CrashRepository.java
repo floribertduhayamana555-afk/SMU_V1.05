@@ -34,11 +34,7 @@ public interface CrashRepository extends R2dbcRepository<Crash, String> {
     @Query("SELECT * FROM crashes ORDER BY crash_code DESC")
     Flux<Crash> findByCodeDesc();
 
-//    @Query("SELECT SUM(amount) FROM crashes WHERE status = :status")
-//    Mono<Double> sumAmountByStatus(@Param("status") String status);
-//
-//    @Query("SELECT SUM(amount) FROM crashes WHERE status = :status AND (:pharmacyCode IS NULL OR pharmacy_code = :pharmacyCode)")
-//    Mono<Double> sumAmountByStatusWithFilters(
-//            @Param("status") String status,
-//            @Param("pharmacyCode") String pharmacyCode);
+    Flux<Crash> findByStatusAndUsernameAndLogCreatedDateBetween(String status, String username, String startDate, String endDate);
+
+
 }

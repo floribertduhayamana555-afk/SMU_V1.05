@@ -33,8 +33,6 @@ public class PharmacyQueryHandlerImpl implements PharmacyQueryHandler {
                 pharmacy.getPharmacyCode(),
                 pharmacy.getPharmacyName(),
                 pharmacy.getNickname(),
-                pharmacy.getOwnerCode(),
-                pharmacy.getOwnerFullname(),
                 pharmacy.getProvince(),
                 pharmacy.getCommune(),
                 pharmacy.getZone(),

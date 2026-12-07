@@ -3,7 +3,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\oper
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\auth\core\config\OpenApiConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\auth\core\config\OperationsMessageSourceConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\auth\core\config\secu\SecurityConfig.java
-D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\auth\core\config\WebConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\auth\filter\AuthoritiesLoggingAfterFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\auth\filter\JwtAccessDeniedHandler.java
@@ -31,7 +30,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\oper
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\handler\IncidentQueryHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\repository\IncidentRepository.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\response\IncidentResponse.java
-D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\cmd\api\command\CreateOperationCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\cmd\api\command\UpdateOperationCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\cmd\api\command\UpdateStatusCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\cmd\api\controller\CreateOperationController.java

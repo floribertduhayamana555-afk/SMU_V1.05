@@ -5,6 +5,7 @@ import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.invoice.query.api.dto.AllLookupInvoiceResponse;
 import com.smu.league.invoice.query.api.dto.LookupInvoiceResponse;
 import com.smu.league.invoice.query.api.handler.InvoiceQueryHandler;
+import com.smu.league.invoice.query.api.response.InvoiceAnalyseResponse;
 import com.smu.league.invoice.query.api.response.InvoiceResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,6 +45,17 @@ public class InvoiceController {
                 .map(e -> ResponseEntity.ok(new LookupInvoiceResponse(true, e)))
                 .defaultIfEmpty(ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(new LookupInvoiceResponse(false, null)));
+    }
+
+    @Operation(summary = "Analyse sales")
+    @GetMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<InvoiceAnalyseResponse>> analyse(
+            @RequestParam String username,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return handler.analyse(username, pharmacyCode, start, end)
+                .map(ResponseEntity::ok);
     }
 
 //    @Operation(summary = "Get Invoice by status")

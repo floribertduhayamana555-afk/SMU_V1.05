@@ -8,6 +8,7 @@ import com.smu.league.feign.query.query.GetByStatusQuery;
 import com.smu.league.settings.stock.core.model.Stock;
 import com.smu.league.settings.stock.query.api.handler.StockQueryHandler;
 import com.smu.league.settings.stock.query.api.repository.StockRepository;
+import com.smu.league.settings.stock.query.api.response.StockAnalyseResponse;
 import com.smu.league.settings.stock.query.api.response.StockResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -84,6 +85,20 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
         return stockRepository.findByProductCodeAndPharmaCodeAndExpiration(
                 query.productCode(), query.pharmaCode(), query.expiration()
         ).map(this::toResponse);
+    }
+
+    @Override
+    public Mono<StockAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+        // TODO: Implement business logic for stock analysis
+        return Mono.just(new StockAnalyseResponse(
+            new StockAnalyseResponse.GlobalKpi("0", 0.0, 0.0, 0.0, 0.0, 0.0),
+            java.util.List.of(),
+            java.util.List.of(),
+            java.util.List.of(),
+            java.util.List.of(),
+            java.util.List.of(),
+            new StockAnalyseResponse.Period(start, end, "0")
+        ));
     }
 
 

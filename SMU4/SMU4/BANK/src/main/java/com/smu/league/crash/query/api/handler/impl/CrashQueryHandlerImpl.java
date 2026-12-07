@@ -4,6 +4,7 @@ import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.query.query.CrashSumQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.crash.core.model.Crash;
+import com.smu.league.crash.query.api.response.CrashAnalyseResponse;
 import com.smu.league.crash.query.api.response.CrashSumByStatusResponse;
 import com.smu.league.crash.query.api.handler.CrashQueryHandler;
 import com.smu.league.crash.query.api.repository.CrashRepository;
@@ -14,7 +15,11 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 @AllArgsConstructor
@@ -37,6 +42,80 @@ public class CrashQueryHandlerImpl implements CrashQueryHandler {
     public Mono<CrashResponse> findByCode(GetByCodeQuery query) {
         return crashRepository.findByCrashCode(query.code())
                 .flatMap(crash -> Mono.just(getCrash(crash)));
+    }
+
+    @Override
+    public Mono<CrashAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+        return crashRepository.findByStatusAndUsernameAndLogCreatedDateBetween(status, username, start, end)
+                .collectList()
+                .map(crashes -> buildAnalyseResponse(crashes, start, end));
+    }
+
+    private CrashAnalyseResponse buildAnalyseResponse(List<Crash> crashes, String start, String end) {
+        // Calculate Global KPIs
+        String totalCrashes = String.valueOf(crashes.size());
+        double totalAmount = crashes.stream().mapToDouble(Crash::getAmount).sum();
+        double averageCrashAmount = crashes.isEmpty() ? 0 : totalAmount / crashes.size();
+        double maxCrashAmount = crashes.stream().mapToDouble(Crash::getAmount).max().orElse(0);
+        double minCrashAmount = crashes.stream().mapToDouble(Crash::getAmount).min().orElse(0);
+
+        CrashAnalyseResponse.GlobalKpi globalKpi = new CrashAnalyseResponse.GlobalKpi(
+                totalCrashes, totalAmount, averageCrashAmount, maxCrashAmount, minCrashAmount
+        );
+
+        // Calculate Status Stats
+        Map<String, List<Crash>> groupedByStatus = crashes.stream()
+                .collect(Collectors.groupingBy(Crash::getStatus));
+
+        List<CrashAnalyseResponse.StatusStat> statusStats = groupedByStatus.entrySet().stream()
+                .map(entry -> {
+                    String statStatus = entry.getKey();
+                    String count = String.valueOf(entry.getValue().size());
+                    double statTotalAmount = entry.getValue().stream().mapToDouble(Crash::getAmount).sum();
+                    double percentage = crashes.isEmpty() ? 0 : (statTotalAmount / totalAmount) * 100;
+                    return new CrashAnalyseResponse.StatusStat(statStatus, count, statTotalAmount, percentage);
+                })
+                .collect(Collectors.toList());
+
+        // Calculate Top Pharmas
+        Map<String, List<Crash>> groupedByPharma = crashes.stream()
+                .collect(Collectors.groupingBy(Crash::getPharmacyCode));
+
+        List<CrashAnalyseResponse.PharmaStat> topPharmas = groupedByPharma.entrySet().stream()
+                .map(entry -> {
+                    String pharmaCode = entry.getKey();
+                    String pharmaName = entry.getValue().get(0).getPharmacyName();
+                    String crashCount = String.valueOf(entry.getValue().size());
+                    double pharmaTotalAmount = entry.getValue().stream().mapToDouble(Crash::getAmount).sum();
+                    double percentageOfTotal = crashes.isEmpty() ? 0 : (pharmaTotalAmount / totalAmount) * 100;
+                    return new CrashAnalyseResponse.PharmaStat(pharmaCode, pharmaName, crashCount, pharmaTotalAmount, percentageOfTotal);
+                })
+                .sorted(Comparator.comparing(CrashAnalyseResponse.PharmaStat::totalAmount).reversed())
+                .limit(10)
+                .collect(Collectors.toList());
+
+        // Calculate Timeline Stats (group by date)
+        Map<String, List<Crash>> groupedByDate = crashes.stream()
+                .collect(Collectors.groupingBy(c -> c.getLogCreatedDate() != null ? c.getLogCreatedDate() : "Unknown"));
+
+        List<CrashAnalyseResponse.TimelineStat> timelineStats = groupedByDate.entrySet().stream()
+                .map(entry -> {
+                    String period = entry.getKey();
+                    String crashCount = String.valueOf(entry.getValue().size());
+                    double timelineTotalAmount = entry.getValue().stream().mapToDouble(Crash::getAmount).sum();
+                    return new CrashAnalyseResponse.TimelineStat(period, crashCount, timelineTotalAmount);
+                })
+                .sorted(Comparator.comparing(CrashAnalyseResponse.TimelineStat::period))
+                .collect(Collectors.toList());
+
+        // Calculate Period
+        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
+        long daysCount = Duration.between(startDate, endDate).toDays() + 1;
+
+        CrashAnalyseResponse.Period period = new CrashAnalyseResponse.Period(start, end, String.valueOf(daysCount));
+
+        return new CrashAnalyseResponse(globalKpi, statusStats, topPharmas, timelineStats, period);
     }
 
 

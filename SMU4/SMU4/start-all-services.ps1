@@ -118,6 +118,36 @@ if (-not $mvnCmd) {
 }
 
 Write-Host ""
+Write-Host "Construction de tous les modules dans l'ordre correct..." -ForegroundColor Yellow
+Write-Host ""
+
+# Construire le parent POM pour garantir l'ordre de compilation
+$parentPomPath = Join-Path $baseDir "pom.xml"
+if (Test-Path $parentPomPath) {
+    Write-Host "Construction du projet complet (mvn clean install)..." -ForegroundColor Cyan
+    $buildResult = & $mvnCmd clean install
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Erreur lors de la construction du projet" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "Construction terminée avec succès" -ForegroundColor Green
+} else {
+    Write-Host "Avertissement: pom.xml parent non trouvé, construction individuelle des modules" -ForegroundColor Yellow
+    # Construire FEIGN en premier car c'est une dépendance partagée
+    $feignPath = Join-Path $baseDir "FEIGN"
+    if (Test-Path $feignPath) {
+        Write-Host "Construction de FEIGN (dépendance partagée)..." -ForegroundColor Cyan
+        Set-Location $feignPath
+        & $mvnCmd clean install
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "Erreur lors de la construction de FEIGN" -ForegroundColor Red
+            exit 1
+        }
+        Write-Host "FEIGN construit avec succès" -ForegroundColor Green
+    }
+}
+
+Write-Host ""
 Write-Host "Lancement des services en parallèle..." -ForegroundColor Yellow
 Write-Host ""
 

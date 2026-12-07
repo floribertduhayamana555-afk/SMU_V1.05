@@ -3,7 +3,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\contro
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\controls\auth\core\config\JwtContextFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\controls\auth\core\config\OpenApiConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\controls\auth\core\config\secu\SecurityConfig.java
-D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\controls\auth\core\config\UniversalMigrationGenerator.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\controls\auth\core\config\WebConfig.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\controls\auth\filter\AuthoritiesLoggingAfterFilter.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\CONTROLS\src\main\java\com\smu\league\controls\auth\filter\JwtAccessDeniedHandler.java
