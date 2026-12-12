@@ -1,27 +1,29 @@
 package com.smu.league.settings.stock.query.api.handler.impl;
-
 import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
-
 import com.smu.league.feign.query.query.GetByStatusQuery;
 import com.smu.league.settings.stock.core.model.Stock;
 import com.smu.league.settings.stock.query.api.handler.StockQueryHandler;
 import com.smu.league.settings.stock.query.api.repository.StockRepository;
 import com.smu.league.settings.stock.query.api.response.StockAnalyseResponse;
 import com.smu.league.settings.stock.query.api.response.StockResponse;
+import com.smu.league.feign.core.payload.FeignPayload;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class StockQueryHandlerImpl implements StockQueryHandler {
 
     private final StockRepository stockRepository;
+    private final FeignPayload feignPayload;
 
     @Override
     public Flux<StockResponse> getAll() {
@@ -74,36 +76,119 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
     }
 
 
-
-
-
-
-
     @Override
-    public Mono<StockResponse> getProductCodeAndPerishableTypeAndVillageCodeAndExpirationByCode(
-            GetByProCodeAndPharmaAndExpirationQuery query) {
-        return stockRepository.findByProductCodeAndPharmaCodeAndExpiration(
-                query.productCode(), query.pharmaCode(), query.expiration()
-        ).map(this::toResponse);
+    public Mono<StockAnalyseResponse> analyse(String status, String pharmacyCode, String start, String end) {
+        String groupBy = "day";
+
+        String sFilter = (status != null && !status.isEmpty()) ? status : null;
+        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+
+        // 1. Lancement de toutes les requêtes d'agrégation en parallèle
+        Mono<StockAnalyseResponse.GlobalKpi> globalKpiMono = stockRepository.getGlobalKpi(sFilter, pFilter, start, end);
+
+        Mono<List<StockAnalyseResponse.StatusStat>> statusStatsMono = stockRepository.getStatusStats(sFilter, pFilter, start, end).collectList();
+        Mono<List<StockAnalyseResponse.PharmaStat>> pharmaStatsMono = stockRepository.getTopPharmas(sFilter, pFilter, start, end).collectList();
+        Mono<List<StockAnalyseResponse.ProductStat>> productStatsMono = stockRepository.getTopProducts(sFilter, pFilter, start, end).collectList();
+
+        Mono<List<StockAnalyseResponse.TimelineStat>> timelineStatsMono = stockRepository.getTimelineStats(groupBy, sFilter, pFilter, start, end).collectList();
+
+        // 2. Calcul des Max par granularité
+        Mono<StockAnalyseResponse.GranularityStat> maxDayMono = stockRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, pFilter, start, end)
+                .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<StockAnalyseResponse.GranularityStat> maxWeekMono = stockRepository.getMaxRecordByFormat("IYYY-IW", sFilter, pFilter, start, end)
+                .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<StockAnalyseResponse.GranularityStat> maxMonthMono = stockRepository.getMaxRecordByFormat("YYYY-MM", sFilter, pFilter, start, end)
+                .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<StockAnalyseResponse.GranularityStat> maxYearMono = stockRepository.getMaxRecordByFormat("YYYY", sFilter, pFilter, start, end)
+                .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
+
+        // 3. Assemblage réactif
+        return Mono.zip(
+                objects -> {
+                    StockAnalyseResponse.GlobalKpi globalKpi = (StockAnalyseResponse.GlobalKpi) objects[0];
+                    List<StockAnalyseResponse.StatusStat> statusStats = (List<StockAnalyseResponse.StatusStat>) objects[1];
+                    List<StockAnalyseResponse.PharmaStat> pharmaStats = (List<StockAnalyseResponse.PharmaStat>) objects[2];
+                    List<StockAnalyseResponse.ProductStat> productStats = (List<StockAnalyseResponse.ProductStat>) objects[3];
+                    List<StockAnalyseResponse.TimelineStat> timelineStats = (List<StockAnalyseResponse.TimelineStat>) objects[4];
+                    StockAnalyseResponse.GranularityStat maxDay = (StockAnalyseResponse.GranularityStat) objects[5];
+                    StockAnalyseResponse.GranularityStat maxWeek = (StockAnalyseResponse.GranularityStat) objects[6];
+                    StockAnalyseResponse.GranularityStat maxMonth = (StockAnalyseResponse.GranularityStat) objects[7];
+                    StockAnalyseResponse.GranularityStat maxYear = (StockAnalyseResponse.GranularityStat) objects[8];
+
+                    // CORRECTION : utilisation des getters en minuscules (totalamount(), stockcount(), etc.)
+                    List<StockAnalyseResponse.StatusStat> statusStatsCalculated = calculateStatusPercentages(statusStats, globalKpi.totalamount());
+                    List<StockAnalyseResponse.PharmaStat> pharmaStatsCalculated = calculatePharmaPercentages(pharmaStats, globalKpi.totalamount());
+                    List<StockAnalyseResponse.ProductStat> productStatsCalculated = calculateProductPercentages(productStats, globalKpi.totalamount());
+
+                    StockAnalyseResponse.MaxRecordsByGranularity maxRecords = new StockAnalyseResponse.MaxRecordsByGranularity(
+                            maxDay, maxWeek, maxMonth, maxYear
+                    );
+
+                    StockAnalyseResponse.Period period = calculatePeriod(start, end);
+
+                    return new StockAnalyseResponse(
+                            globalKpi, statusStatsCalculated, pharmaStatsCalculated, productStatsCalculated,
+                            timelineStats, maxRecords, period
+                    );
+                },
+                globalKpiMono, statusStatsMono, pharmaStatsMono, productStatsMono,
+                timelineStatsMono, maxDayMono, maxWeekMono, maxMonthMono, maxYearMono
+        );
     }
 
-    @Override
-    public Mono<StockAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
-        // TODO: Implement business logic for stock analysis
-        return Mono.just(new StockAnalyseResponse(
-            new StockAnalyseResponse.GlobalKpi("0", 0.0, 0.0, 0.0, 0.0, 0.0),
-            java.util.List.of(),
-            java.util.List.of(),
-            java.util.List.of(),
-            java.util.List.of(),
-            java.util.List.of(),
-            new StockAnalyseResponse.Period(start, end, "0")
-        ));
+    private List<StockAnalyseResponse.StatusStat> calculateStatusPercentages(List<StockAnalyseResponse.StatusStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new StockAnalyseResponse.StatusStat(
+                    item.status(),
+                    item.count(),
+                    item.totalamount(),
+                    item.totalquantity(),
+                    percentage
+            );
+        }).toList();
     }
 
+    private List<StockAnalyseResponse.PharmaStat> calculatePharmaPercentages(List<StockAnalyseResponse.PharmaStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new StockAnalyseResponse.PharmaStat(
+                    item.pharmacode(),
+                    item.pharmaname(),
+                    item.stockcount(),
+                    item.totalamount(),
+                    item.totalquantity(),
+                    percentage
+            );
+        }).toList();
+    }
 
+    private List<StockAnalyseResponse.ProductStat> calculateProductPercentages(List<StockAnalyseResponse.ProductStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new StockAnalyseResponse.ProductStat(
+                    item.productcode(),
+                    item.productname(),
+                    item.totalquantity(),
+                    item.totalamount(),
+                    item.stockcount(),
+                    percentage
+            );
+        }).toList();
+    }
 
-
+    private StockAnalyseResponse.Period calculatePeriod(String start, String end) {
+        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
+        long daysCount = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        return new StockAnalyseResponse.Period(start, end, String.valueOf(daysCount));
+    }
 
     private StockResponse toResponse(Stock e) {
         return new StockResponse(e.getStockId(), e.getStockCode(), e.getProductCode(), e.getProductName(),
@@ -113,5 +198,7 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
                 e.getExpiration(), e.getStatus(), e.getCreatedDate(),
                 e.getCreatedAt(), e.getCreatedMonth(), e.getCreatedYear());
     }
+
+
 
 }

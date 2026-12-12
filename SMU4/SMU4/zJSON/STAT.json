@@ -1,0 +1,151 @@
+{
+  "globalKpi": {
+    "totalinvoices": "13",
+    "totalamount": 4393300,
+    "totalquantity": 20,
+    "averageinvoiceamount": 337946.1538461539,
+    "maxinvoiceamount": 3850000,
+    "mininvoiceamount": 5000
+  },
+  "statusStats": [
+    {
+      "status": "00",
+      "count": "1",
+      "totalamount": 16100,
+      "totalquantity": 1,
+      "percentage": 0.36646712038786333
+    },
+    {
+      "status": "01",
+      "count": "12",
+      "totalamount": 4377200,
+      "totalquantity": 19,
+      "percentage": 99.63353287961215
+    }
+  ],
+  "topPharmas": [
+    {
+      "pharmacode": "P1Y1000000000",
+      "pharmaname": "Pharmacie Munazi",
+      "invoicecount": "12",
+      "totalamount": 4388300,
+      "totalquantity": 19,
+      "percentageoftotal": 99.88619033528327
+    },
+    {
+      "pharmacode": "P1Y1000000001",
+      "pharmaname": "Karenzo phr",
+      "invoicecount": "1",
+      "totalamount": 5000,
+      "totalquantity": 1,
+      "percentageoftotal": 0.11380966471672774
+    }
+  ],
+  "topDrugs": [
+    {
+      "drugcode": "D1D1000000003",
+      "drugname": "Amoxicillin",
+      "totalquantity": 91,
+      "totalamount": 4256000,
+      "invoicecount": "5",
+      "percentageoftotal": 96.87478660687866
+    },
+    {
+      "drugcode": "D1D1000000002",
+      "drugname": "Paracetamol",
+      "totalquantity": 25,
+      "totalamount": 42900,
+      "invoicecount": "5",
+      "percentageoftotal": 0.976486923269524
+    },
+    {
+      "drugcode": "D1D1000000000",
+      "drugname": "MALAMOJA",
+      "totalquantity": 11,
+      "totalamount": 49400,
+      "invoicecount": "3",
+      "percentageoftotal": 1.12443948740127
+    },
+    {
+      "drugcode": "D1D1000000004",
+      "drugname": "Albendazol",
+      "totalquantity": 9,
+      "totalamount": 26100,
+      "invoicecount": "3",
+      "percentageoftotal": 0.5940864498213189
+    },
+    {
+      "drugcode": "D1D1000000001",
+      "drugname": "Lop",
+      "totalquantity": 7,
+      "totalamount": 15000,
+      "invoicecount": "3",
+      "percentageoftotal": 0.34142899415018324
+    }
+  ],
+  "timelineStats": [
+    {
+      "period": "2026-11-22",
+      "invoicecount": "1",
+      "totalamount": 20000,
+      "totalquantity": 2
+    },
+    {
+      "period": "2026-11-24",
+      "invoicecount": "3",
+      "totalamount": 66100,
+      "totalquantity": 3
+    },
+    {
+      "period": "2026-11-27",
+      "invoicecount": "5",
+      "totalamount": 4217000,
+      "totalquantity": 5
+    },
+    {
+      "period": "2026-11-28",
+      "invoicecount": "1",
+      "totalamount": 13800,
+      "totalquantity": 1
+    },
+    {
+      "period": "2026-12-03",
+      "invoicecount": "2",
+      "totalamount": 26400,
+      "totalquantity": 8
+    },
+    {
+      "period": "2026-12-05",
+      "invoicecount": "1",
+      "totalamount": 50000,
+      "totalquantity": 1
+    }
+  ],
+  "maxRecords": {
+    "day": {
+      "period": "2026-11-27",
+      "maxamount": 4217000,
+      "invoicecount": "5"
+    },
+    "week": {
+      "period": "2026-48",
+      "maxamount": 4296900,
+      "invoicecount": "9"
+    },
+    "month": {
+      "period": "2026-11",
+      "maxamount": 4316900,
+      "invoicecount": "10"
+    },
+    "year": {
+      "period": "2026",
+      "maxamount": 4393300,
+      "invoicecount": "13"
+    }
+  },
+  "period": {
+    "dateDebut": "2025-11-09",
+    "dateFin": "2026-12-08",
+    "daysCount": "395"
+  }
+}

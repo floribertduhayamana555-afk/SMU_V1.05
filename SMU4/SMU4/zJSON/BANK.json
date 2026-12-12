@@ -1,0 +1,111 @@
+{
+  "globalKpi": {
+    "totalbankaccounts": "12",
+    "totalamount": 45000000,
+    "averageamount": 3750000,
+    "maxamount": 15000000,
+    "minamount": 500000
+  },
+  "statusStats": [
+    {
+      "status": "ACTIVE",
+      "count": "10",
+      "totalamount": 42000000,
+      "percentage": 93.33333333333333
+    },
+    {
+      "status": "INACTIVE",
+      "count": "2",
+      "totalamount": 3000000,
+      "percentage": 6.666666666666667
+    }
+  ],
+  "topBanks": [
+    {
+      "bankname": "Bank of Kigali",
+      "accountcount": "5",
+      "totalamount": 22000000,
+      "percentageoftotal": 48.888888888888886
+    },
+    {
+      "bankname": "Ecobank Rwanda",
+      "accountcount": "4",
+      "totalamount": 15000000,
+      "percentageoftotal": 33.33333333333333
+    },
+    {
+      "bankname": "Access Bank Rwanda",
+      "accountcount": "3",
+      "totalamount": 8000000,
+      "percentageoftotal": 17.77777777777778
+    }
+  ],
+  "accountTypeStats": [
+    {
+      "type": "CURRENT",
+      "count": "8",
+      "totalamount": 35000000,
+      "percentage": 77.77777777777777
+    },
+    {
+      "type": "SAVINGS",
+      "count": "4",
+      "totalamount": 10000000,
+      "percentage": 22.22222222222222
+    }
+  ],
+  "timelineStats": [
+    {
+      "period": "2026-11-15",
+      "accountcount": "2",
+      "totalamount": 8000000
+    },
+    {
+      "period": "2026-11-20",
+      "accountcount": "3",
+      "totalamount": 12000000
+    },
+    {
+      "period": "2026-11-25",
+      "accountcount": "4",
+      "totalamount": 15000000
+    },
+    {
+      "period": "2026-11-30",
+      "accountcount": "2",
+      "totalamount": 7000000
+    },
+    {
+      "period": "2026-12-05",
+      "accountcount": "1",
+      "totalamount": 3000000
+    }
+  ],
+  "maxRecords": {
+    "day": {
+      "period": "2026-11-25",
+      "maxamount": 15000000,
+      "accountcount": "4"
+    },
+    "week": {
+      "period": "2026-47",
+      "maxamount": 27000000,
+      "accountcount": "7"
+    },
+    "month": {
+      "period": "2026-11",
+      "maxamount": 42000000,
+      "accountcount": "11"
+    },
+    "year": {
+      "period": "2026",
+      "maxamount": 45000000,
+      "accountcount": "12"
+    }
+  },
+  "period": {
+    "dateDebut": "2025-11-09",
+    "dateFin": "2026-12-08",
+    "daysCount": "395"
+  }
+}

@@ -1,5 +1,6 @@
 package com.smu.league.controls.control.query.api.controller;
 
+import com.smu.league.controls.control.query.api.response.ControlAnalyseResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.controls.control.query.api.dto.AllLookupControlResponse;
 import com.smu.league.controls.control.query.api.dto.LookupControlResponse;
@@ -38,6 +39,20 @@ public class ControlLookupController {
         return controlQueryHandler.findByCode(query)
                 .map(controlResponse -> new LookupControlResponse(true, controlResponse))
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Control not found")))
+                .map(ResponseEntity::ok);
+    }
+
+
+
+    @Operation(summary = "Analyse des contrôles en pharmacie")
+    @GetMapping(path = "/analyse")
+    public Mono<ResponseEntity<ControlAnalyseResponse>> analyse(
+            @RequestParam(required = false) String controlStatus,
+            @RequestParam(required = false) String controlType,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return controlQueryHandler.analyse(controlStatus, controlType, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
 }

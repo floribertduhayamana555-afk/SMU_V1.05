@@ -7,6 +7,7 @@ com\smu\league\settings\auth\filter\JwtAuthenticationFilter.class
 com\smu\league\settings\stock\cmd\api\controller\AddStockController.class
 com\smu\league\settings\stock\cmd\api\controller\DisableStockController.class
 com\smu\league\settings\stock\cmd\api\controller\CreateStockController.class
+com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$ProductStat.class
 com\smu\league\settings\stock\cmd\api\command\UpdateStockCommand.class
 com\smu\league\settings\stock\cmd\api\command\UpdateQtyStockCommand.class
 com\smu\league\settings\stock\core\model\Stock$StockBuilder.class
@@ -14,6 +15,7 @@ com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$PharmaStat
 com\smu\league\settings\stock\cmd\api\controller\ValidateExpiredController.class
 com\smu\league\settings\stock\query\api\handler\impl\StockQueryHandlerImpl.class
 com\smu\league\settings\stock\query\api\dto\LookupStockResponse.class
+com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$MaxRecordsByGranularity.class
 com\smu\league\settings\auth\filter\JwtAccessDeniedHandler.class
 com\smu\league\settings\stock\core\payload\StockPayload.class
 com\smu\league\settings\auth\filter\JwtTokenProvider.class
@@ -30,7 +32,7 @@ com\smu\league\settings\auth\util\ReactiveUserDetailsServiceImpl.class
 com\smu\league\settings\stock\query\api\dto\AllLookupStockResponse.class
 com\smu\league\settings\auth\filter\JwtAuthenticationEntryPoint.class
 com\smu\league\settings\StocksApplication.class
-com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$DrugStat.class
+com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$GranularityStat.class
 com\smu\league\settings\auth\filter\AuthoritiesLoggingAfterFilter.class
 com\smu\league\settings\stock\query\api\handler\StockEventHandler.class
 com\smu\league\settings\stock\cmd\api\command\DeleteStockCommand.class
@@ -41,7 +43,6 @@ com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$GlobalKpi.
 com\smu\league\settings\auth\reponse\AuthResponse.class
 com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$StatusStat.class
 com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$Period.class
-com\smu\league\settings\stock\query\api\response\StockAnalyseResponse$ExpirationAlert.class
 com\smu\league\settings\stock\query\api\repository\StockRepository.class
 com\smu\league\settings\auth\core\config\JwtContextFilter.class
 com\smu\league\settings\auth\core\config\FlywayConfig.class

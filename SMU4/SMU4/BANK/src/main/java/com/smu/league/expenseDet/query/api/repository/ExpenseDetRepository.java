@@ -19,4 +19,6 @@ public interface ExpenseDetRepository extends R2dbcRepository<ExpenseDet, String
 
     @Query("SELECT * FROM expense_dets ORDER BY expense_det_code DESC")
     Flux<ExpenseDet> findByCodeDesc();
+
+    Flux<ExpenseDet> findByExpenseCodeIn(java.util.List<String> expenseCodes);
 }

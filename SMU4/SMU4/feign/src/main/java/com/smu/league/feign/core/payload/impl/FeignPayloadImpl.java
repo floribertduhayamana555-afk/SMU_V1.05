@@ -5,6 +5,7 @@ import com.smu.league.feign.cmd.*;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.query.dto.LookupPharmacyResponse;
+import com.smu.league.feign.query.dto.LookupUserResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import jakarta.annotation.PostConstruct;
@@ -442,6 +443,33 @@ public class FeignPayloadImpl implements FeignPayload {
             }).onErrorResume((error) -> {
                 return Mono.just(new MessageResponse(false, "Raw not found"));
             });
+        });
+    }
+
+    @Override
+    public Mono<LookupUserResponse> getUserByUsername(String username) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return this.webClientGlobal.get()
+                    .uri("/api/v1/smu/league/auth/user/lookup-user/get-user-by-username?username=" + username)
+                    .headers((headers) -> {
+                        if (token != null && !token.isEmpty()) {
+                            headers.setBearerAuth(token);
+                        }
+                    })
+                    .retrieve()
+                    .bodyToMono(LookupUserResponse.class)
+                    .doOnSuccess((response) -> {
+                        log.info(" User retrieval success: {}", response);
+                    })
+                    .doOnError((error) -> {
+                        log.error(" Error retrieving user: {}", error.getMessage());
+                    })
+                    .onErrorResume((error) -> {
+                        return Mono.just(new LookupUserResponse(false, null));
+                    });
         });
     }
 

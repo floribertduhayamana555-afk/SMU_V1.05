@@ -19,8 +19,11 @@ public record InvoiceAnalyseResponse(
     @Schema(description = "Top produits par quantité vendue")
     List<DrugStat> topDrugs,
 
-    @Schema(description = "Évolution temporelle (par jour/mois)")
+    @Schema(description = "Évolution temporelle (dynamique selon groupBy)")
     List<TimelineStat> timelineStats,
+
+    @Schema(description = "Records maximaux par granularité (KPIs avancés)")
+    MaxRecordsByGranularity maxRecords,
 
     @Schema(description = "Période analysée")
     Period period
@@ -28,44 +31,58 @@ public record InvoiceAnalyseResponse(
 ) implements Serializable {
 
     public record GlobalKpi(
-        String totalInvoices,
-        double totalAmount,
-        double totalQuantity,
-        double averageInvoiceAmount,
-        double maxInvoiceAmount,
-        double minInvoiceAmount
+        String totalinvoices,
+        Double totalamount,
+        Double totalquantity,
+        Double averageinvoiceamount,
+        Double maxinvoiceamount,
+        Double mininvoiceamount
     ) {}
 
     public record StatusStat(
         String status,
         String count,
-        double totalAmount,
-        double totalQuantity,
-        double percentage
+        Double totalamount,
+        Double totalquantity,
+        Double percentage
     ) {}
 
     public record PharmaStat(
-        String pharmaCode,
-        String pharmaName,
-        String invoiceCount,
-        double totalAmount,
-        double totalQuantity,
-        double percentageOfTotal
+        String pharmacode,
+        String pharmaname,
+        String invoicecount,
+        Double totalamount,
+        Double totalquantity,
+        Double percentageoftotal
     ) {}
 
     public record DrugStat(
-        String drugCode,
-        String drugName,
-        double totalQuantity,
-        double totalAmount,
-        String invoiceCount
+        String drugcode,
+        String drugname,
+        Double totalquantity,
+        Double totalamount,
+        String invoicecount,
+        Double percentageoftotal
     ) {}
 
     public record TimelineStat(
         String period,
-        String invoiceCount,
-        double totalAmount,
-        double totalQuantity
+        String invoicecount,
+        Double totalamount,
+        Double totalquantity
+    ) {}
+
+    public record MaxRecordsByGranularity(
+        GranularityStat day,
+        GranularityStat week,
+        GranularityStat month,
+        GranularityStat year
+    ) {}
+
+    public record GranularityStat(
+        String period,
+        Double maxamount,
+        String invoicecount
     ) {}
 
     public record Period(

@@ -11,13 +11,10 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Component
 @AllArgsConstructor
@@ -36,79 +33,6 @@ public class BankAccountWithdrawQueryHandlerImpl implements BankAccountWithdrawQ
                 .flatMap(bankAccountWithdraw -> Mono.just(getBankAccountWithdraw(bankAccountWithdraw)));
     }
 
-    @Override
-    public Mono<BankAccountWithdrawAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
-        return bankAccountWithdrawRepository.findByStatusAndUsernameAndIssuedAtBetween(status, username, start, end)
-                .collectList()
-                .map(withdraws -> buildAnalyseResponse(withdraws, start, end));
-    }
-
-    private BankAccountWithdrawAnalyseResponse buildAnalyseResponse(List<BankAccountWithdraw> withdraws, String start, String end) {
-        // Calculate Global KPIs
-        String totalWithdraws = String.valueOf(withdraws.size());
-        double totalAmount = withdraws.stream().mapToDouble(BankAccountWithdraw::getAmount).sum();
-        double averageWithdrawAmount = withdraws.isEmpty() ? 0 : totalAmount / withdraws.size();
-        double maxWithdrawAmount = withdraws.stream().mapToDouble(BankAccountWithdraw::getAmount).max().orElse(0);
-        double minWithdrawAmount = withdraws.stream().mapToDouble(BankAccountWithdraw::getAmount).min().orElse(0);
-
-        BankAccountWithdrawAnalyseResponse.GlobalKpi globalKpi = new BankAccountWithdrawAnalyseResponse.GlobalKpi(
-                totalWithdraws, totalAmount, averageWithdrawAmount, maxWithdrawAmount, minWithdrawAmount
-        );
-
-        // Calculate Status Stats
-        Map<String, List<BankAccountWithdraw>> groupedByStatus = withdraws.stream()
-                .collect(Collectors.groupingBy(BankAccountWithdraw::getStatus));
-
-        List<BankAccountWithdrawAnalyseResponse.StatusStat> statusStats = groupedByStatus.entrySet().stream()
-                .map(entry -> {
-                    String statStatus = entry.getKey();
-                    String count = String.valueOf(entry.getValue().size());
-                    double statTotalAmount = entry.getValue().stream().mapToDouble(BankAccountWithdraw::getAmount).sum();
-                    double percentage = withdraws.isEmpty() ? 0 : (statTotalAmount / totalAmount) * 100;
-                    return new BankAccountWithdrawAnalyseResponse.StatusStat(statStatus, count, statTotalAmount, percentage);
-                })
-                .collect(Collectors.toList());
-
-        // Calculate Top Pharmas
-        Map<String, List<BankAccountWithdraw>> groupedByPharma = withdraws.stream()
-                .collect(Collectors.groupingBy(BankAccountWithdraw::getPharmacyCode));
-
-        List<BankAccountWithdrawAnalyseResponse.PharmaStat> topPharmas = groupedByPharma.entrySet().stream()
-                .map(entry -> {
-                    String pharmaCode = entry.getKey();
-                    String pharmaName = entry.getValue().get(0).getPharmacyName();
-                    String withdrawCount = String.valueOf(entry.getValue().size());
-                    double pharmaTotalAmount = entry.getValue().stream().mapToDouble(BankAccountWithdraw::getAmount).sum();
-                    double percentageOfTotal = withdraws.isEmpty() ? 0 : (pharmaTotalAmount / totalAmount) * 100;
-                    return new BankAccountWithdrawAnalyseResponse.PharmaStat(pharmaCode, pharmaName, withdrawCount, pharmaTotalAmount, percentageOfTotal);
-                })
-                .sorted(Comparator.comparing(BankAccountWithdrawAnalyseResponse.PharmaStat::totalAmount).reversed())
-                .limit(10)
-                .collect(Collectors.toList());
-
-        // Calculate Timeline Stats (group by date)
-        Map<String, List<BankAccountWithdraw>> groupedByDate = withdraws.stream()
-                .collect(Collectors.groupingBy(w -> w.getIssuedAt() != null ? w.getIssuedAt().toString() : "Unknown"));
-
-        List<BankAccountWithdrawAnalyseResponse.TimelineStat> timelineStats = groupedByDate.entrySet().stream()
-                .map(entry -> {
-                    String period = entry.getKey();
-                    String withdrawCount = String.valueOf(entry.getValue().size());
-                    double timelineTotalAmount = entry.getValue().stream().mapToDouble(BankAccountWithdraw::getAmount).sum();
-                    return new BankAccountWithdrawAnalyseResponse.TimelineStat(period, withdrawCount, timelineTotalAmount);
-                })
-                .sorted(Comparator.comparing(BankAccountWithdrawAnalyseResponse.TimelineStat::period))
-                .collect(Collectors.toList());
-
-        // Calculate Period
-        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
-        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
-        long daysCount = Duration.between(startDate, endDate).toDays() + 1;
-
-        BankAccountWithdrawAnalyseResponse.Period period = new BankAccountWithdrawAnalyseResponse.Period(start, end, String.valueOf(daysCount));
-
-        return new BankAccountWithdrawAnalyseResponse(globalKpi, statusStats, topPharmas, timelineStats, period);
-    }
 
     private BankAccountWithdrawResponse getBankAccountWithdraw(BankAccountWithdraw bankAccountWithdraw) {
         return new BankAccountWithdrawResponse(
@@ -129,7 +53,109 @@ public class BankAccountWithdrawQueryHandlerImpl implements BankAccountWithdrawQ
                 bankAccountWithdraw.getLogCreatedMonth(),
                 bankAccountWithdraw.getLogCreatedYear());
     }
+
+    @Override
+    public Mono<BankAccountWithdrawAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+        String groupBy = "day";
+
+        String sFilter = (status != null && !status.isEmpty()) ? status : null;
+        String uFilter = (username != null && !username.isEmpty()) ? username : null;
+        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+
+        // 1. Lancement en parallèle
+        Mono<BankAccountWithdrawAnalyseResponse.GlobalKpi> globalKpiMono = bankAccountWithdrawRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
+        Mono<List<BankAccountWithdrawAnalyseResponse.StatusStat>> statusStatsMono = bankAccountWithdrawRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.PharmaStat>> pharmaStatsMono = bankAccountWithdrawRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.OwnerStat>> ownerStatsMono = bankAccountWithdrawRepository.getTopOwners(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.MotifStat>> motifStatsMono = bankAccountWithdrawRepository.getTopMotifs(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.TimelineStat>> timelineStatsMono = bankAccountWithdrawRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+
+        // 2. Max par granularité
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxDayMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxWeekMono = bankAccountWithdrawRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxMonthMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxYearMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
+
+        // 3. Assemblage
+        return Mono.zip(
+                objects -> {
+                    BankAccountWithdrawAnalyseResponse.GlobalKpi globalKpi = (BankAccountWithdrawAnalyseResponse.GlobalKpi) objects[0];
+                    List<BankAccountWithdrawAnalyseResponse.StatusStat> statusStats = (List<BankAccountWithdrawAnalyseResponse.StatusStat>) objects[1];
+                    List<BankAccountWithdrawAnalyseResponse.PharmaStat> pharmaStats = (List<BankAccountWithdrawAnalyseResponse.PharmaStat>) objects[2];
+                    List<BankAccountWithdrawAnalyseResponse.OwnerStat> ownerStats = (List<BankAccountWithdrawAnalyseResponse.OwnerStat>) objects[3];
+                    List<BankAccountWithdrawAnalyseResponse.MotifStat> motifStats = (List<BankAccountWithdrawAnalyseResponse.MotifStat>) objects[4];
+                    List<BankAccountWithdrawAnalyseResponse.TimelineStat> timelineStats = (List<BankAccountWithdrawAnalyseResponse.TimelineStat>) objects[5];
+                    BankAccountWithdrawAnalyseResponse.GranularityStat maxDay = (BankAccountWithdrawAnalyseResponse.GranularityStat) objects[6];
+                    BankAccountWithdrawAnalyseResponse.GranularityStat maxWeek = (BankAccountWithdrawAnalyseResponse.GranularityStat) objects[7];
+                    BankAccountWithdrawAnalyseResponse.GranularityStat maxMonth = (BankAccountWithdrawAnalyseResponse.GranularityStat) objects[8];
+                    BankAccountWithdrawAnalyseResponse.GranularityStat maxYear = (BankAccountWithdrawAnalyseResponse.GranularityStat) objects[9];
+
+                    List<BankAccountWithdrawAnalyseResponse.StatusStat> statusStatsCalc = calculateStatusPercentages(statusStats, globalKpi.totalamount());
+                    List<BankAccountWithdrawAnalyseResponse.PharmaStat> pharmaStatsCalc = calculatePharmaPercentages(pharmaStats, globalKpi.totalamount());
+                    List<BankAccountWithdrawAnalyseResponse.OwnerStat> ownerStatsCalc = calculateOwnerPercentages(ownerStats, globalKpi.totalamount());
+                    List<BankAccountWithdrawAnalyseResponse.MotifStat> motifStatsCalc = calculateMotifPercentages(motifStats, globalKpi.totalamount());
+
+                    BankAccountWithdrawAnalyseResponse.MaxRecordsByGranularity maxRecords =
+                            new BankAccountWithdrawAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
+                    BankAccountWithdrawAnalyseResponse.Period period = calculatePeriod(start, end);
+
+                    return new BankAccountWithdrawAnalyseResponse(
+                            globalKpi, statusStatsCalc, pharmaStatsCalc, ownerStatsCalc, motifStatsCalc,
+                            timelineStats, maxRecords, period
+                    );
+                },
+                globalKpiMono, statusStatsMono, pharmaStatsMono, ownerStatsMono,
+                motifStatsMono, timelineStatsMono, maxDayMono, maxWeekMono, maxMonthMono, maxYearMono
+        );
+    }
+
+    private List<BankAccountWithdrawAnalyseResponse.StatusStat> calculateStatusPercentages(List<BankAccountWithdrawAnalyseResponse.StatusStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountWithdrawAnalyseResponse.StatusStat(item.status(), item.count(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private List<BankAccountWithdrawAnalyseResponse.PharmaStat> calculatePharmaPercentages(List<BankAccountWithdrawAnalyseResponse.PharmaStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountWithdrawAnalyseResponse.PharmaStat(
+                    item.pharmacycode(), item.pharmacyname(), item.withdrawcount(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private List<BankAccountWithdrawAnalyseResponse.OwnerStat> calculateOwnerPercentages(List<BankAccountWithdrawAnalyseResponse.OwnerStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountWithdrawAnalyseResponse.OwnerStat(
+                    item.accountno(), item.ownerfullname(), item.withdrawcount(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private List<BankAccountWithdrawAnalyseResponse.MotifStat> calculateMotifPercentages(List<BankAccountWithdrawAnalyseResponse.MotifStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountWithdrawAnalyseResponse.MotifStat(
+                    item.motif(), item.withdrawcount(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private BankAccountWithdrawAnalyseResponse.Period calculatePeriod(String start, String end) {
+        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
+        long daysCount = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        return new BankAccountWithdrawAnalyseResponse.Period(start, end, String.valueOf(daysCount));
+    }
 }
-
-
-

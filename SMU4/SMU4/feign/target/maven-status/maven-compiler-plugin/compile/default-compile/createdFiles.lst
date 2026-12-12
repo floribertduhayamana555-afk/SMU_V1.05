@@ -44,12 +44,14 @@ com\smu\league\feign\config\WebClientConfig.class
 com\smu\league\feign\query\dto\LookupStockResponse.class
 com\smu\league\feign\query\query\GetValidByProductFromStockQuery.class
 com\smu\league\feign\exception\response\ErrorResponse.class
+com\smu\league\feign\query\dto\UserResponse.class
 com\smu\league\feign\query\query\GetByPharmaAndProductAndExpirationQuery.class
 com\smu\league\feign\cmd\CreateRawStockCommand.class
 com\smu\league\feign\common\LOGCREATED.class
 com\smu\league\feign\query\query\GetByProCodeAndPerisahableAndPharmaAndExpirationQuery.class
 com\smu\league\feign\exception\response\StockSellException.class
 com\smu\league\feign\exception\response\PasswordException.class
+com\smu\league\feign\query\dto\LookupUserResponse.class
 com\smu\league\feign\cmd\UpdateStockCommand.class
 com\smu\league\feign\exception\response\UsernameException.class
 com\smu\league\feign\core\utils\MSGRESP.class

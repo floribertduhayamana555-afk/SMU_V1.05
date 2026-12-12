@@ -50,11 +50,12 @@ public class InvoiceController {
     @Operation(summary = "Analyse sales")
     @GetMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<InvoiceAnalyseResponse>> analyse(
-            @RequestParam String username,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String username,
             @RequestParam(required = false) String pharmacyCode,
             @RequestParam String start,
             @RequestParam String end) {
-        return handler.analyse(username, pharmacyCode, start, end)
+        return handler.analyse(status, username, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
 

@@ -1,61 +1,82 @@
 package com.smu.league.bankAccountWithdraw.query.api.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.List;
 
 @Schema(name = "BankAccountWithdrawAnalyseResponse")
 public record BankAccountWithdrawAnalyseResponse(
-
-    @Schema(description = "KPIs globaux de la période")
-    GlobalKpi globalKpi,
-
-    @Schema(description = "Analyse par statut")
-    List<StatusStat> statusStats,
-
-    @Schema(description = "Top pharmacies par montant de retraits")
-    List<PharmaStat> topPharmas,
-
-    @Schema(description = "Évolution temporelle (par jour/mois)")
-    List<TimelineStat> timelineStats,
-
-    @Schema(description = "Période analysée")
-    Period period
-
+        @Schema(description = "KPIs globaux des retraits") GlobalKpi globalKpi,
+        @Schema(description = "Analyse par statut") List<StatusStat> statusStats,
+        @Schema(description = "Top pharmacies par montant de retraits") List<PharmaStat> topPharmas,
+        @Schema(description = "Top propriétaires de comptes") List<OwnerStat> topOwners,
+        @Schema(description = "Top motifs de retrait") List<MotifStat> topMotifs,
+        @Schema(description = "Évolution temporelle") List<TimelineStat> timelineStats,
+        @Schema(description = "Records maximaux par granularité") MaxRecordsByGranularity maxRecords,
+        @Schema(description = "Période analysée") Period period
 ) implements Serializable {
 
     public record GlobalKpi(
-        String totalWithdraws,
-        double totalAmount,
-        double averageWithdrawAmount,
-        double maxWithdrawAmount,
-        double minWithdrawAmount
+            @JsonProperty("totalWithdraws") String totalwithdraws,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("averageAmount") Double averageamount,
+            @JsonProperty("maxAmount") Double maxamount,
+            @JsonProperty("minAmount") Double minamount
     ) {}
 
     public record StatusStat(
-        String status,
-        String count,
-        double totalAmount,
-        double percentage
+            @JsonProperty("status") String status,
+            @JsonProperty("count") String count,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentage") Double percentage
     ) {}
 
     public record PharmaStat(
-        String pharmaCode,
-        String pharmaName,
-        String withdrawCount,
-        double totalAmount,
-        double percentageOfTotal
+            @JsonProperty("pharmacyCode") String pharmacycode,
+            @JsonProperty("pharmacyName") String pharmacyname,
+            @JsonProperty("withdrawCount") String withdrawcount,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentageOfTotal") Double percentageoftotal
+    ) {}
+
+    public record OwnerStat(
+            @JsonProperty("accountNo") String accountno,
+            @JsonProperty("ownerFullname") String ownerfullname,
+            @JsonProperty("withdrawCount") String withdrawcount,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentageOfTotal") Double percentageoftotal
+    ) {}
+
+    public record MotifStat(
+            @JsonProperty("motif") String motif,
+            @JsonProperty("withdrawCount") String withdrawcount,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentageOfTotal") Double percentageoftotal
     ) {}
 
     public record TimelineStat(
-        String period,
-        String withdrawCount,
-        double totalAmount
+            @JsonProperty("period") String period,
+            @JsonProperty("withdrawCount") String withdrawcount,
+            @JsonProperty("totalAmount") Double totalamount
+    ) {}
+
+    public record MaxRecordsByGranularity(
+            @JsonProperty("day") GranularityStat day,
+            @JsonProperty("week") GranularityStat week,
+            @JsonProperty("month") GranularityStat month,
+            @JsonProperty("year") GranularityStat year
+    ) {}
+
+    public record GranularityStat(
+            @JsonProperty("period") String period,
+            @JsonProperty("maxAmount") Double maxamount,
+            @JsonProperty("withdrawCount") String withdrawcount
     ) {}
 
     public record Period(
-        String dateDebut,
-        String dateFin,
-        String daysCount
+            @JsonProperty("dateDebut") String datedebut,
+            @JsonProperty("dateFin") String datefin,
+            @JsonProperty("daysCount") String dayscount
     ) {}
 }

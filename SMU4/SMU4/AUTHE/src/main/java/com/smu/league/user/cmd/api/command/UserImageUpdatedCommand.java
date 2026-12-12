@@ -9,7 +9,9 @@ import java.io.Serializable;
 
 @Schema(name = "UserImageUpdatedCommand")
 public record UserImageUpdatedCommand(
-        @NotNull(message = "This field is required") @Pattern(regexp = "^[A-Z0-9]{5,}$", message = "This field must consist of 5 to 50 uppercase letters and digits only")
+        @NotNull(message = "This field is required")
+        @Pattern(regexp = "^[A-Z0-9]{5,}$",
+                message = "This field must consist of 5 to 50 uppercase letters and digits only")
         String userCode,
         FilePart image
 ) implements Serializable {

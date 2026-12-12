@@ -28,6 +28,8 @@ public class Invoice {
     @Column("qty") private double qty;
     @Column("username") private String username;
     @Column("status") private String status;
+    @Column("customer_fullname") private String customerFullname;
+    @Column("customer_phone") private String customerPhone;
     @Column("record_date") private String recordDate;
     @Column("log_created_at") private String logCreatedAt;
     @Column("log_created_date") private String logCreatedDate;

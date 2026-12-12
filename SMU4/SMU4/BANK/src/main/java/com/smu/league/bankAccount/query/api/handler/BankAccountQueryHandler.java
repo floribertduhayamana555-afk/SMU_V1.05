@@ -9,4 +9,5 @@ public interface BankAccountQueryHandler {
     Flux<BankAccountResponse> findAll();
 
     Mono<BankAccountResponse> findByCode(GetByCodeQuery query);
+
 }

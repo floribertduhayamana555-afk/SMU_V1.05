@@ -1,18 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="Encoding">
-    <file url="file://$PROJECT_DIR$/AUTHE/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/BANK/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/CONTROLS/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/FEIGN/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/FEIGN/src/main/resources" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/GATEWAY/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/OPERATIONS/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/PURCHASE/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/PURCHASES/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/SALE/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/SETTINGS/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/STOCK/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/STOCKS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/AUTHE/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/BANK/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/CONTROLS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/FEIGN/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/FEIGN/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/GATEWAY/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/OPERATIONS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/PURCHASES/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/SALE/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/SETTINGS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/SMU4/STOCKS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/AUTHE/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/BANK/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/GATEWAY/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/MEDIA/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/PURCHASE/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/SALE/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/SETTINGS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/STOCK/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/STOCKS/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/feign/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/pha/feign/src/main/resources" charset="UTF-8" />
   </component>
 </project>

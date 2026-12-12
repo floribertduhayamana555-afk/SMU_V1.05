@@ -1,0 +1,150 @@
+{
+  "globalKpi": {
+    "totalpurchases": "45",
+    "totalamount": 8750000,
+    "totalquantity": 1250,
+    "averagepurchaseamount": 194444.44444444446,
+    "maxpurchaseamount": 1500000,
+    "minpurchaseamount": 25000
+  },
+  "statusStats": [
+    {
+      "status": "PAID",
+      "count": "32",
+      "totalamount": 6200000,
+      "totalquantity": 890,
+      "percentage": 70.9090909090909
+    },
+    {
+      "status": "PENDING",
+      "count": "10",
+      "totalamount": 2100000,
+      "totalquantity": 310,
+      "percentage": 24.0
+    },
+    {
+      "status": "CANCELLED",
+      "count": "3",
+      "totalamount": 450000,
+      "totalquantity": 50,
+      "percentage": 5.090909090909091
+    }
+  ],
+  "topSuppliers": [
+    {
+      "suppliercode": "S1Y1000000000",
+      "suppliername": "Pharma Distributor Ltd",
+      "purchasecount": "25",
+      "totalamount": 5200000,
+      "totalquantity": 750,
+      "percentageoftotal": 59.42857142857143
+    },
+    {
+      "suppliercode": "S1Y1000000001",
+      "suppliername": "MediSupply Rwanda",
+      "purchasecount": "12",
+      "totalamount": 2450000,
+      "totalquantity": 350,
+      "percentageoftotal": 28.0
+    },
+    {
+      "suppliercode": "S1Y1000000002",
+      "suppliername": "Global Pharma Import",
+      "purchasecount": "8",
+      "totalamount": 1100000,
+      "totalquantity": 150,
+      "percentageoftotal": 12.571428571428571
+    }
+  ],
+  "topPharmas": [
+    {
+      "pharmacode": "P1Y1000000000",
+      "pharmaname": "Pharmacie Munazi",
+      "purchasecount": "28",
+      "totalamount": 5800000,
+      "totalquantity": 820,
+      "percentageoftotal": 66.28571428571429
+    },
+    {
+      "pharmacode": "P1Y1000000001",
+      "pharmaname": "Karenzo phr",
+      "purchasecount": "12",
+      "totalamount": 2100000,
+      "totalquantity": 310,
+      "percentageoftotal": 24.0
+    },
+    {
+      "pharmacode": "P1Y1000000002",
+      "pharmaname": "Pharmacie Kigali",
+      "purchasecount": "5",
+      "totalamount": 850000,
+      "totalquantity": 120,
+      "percentageoftotal": 9.714285714285714
+    }
+  ],
+  "timelineStats": [
+    {
+      "period": "2026-11-15",
+      "purchasecount": "5",
+      "totalamount": 850000,
+      "totalquantity": 120
+    },
+    {
+      "period": "2026-11-20",
+      "purchasecount": "8",
+      "totalamount": 1650000,
+      "totalquantity": 230
+    },
+    {
+      "period": "2026-11-25",
+      "purchasecount": "12",
+      "totalamount": 2400000,
+      "totalquantity": 340
+    },
+    {
+      "period": "2026-11-30",
+      "purchasecount": "7",
+      "totalamount": 1350000,
+      "totalquantity": 190
+    },
+    {
+      "period": "2026-12-05",
+      "purchasecount": "10",
+      "totalamount": 2100000,
+      "totalquantity": 310
+    },
+    {
+      "period": "2026-12-08",
+      "purchasecount": "3",
+      "totalamount": 400000,
+      "totalquantity": 60
+    }
+  ],
+  "maxRecords": {
+    "day": {
+      "period": "2026-11-25",
+      "maxamount": 2400000,
+      "purchasecount": "12"
+    },
+    "week": {
+      "period": "2026-47",
+      "maxamount": 4050000,
+      "purchasecount": "20"
+    },
+    "month": {
+      "period": "2026-11",
+      "maxamount": 6250000,
+      "purchasecount": "32"
+    },
+    "year": {
+      "period": "2026",
+      "maxamount": 8750000,
+      "purchasecount": "45"
+    }
+  },
+  "period": {
+    "dateDebut": "2025-11-09",
+    "dateFin": "2026-12-08",
+    "daysCount": "395"
+  }
+}

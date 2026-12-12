@@ -41,6 +41,8 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\exc
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\dto\LookupCommonCountryResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\dto\LookupPharmacyResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\dto\LookupStockResponse.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\dto\LookupUserResponse.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\dto\UserResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\query\CrashSumQuery.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\query\GetByAgencyAndCoreQuery.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\FEIGN\src\main\java\com\smu\league\feign\query\query\GetByCodeQuery.java

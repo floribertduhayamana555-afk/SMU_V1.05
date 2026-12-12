@@ -1,146 +1,83 @@
 package com.smu.league.purchase.purchaseinvoice.query.api.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.List;
 
 @Schema(name = "PurchaseAnalyseResponse")
 public record PurchaseAnalyseResponse(
-
-    @Schema(description = "KPIs globaux de la période")
-    GlobalKpi globalKpi,
-
-    @Schema(description = "Analyse par statut")
-    List<StatusStat> statusStats,
-
-    @Schema(description = "Top fournisseurs par montant")
-    List<SupplierStat> topSuppliers,
-
-    @Schema(description = "Top produits pharmaceutiques")
-    List<PharmaStat> topPharmas,
-
-    @Schema(description = "Répartition par famille")
-    List<FamilyStat> familyStats,
-
-    @Schema(description = "Répartition par type")
-    List<TypeStat> typeStats,
-
-    @Schema(description = "Répartition par unité")
-    List<UnitStat> unitStats,
-
-    @Schema(description = "Répartition par conditionnement")
-    List<PackageStat> packageStats,
-
-    @Schema(description = "Évolution temporelle (par jour/mois)")
-    List<TimelineStat> timelineStats,
-
-    @Schema(description = "Top médicaments par quantité")
-    List<DrugStat> topDrugs,
-
-    @Schema(description = "Médicaments proches de péremption")
-    List<ExpirationAlert> expirationAlerts,
-
-    @Schema(description = "Période analysée")
-    Period period
-
+        @Schema(description = "KPIs globaux des achats") GlobalKpi globalKpi,
+        @Schema(description = "Analyse par statut") List<StatusStat> statusStats,
+        @Schema(description = "Top pharmacies par montant d'achat") List<PharmaStat> topPharmas,
+        @Schema(description = "Top fournisseurs par montant d'achat") List<SupplierStat> topSuppliers,
+        @Schema(description = "Top familles de produits") List<FamilyStat> topFamilies,
+        @Schema(description = "Évolution temporelle") List<TimelineStat> timelineStats,
+        @Schema(description = "Records maximaux par granularité") MaxRecordsByGranularity maxRecords,
+        @Schema(description = "Période analysée") Period period
 ) implements Serializable {
 
-    // ============ Sous-records ============
-
     public record GlobalKpi(
-        String totalInvoices,
-        String totalDetLines,
-        double totalAmount,
-        double totalQuantity,
-        double averageInvoiceAmount,
-        double maxInvoiceAmount,
-        double minInvoiceAmount
+            @JsonProperty("totalLines") String totallines,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("averageAmount") Double averageamount,
+            @JsonProperty("maxAmount") Double maxamount,
+            @JsonProperty("minAmount") Double minamount
     ) {}
 
     public record StatusStat(
-        String status,
-        String count,
-        double totalAmount,
-        double percentage
-    ) {}
-
-    public record SupplierStat(
-        String supplierCode,
-        String supplierName,
-        String invoiceCount,
-        double totalAmount,
-        double totalQuantity,
-        double percentageOfTotal
+            @JsonProperty("status") String status,
+            @JsonProperty("count") String count,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentage") Double percentage
     ) {}
 
     public record PharmaStat(
-        String pharmaCode,
-        String pharmaName,
-        String lineCount,
-        double totalAmount,
-        double totalQuantity,
-        double percentageOfTotal
+            @JsonProperty("pharmacyCode") String pharmcode,
+            @JsonProperty("pharmacyName") String pharmaname,
+            @JsonProperty("purchaseCount") String purchasecount,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentageOfTotal") Double percentageoftotal
+    ) {}
+
+    public record SupplierStat(
+            @JsonProperty("supplierCode") String suppliercode,
+            @JsonProperty("supplierName") String suppliername,
+            @JsonProperty("purchaseCount") String purchasecount,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentageOfTotal") Double percentageoftotal
     ) {}
 
     public record FamilyStat(
-        String familyCode,
-        String familyName,
-        String lineCount,
-        double totalAmount,
-        double percentageOfTotal
-    ) {}
-
-    public record TypeStat(
-        String typeCode,
-        String typeName,
-        String lineCount,
-        double totalAmount,
-        double percentageOfTotal
-    ) {}
-
-    public record UnitStat(
-        String unitCode,
-        String unitName,
-        String lineCount,
-        double totalQuantity
-    ) {}
-
-    public record PackageStat(
-        String packageCode,
-        String packageName,
-        String lineCount,
-        double totalQuantity
+            @JsonProperty("familyCode") String familycode,
+            @JsonProperty("familyName") String familyname,
+            @JsonProperty("purchaseCount") String purchasecount,
+            @JsonProperty("totalAmount") Double totalamount,
+            @JsonProperty("percentageOfTotal") Double percentageoftotal
     ) {}
 
     public record TimelineStat(
-        String period,
-        String invoiceCount,
-        double totalAmount,
-        double totalQuantity
+            @JsonProperty("period") String period,
+            @JsonProperty("purchaseCount") String purchasecount,
+            @JsonProperty("totalAmount") Double totalamount
     ) {}
 
-    public record DrugStat(
-        String drugCode,
-        String drugName,
-        double totalQuantity,
-        double totalAmount,
-        double pa,
-        String lineCount
+    public record MaxRecordsByGranularity(
+            @JsonProperty("day") GranularityStat day,
+            @JsonProperty("week") GranularityStat week,
+            @JsonProperty("month") GranularityStat month,
+            @JsonProperty("year") GranularityStat year
     ) {}
 
-    public record ExpirationAlert(
-        String drugCode,
-        String drugName,
-        String lot,
-        String expiration,
-        String expirationStatus,
-        double quantity,
-        String supplierName
+    public record GranularityStat(
+            @JsonProperty("period") String period,
+            @JsonProperty("maxAmount") Double maxamount,
+            @JsonProperty("purchaseCount") String purchasecount
     ) {}
 
     public record Period(
-        String dateDebut,
-        String dateFin,
-        String daysCount
+            @JsonProperty("dateDebut") String datedebut,
+            @JsonProperty("dateFin") String datefin,
+            @JsonProperty("daysCount") String dayscount
     ) {}
 }

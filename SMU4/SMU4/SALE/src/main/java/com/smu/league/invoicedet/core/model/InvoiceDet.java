@@ -33,6 +33,8 @@ public class InvoiceDet {
     @Column("username") private String username;
     @Column("record_date") private String recordDate;
     @Column("status") private String status;
+    @Column("customer_fullname") private String customerFullname;
+    @Column("customer_phone") private String customerPhone;
     @Column("log_created_at") private String logCreatedAt;
     @Column("log_created_date") private String logCreatedDate;
     @Column("log_created_month") private String logCreatedMonth;

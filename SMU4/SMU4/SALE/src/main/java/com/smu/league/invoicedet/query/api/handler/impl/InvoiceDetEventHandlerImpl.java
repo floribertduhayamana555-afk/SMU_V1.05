@@ -93,6 +93,8 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
                                                             .logCreatedYear(LOGCREATED.YEAR())
                                                             .drugName(detCommand.drugName())
                                                             .drugCode(detCommand.drugCode())
+                                                            .customerFullname(command.customerFullname())
+                                                            .customerPhone(command.customerPhone())
                                                             .build();
                                                     return template.insert(invoiceDet);
                                                 })
@@ -113,6 +115,8 @@ public class InvoiceDetEventHandlerImpl implements InvoiceDetEventHandler {
                                             .amount(savedDets.stream().mapToDouble(InvoiceDet::getAmount).sum())
                                             .qty((long) savedDets.size())
                                             .username(command.username())
+                                            .customerFullname(command.customerFullname())
+                                            .customerPhone(command.customerPhone())
                                             .logCreatedDate(LOGCREATED.DATE())
                                             .logCreatedAt(LOGCREATED.AT())
                                             .logCreatedMonth(LOGCREATED.MONTH())

@@ -1,0 +1,189 @@
+{
+  "globalKpi": {
+    "totalincidents": "28",
+    "totalamount": 1250000,
+    "totalquantity": 85,
+    "averageincidentamount": 44642.857142857146,
+    "maxincidentamount": 250000,
+    "minincidentamount": 5000
+  },
+  "statusStats": [
+    {
+      "status": "RESOLVED",
+      "count": "18",
+      "totalamount": 750000,
+      "totalquantity": 55,
+      "percentage": 64.28571428571429
+    },
+    {
+      "status": "PENDING",
+      "count": "7",
+      "totalamount": 350000,
+      "totalquantity": 20,
+      "percentage": 25.0
+    },
+    {
+      "status": "OPEN",
+      "count": "3",
+      "totalamount": 150000,
+      "totalquantity": 10,
+      "percentage": 10.714285714285714
+    }
+  ],
+  "incidentTypeStats": [
+    {
+      "type": "DAMAGE",
+      "count": "15",
+      "totalamount": 650000,
+      "totalquantity": 45,
+      "percentage": 52.0
+    },
+    {
+      "type": "THEFT",
+      "count": "8",
+      "totalamount": 450000,
+      "totalquantity": 30,
+      "percentage": 36.0
+    },
+    {
+      "type": "EXPIRY",
+      "count": "5",
+      "totalamount": 150000,
+      "totalquantity": 10,
+      "percentage": 12.0
+    }
+  ],
+  "topPharmas": [
+    {
+      "pharmacode": "P1Y1000000000",
+      "pharmaname": "Pharmacie Munazi",
+      "incidentcount": "15",
+      "totalamount": 650000,
+      "totalquantity": 45,
+      "percentageoftotal": 52.0
+    },
+    {
+      "pharmacode": "P1Y1000000001",
+      "pharmaname": "Karenzo phr",
+      "incidentcount": "8",
+      "totalamount": 400000,
+      "totalquantity": 28,
+      "percentageoftotal": 32.0
+    },
+    {
+      "pharmacode": "P1Y1000000002",
+      "pharmaname": "Pharmacie Kigali",
+      "incidentcount": "5",
+      "totalamount": 200000,
+      "totalquantity": 12,
+      "percentageoftotal": 16.0
+    }
+  ],
+  "topProducts": [
+    {
+      "productcode": "D1D1000000003",
+      "productname": "Amoxicillin",
+      "incidentcount": "8",
+      "totalquantity": 35,
+      "totalamount": 450000,
+      "percentageoftotal": 36.0
+    },
+    {
+      "productcode": "D1D1000000002",
+      "productname": "Paracetamol",
+      "incidentcount": "7",
+      "totalquantity": 25,
+      "totalamount": 350000,
+      "percentageoftotal": 28.0
+    },
+    {
+      "productcode": "D1D1000000000",
+      "productname": "MALAMOJA",
+      "incidentcount": "6",
+      "totalquantity": 15,
+      "totalamount": 250000,
+      "percentageoftotal": 20.0
+    },
+    {
+      "productcode": "D1D1000000004",
+      "productname": "Albendazol",
+      "incidentcount": "4",
+      "totalquantity": 8,
+      "totalamount": 150000,
+      "percentageoftotal": 12.0
+    },
+    {
+      "productcode": "D1D1000000001",
+      "productname": "Lop",
+      "incidentcount": "3",
+      "totalquantity": 2,
+      "totalamount": 50000,
+      "percentageoftotal": 4.0
+    }
+  ],
+  "timelineStats": [
+    {
+      "period": "2026-11-15",
+      "incidentcount": "3",
+      "totalamount": 120000,
+      "totalquantity": 8
+    },
+    {
+      "period": "2026-11-20",
+      "incidentcount": "5",
+      "totalamount": 220000,
+      "totalquantity": 15
+    },
+    {
+      "period": "2026-11-25",
+      "incidentcount": "7",
+      "totalamount": 320000,
+      "totalquantity": 22
+    },
+    {
+      "period": "2026-11-30",
+      "incidentcount": "4",
+      "totalamount": 180000,
+      "totalquantity": 12
+    },
+    {
+      "period": "2026-12-05",
+      "incidentcount": "6",
+      "totalamount": 280000,
+      "totalquantity": 20
+    },
+    {
+      "period": "2026-12-08",
+      "incidentcount": "3",
+      "totalamount": 130000,
+      "totalquantity": 8
+    }
+  ],
+  "maxRecords": {
+    "day": {
+      "period": "2026-11-25",
+      "maxamount": 320000,
+      "incidentcount": "7"
+    },
+    "week": {
+      "period": "2026-47",
+      "maxamount": 540000,
+      "incidentcount": "12"
+    },
+    "month": {
+      "period": "2026-11",
+      "maxamount": 840000,
+      "incidentcount": "19"
+    },
+    "year": {
+      "period": "2026",
+      "maxamount": 1250000,
+      "incidentcount": "28"
+    }
+  },
+  "period": {
+    "dateDebut": "2025-11-09",
+    "dateFin": "2026-12-08",
+    "daysCount": "395"
+  }
+}

@@ -11,5 +11,6 @@ public interface InvoiceQueryHandler {
 
     Mono<InvoiceResponse> getByCode(GetByCodeQuery query);
 
-    Mono<InvoiceAnalyseResponse> analyse(String username, String pharmacyCode, String start, String end);
+    Mono<InvoiceAnalyseResponse> analyse(String status, String username, String pharmacyCode,
+                                          String start, String end);
 }

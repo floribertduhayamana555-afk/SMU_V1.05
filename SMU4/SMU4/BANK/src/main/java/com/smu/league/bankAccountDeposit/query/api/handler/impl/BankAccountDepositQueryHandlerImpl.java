@@ -11,13 +11,10 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Component
 @AllArgsConstructor
@@ -34,80 +31,6 @@ public class BankAccountDepositQueryHandlerImpl implements BankAccountDepositQue
     public Mono<BankAccountDepositResponse> findByCode(GetByCodeQuery query) {
         return bankAccountDepositRepository.findByBankAccountDepositCode(query.code())
                 .flatMap(bankAccountDeposit -> Mono.just(getBankAccountDeposit(bankAccountDeposit)));
-    }
-
-    @Override
-    public Mono<BankAccountDepositAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
-        return bankAccountDepositRepository.findByStatusAndUsernameAndIssuedAtBetween(status, username, start, end)
-                .collectList()
-                .map(deposits -> buildAnalyseResponse(deposits, start, end));
-    }
-
-    private BankAccountDepositAnalyseResponse buildAnalyseResponse(List<BankAccountDeposit> deposits, String start, String end) {
-        // Calculate Global KPIs
-        String totalDeposits = String.valueOf(deposits.size());
-        double totalAmount = deposits.stream().mapToDouble(BankAccountDeposit::getAmount).sum();
-        double averageDepositAmount = deposits.isEmpty() ? 0 : totalAmount / deposits.size();
-        double maxDepositAmount = deposits.stream().mapToDouble(BankAccountDeposit::getAmount).max().orElse(0);
-        double minDepositAmount = deposits.stream().mapToDouble(BankAccountDeposit::getAmount).min().orElse(0);
-
-        BankAccountDepositAnalyseResponse.GlobalKpi globalKpi = new BankAccountDepositAnalyseResponse.GlobalKpi(
-                totalDeposits, totalAmount, averageDepositAmount, maxDepositAmount, minDepositAmount
-        );
-
-        // Calculate Status Stats
-        Map<String, List<BankAccountDeposit>> groupedByStatus = deposits.stream()
-                .collect(Collectors.groupingBy(BankAccountDeposit::getStatus));
-
-        List<BankAccountDepositAnalyseResponse.StatusStat> statusStats = groupedByStatus.entrySet().stream()
-                .map(entry -> {
-                    String statStatus = entry.getKey();
-                    String count = String.valueOf(entry.getValue().size());
-                    double statTotalAmount = entry.getValue().stream().mapToDouble(BankAccountDeposit::getAmount).sum();
-                    double percentage = deposits.isEmpty() ? 0 : (statTotalAmount / totalAmount) * 100;
-                    return new BankAccountDepositAnalyseResponse.StatusStat(statStatus, count, statTotalAmount, percentage);
-                })
-                .collect(Collectors.toList());
-
-        // Calculate Top Pharmas
-        Map<String, List<BankAccountDeposit>> groupedByPharma = deposits.stream()
-                .collect(Collectors.groupingBy(BankAccountDeposit::getPharmacyCode));
-
-        List<BankAccountDepositAnalyseResponse.PharmaStat> topPharmas = groupedByPharma.entrySet().stream()
-                .map(entry -> {
-                    String pharmaCode = entry.getKey();
-                    String pharmaName = entry.getValue().get(0).getPharmacyName();
-                    String depositCount = String.valueOf(entry.getValue().size());
-                    double pharmaTotalAmount = entry.getValue().stream().mapToDouble(BankAccountDeposit::getAmount).sum();
-                    double percentageOfTotal = deposits.isEmpty() ? 0 : (pharmaTotalAmount / totalAmount) * 100;
-                    return new BankAccountDepositAnalyseResponse.PharmaStat(pharmaCode, pharmaName, depositCount, pharmaTotalAmount, percentageOfTotal);
-                })
-                .sorted(Comparator.comparing(BankAccountDepositAnalyseResponse.PharmaStat::totalAmount).reversed())
-                .limit(10)
-                .collect(Collectors.toList());
-
-        // Calculate Timeline Stats (group by date)
-        Map<String, List<BankAccountDeposit>> groupedByDate = deposits.stream()
-                .collect(Collectors.groupingBy(d -> d.getIssuedAt() != null ? d.getIssuedAt().toString() : "Unknown"));
-
-        List<BankAccountDepositAnalyseResponse.TimelineStat> timelineStats = groupedByDate.entrySet().stream()
-                .map(entry -> {
-                    String period = entry.getKey();
-                    String depositCount = String.valueOf(entry.getValue().size());
-                    double timelineTotalAmount = entry.getValue().stream().mapToDouble(BankAccountDeposit::getAmount).sum();
-                    return new BankAccountDepositAnalyseResponse.TimelineStat(period, depositCount, timelineTotalAmount);
-                })
-                .sorted(Comparator.comparing(BankAccountDepositAnalyseResponse.TimelineStat::period))
-                .collect(Collectors.toList());
-
-        // Calculate Period
-        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
-        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
-        long daysCount = Duration.between(startDate, endDate).toDays() + 1;
-
-        BankAccountDepositAnalyseResponse.Period period = new BankAccountDepositAnalyseResponse.Period(start, end, String.valueOf(daysCount));
-
-        return new BankAccountDepositAnalyseResponse(globalKpi, statusStats, topPharmas, timelineStats, period);
     }
 
     private BankAccountDepositResponse getBankAccountDeposit(BankAccountDeposit bankAccountDeposit) {
@@ -129,6 +52,109 @@ public class BankAccountDepositQueryHandlerImpl implements BankAccountDepositQue
                 bankAccountDeposit.getLogCreatedMonth(),
                 bankAccountDeposit.getLogCreatedYear());
     }
+    @Override
+    public Mono<BankAccountDepositAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+        String groupBy = "day";
+
+        String sFilter = (status != null && !status.isEmpty()) ? status : null;
+        String uFilter = (username != null && !username.isEmpty()) ? username : null;
+        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+
+        // 1. Lancement en parallèle
+        Mono<BankAccountDepositAnalyseResponse.GlobalKpi> globalKpiMono = bankAccountDepositRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
+        Mono<List<BankAccountDepositAnalyseResponse.StatusStat>> statusStatsMono = bankAccountDepositRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.PharmaStat>> pharmaStatsMono = bankAccountDepositRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.OwnerStat>> ownerStatsMono = bankAccountDepositRepository.getTopOwners(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.MotifStat>> motifStatsMono = bankAccountDepositRepository.getTopMotifs(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.TimelineStat>> timelineStatsMono = bankAccountDepositRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+
+        // 2. Max par granularité
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxDayMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxWeekMono = bankAccountDepositRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxMonthMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxYearMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+                .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
+
+        // 3. Assemblage
+        return Mono.zip(
+                objects -> {
+                    BankAccountDepositAnalyseResponse.GlobalKpi globalKpi = (BankAccountDepositAnalyseResponse.GlobalKpi) objects[0];
+                    List<BankAccountDepositAnalyseResponse.StatusStat> statusStats = (List<BankAccountDepositAnalyseResponse.StatusStat>) objects[1];
+                    List<BankAccountDepositAnalyseResponse.PharmaStat> pharmaStats = (List<BankAccountDepositAnalyseResponse.PharmaStat>) objects[2];
+                    List<BankAccountDepositAnalyseResponse.OwnerStat> ownerStats = (List<BankAccountDepositAnalyseResponse.OwnerStat>) objects[3];
+                    List<BankAccountDepositAnalyseResponse.MotifStat> motifStats = (List<BankAccountDepositAnalyseResponse.MotifStat>) objects[4];
+                    List<BankAccountDepositAnalyseResponse.TimelineStat> timelineStats = (List<BankAccountDepositAnalyseResponse.TimelineStat>) objects[5];
+                    BankAccountDepositAnalyseResponse.GranularityStat maxDay = (BankAccountDepositAnalyseResponse.GranularityStat) objects[6];
+                    BankAccountDepositAnalyseResponse.GranularityStat maxWeek = (BankAccountDepositAnalyseResponse.GranularityStat) objects[7];
+                    BankAccountDepositAnalyseResponse.GranularityStat maxMonth = (BankAccountDepositAnalyseResponse.GranularityStat) objects[8];
+                    BankAccountDepositAnalyseResponse.GranularityStat maxYear = (BankAccountDepositAnalyseResponse.GranularityStat) objects[9];
+
+                    List<BankAccountDepositAnalyseResponse.StatusStat> statusStatsCalc = calculateStatusPercentages(statusStats, globalKpi.totalamount());
+                    List<BankAccountDepositAnalyseResponse.PharmaStat> pharmaStatsCalc = calculatePharmaPercentages(pharmaStats, globalKpi.totalamount());
+                    List<BankAccountDepositAnalyseResponse.OwnerStat> ownerStatsCalc = calculateOwnerPercentages(ownerStats, globalKpi.totalamount());
+                    List<BankAccountDepositAnalyseResponse.MotifStat> motifStatsCalc = calculateMotifPercentages(motifStats, globalKpi.totalamount());
+
+                    BankAccountDepositAnalyseResponse.MaxRecordsByGranularity maxRecords =
+                            new BankAccountDepositAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
+                    BankAccountDepositAnalyseResponse.Period period = calculatePeriod(start, end);
+
+                    return new BankAccountDepositAnalyseResponse(
+                            globalKpi, statusStatsCalc, pharmaStatsCalc, ownerStatsCalc, motifStatsCalc,
+                            timelineStats, maxRecords, period
+                    );
+                },
+                globalKpiMono, statusStatsMono, pharmaStatsMono, ownerStatsMono,
+                motifStatsMono, timelineStatsMono, maxDayMono, maxWeekMono, maxMonthMono, maxYearMono
+        );
+    }
+
+    private List<BankAccountDepositAnalyseResponse.StatusStat> calculateStatusPercentages(List<BankAccountDepositAnalyseResponse.StatusStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountDepositAnalyseResponse.StatusStat(item.status(), item.count(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private List<BankAccountDepositAnalyseResponse.PharmaStat> calculatePharmaPercentages(List<BankAccountDepositAnalyseResponse.PharmaStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountDepositAnalyseResponse.PharmaStat(item.pharmacycode(), item.pharmacyname(), item.depositcount(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private List<BankAccountDepositAnalyseResponse.OwnerStat> calculateOwnerPercentages(List<BankAccountDepositAnalyseResponse.OwnerStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountDepositAnalyseResponse.OwnerStat(item.accountno(), item.ownerfullname(), item.depositcount(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private List<BankAccountDepositAnalyseResponse.MotifStat> calculateMotifPercentages(List<BankAccountDepositAnalyseResponse.MotifStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new BankAccountDepositAnalyseResponse.MotifStat(item.motif(), item.depositcount(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private BankAccountDepositAnalyseResponse.Period calculatePeriod(String start, String end) {
+        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
+        long daysCount = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        return new BankAccountDepositAnalyseResponse.Period(start, end, String.valueOf(daysCount));
+    }
+
+
 }
 
 

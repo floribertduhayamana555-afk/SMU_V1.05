@@ -24,8 +24,5 @@ public interface StockQueryHandler {
 
     Mono<Boolean> verifyProductExistance(GetByProCodeAndPharmaAndExpirationQuery query);
 
-    Mono<StockResponse> getProductCodeAndPerishableTypeAndVillageCodeAndExpirationByCode(
-            GetByProCodeAndPharmaAndExpirationQuery query);
-
-    Mono<StockAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end);
+    Mono<StockAnalyseResponse> analyse(String status, String pharmacyCode, String start, String end);
 }

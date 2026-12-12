@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/yesOfCourse-feature-QWERTY.iml" filepath="$PROJECT_DIR$/.idea/yesOfCourse-feature-QWERTY.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/head.iml" filepath="$PROJECT_DIR$/.idea/head.iml" />
     </modules>
   </component>
 </project>

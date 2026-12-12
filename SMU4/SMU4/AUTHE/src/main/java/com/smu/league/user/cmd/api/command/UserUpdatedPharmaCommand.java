@@ -13,7 +13,9 @@ public record UserUpdatedPharmaCommand(
         String userCode,
         @Pattern(regexp = "^[A-Z0-9]{3,}$", message = "This field must consist of 3 to 50 uppercase letters and digits only")
         String pharmaCode,
-        @Pattern(regexp = "^[A-Z0-9]{3,}$", message = "This field must consist of 3 to 50 uppercase letters and digits only")
+        String pharmaName,
+        @NotNull(message = "This field is required") @Pattern(regexp = "^(?=.*\\p{L})[\\p{L}0-9 '-]{2,50}$",
+                message = "This field must contain between 2 and 50 characters (spaces, apostrophes and hyphens allowed, digits allowed).")
         String username
 ) implements Serializable {
 }

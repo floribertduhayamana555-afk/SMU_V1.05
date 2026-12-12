@@ -3,6 +3,7 @@ package com.smu.league.feign.core.payload;
 import com.smu.league.feign.cmd.*;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.query.dto.LookupPharmacyResponse;
+import com.smu.league.feign.query.dto.LookupUserResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import reactor.core.publisher.Mono;
@@ -44,4 +45,6 @@ public interface FeignPayload {
     Mono<MessageResponse> verifyUnitCode(GetByCodeQuery query);
 
     Mono<MessageResponse> verifyRawMaterialCode(GetByCodeQuery query);
+
+    Mono<LookupUserResponse> getUserByUsername(String username);
 }

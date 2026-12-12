@@ -5,6 +5,7 @@ import com.smu.league.operations.incident.query.api.dto.AllLookupIncidentRespons
 import com.smu.league.operations.incident.query.api.dto.LookupIncidentResponse;
 import com.smu.league.operations.incident.query.api.handler.IncidentQueryHandler;
 import com.smu.league.operations.incident.query.api.response.IncidentResponse;
+import com.smu.league.operations.query.api.response.IncidentAnalyseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -51,4 +52,20 @@ public class IncidentQueryController {
                 .map(list -> new AllLookupIncidentResponse(true, list))
                 .map(ResponseEntity::ok);
     }
+
+
+
+    @Operation(summary = "Analyse des incidents")
+    @GetMapping(path = "/analyse")
+    public Mono<ResponseEntity<IncidentAnalyseResponse>> analyse(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String pharmaCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return incidentQueryHandler.analyse(status, username, pharmaCode, start, end)
+                .map(ResponseEntity::ok);
+    }
+
+
 }

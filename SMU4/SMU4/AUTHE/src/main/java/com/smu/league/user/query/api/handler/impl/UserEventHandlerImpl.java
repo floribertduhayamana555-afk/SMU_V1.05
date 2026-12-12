@@ -481,6 +481,7 @@ public class UserEventHandlerImpl implements UserEventHandler {
                             .longitude(command.longitude())
                             .latitude(command.latitude())
                             .rayon(command.rayon())
+                            .addressName(command.addressName())
                             .image(destinationPhoto.toString())
                             .build();
 

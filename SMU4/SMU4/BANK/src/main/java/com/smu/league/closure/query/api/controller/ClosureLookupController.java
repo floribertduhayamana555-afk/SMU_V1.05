@@ -1,10 +1,11 @@
 package com.smu.league.closure.query.api.controller;
 
+import com.smu.league.closure.query.api.response.ClosureAnalyseResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.closure.query.api.dto.AllLookupClosureResponse;
 import com.smu.league.closure.query.api.dto.LookupClosureResponse;
 import com.smu.league.closure.query.api.handler.ClosureQueryHandler;
-import com.smu.league.closure.query.api.response.ClosureAnalyseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -42,15 +43,15 @@ public class ClosureLookupController {
                 .map(ResponseEntity::ok);
     }
 
-    @Operation(summary = "Analyse closures")
-    @GetMapping(path = "analyse", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<ClosureAnalyseResponse>> analyse(
-            @RequestParam String status,
-            @RequestParam String username,
-            @RequestParam(required = false) String pharmacyCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return closureQueryHandler.analyse(status, username, pharmacyCode, start, end)
-                .map(ResponseEntity::ok);
+
+
+        @Operation(summary = "Analyse des clôtures de caisse")
+        @GetMapping(path = "/analyse")
+        public Mono<ResponseEntity<ClosureAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+            return closureQueryHandler.analyse(query)
+                    .map(ResponseEntity::ok);
+        }
     }
-}
+
+
+

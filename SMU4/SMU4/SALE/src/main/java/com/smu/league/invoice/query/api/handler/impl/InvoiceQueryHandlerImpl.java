@@ -5,9 +5,8 @@ import com.smu.league.invoice.query.api.handler.InvoiceQueryHandler;
 import com.smu.league.invoice.query.api.repository.InvoiceRepository;
 import com.smu.league.invoice.query.api.response.InvoiceAnalyseResponse;
 import com.smu.league.invoice.query.api.response.InvoiceResponse;
-import com.smu.league.invoicedet.core.model.InvoiceDet;
-import com.smu.league.invoicedet.query.api.repository.InvoiceDetRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -15,17 +14,14 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class InvoiceQueryHandlerImpl implements InvoiceQueryHandler {
 
     private final InvoiceRepository repository;
-    private final InvoiceDetRepository invoiceDetRepository;
 
     @Override
     public Flux<InvoiceResponse> getAll() {
@@ -38,116 +34,96 @@ public class InvoiceQueryHandlerImpl implements InvoiceQueryHandler {
     }
 
     @Override
-    public Mono<InvoiceAnalyseResponse> analyse(String username, String pharmacyCode, String start, String end) {
-        return repository.findByUsernameAndPharmaCodeAndRecordDateBetween(username, pharmacyCode, start, end)
-                .collectList()
-                .flatMap(invoices -> {
-                    List<String> invoiceCodes = invoices.stream()
-                            .map(Invoice::getInvoiceCode)
-                            .toList();
+    public Mono<InvoiceAnalyseResponse> analyse(String status, String username, String pharmacyCode,
+                                                 String start, String end) {
+        String groupBy = "day";
 
-                    return invoiceDetRepository.findByInvoiceCodeIn(invoiceCodes)
-                            .collectList()
-                            .map(dets -> buildAnalyseResponse(invoices, dets, start, end));
-                });
+        String sFilter = (status != null && !status.isEmpty()) ? status : null;
+        String uFilter = (username != null && !username.isEmpty()) ? username : null;
+        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+
+        // 1. Lancement de toutes les requêtes d'agrégation en parallèle
+        Mono<InvoiceAnalyseResponse.GlobalKpi> globalKpiMono = repository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
+
+        Mono<List<InvoiceAnalyseResponse.StatusStat>> statusStatsMono = repository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<InvoiceAnalyseResponse.PharmaStat>> pharmaStatsMono = repository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<InvoiceAnalyseResponse.DrugStat>> drugStatsMono = repository.getTopDrugs(sFilter, uFilter, pFilter, start, end).collectList();
+
+        Mono<List<InvoiceAnalyseResponse.TimelineStat>> timelineStatsMono = repository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+
+        // 2. Calcul des Max par granularité (4 petites requêtes très rapides)
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxDayMono = repository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxWeekMono = repository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxMonthMono = repository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxYearMono = repository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+
+        // 3. Assemblage réactif
+        return Mono.zip(
+                objects -> {
+                    InvoiceAnalyseResponse.GlobalKpi globalKpi = (InvoiceAnalyseResponse.GlobalKpi) objects[0];
+                    List<InvoiceAnalyseResponse.StatusStat> statusStats = (List<InvoiceAnalyseResponse.StatusStat>) objects[1];
+                    List<InvoiceAnalyseResponse.PharmaStat> pharmaStats = (List<InvoiceAnalyseResponse.PharmaStat>) objects[2];
+                    List<InvoiceAnalyseResponse.DrugStat> drugStats = (List<InvoiceAnalyseResponse.DrugStat>) objects[3];
+                    List<InvoiceAnalyseResponse.TimelineStat> timelineStats = (List<InvoiceAnalyseResponse.TimelineStat>) objects[4];
+                    InvoiceAnalyseResponse.GranularityStat maxDay = (InvoiceAnalyseResponse.GranularityStat) objects[5];
+                    InvoiceAnalyseResponse.GranularityStat maxWeek = (InvoiceAnalyseResponse.GranularityStat) objects[6];
+                    InvoiceAnalyseResponse.GranularityStat maxMonth = (InvoiceAnalyseResponse.GranularityStat) objects[7];
+                    InvoiceAnalyseResponse.GranularityStat maxYear = (InvoiceAnalyseResponse.GranularityStat) objects[8];
+
+                    // Calcul des pourcentages côté Java (léger, car les listes sont déjà agrégées et petites : max 10 éléments)
+                    List<InvoiceAnalyseResponse.StatusStat> statusStatsCalculated = calculateStatusPercentages(statusStats, globalKpi.totalamount());
+                    List<InvoiceAnalyseResponse.PharmaStat> pharmaStatsCalculated = calculatePharmaPercentages(pharmaStats, globalKpi.totalamount());
+                    List<InvoiceAnalyseResponse.DrugStat> drugStatsCalculated = calculateDrugPercentages(drugStats, globalKpi.totalamount());
+
+                    InvoiceAnalyseResponse.MaxRecordsByGranularity maxRecords = new InvoiceAnalyseResponse.MaxRecordsByGranularity(
+                            maxDay, maxWeek, maxMonth, maxYear
+                    );
+
+                    InvoiceAnalyseResponse.Period period = calculatePeriod(start, end);
+
+                    return new InvoiceAnalyseResponse(
+                            globalKpi, statusStatsCalculated, pharmaStatsCalculated, drugStatsCalculated,
+                            timelineStats, maxRecords, period
+                    );
+                },
+                globalKpiMono, statusStatsMono, pharmaStatsMono, drugStatsMono,
+                timelineStatsMono, maxDayMono, maxWeekMono, maxMonthMono, maxYearMono
+        );
     }
 
-    private InvoiceAnalyseResponse buildAnalyseResponse(List<Invoice> invoices, List<InvoiceDet> dets, String start, String end) {
-        // Calculate Global KPIs
-        String totalInvoices = String.valueOf(invoices.size());
-        double totalAmount = invoices.stream().mapToDouble(Invoice::getAmount).sum();
-        double totalQuantity = invoices.stream().mapToDouble(Invoice::getQty).sum();
-        double averageInvoiceAmount = invoices.isEmpty() ? 0 : totalAmount / invoices.size();
-        double maxInvoiceAmount = invoices.stream().mapToDouble(Invoice::getAmount).max().orElse(0);
-        double minInvoiceAmount = invoices.stream().mapToDouble(Invoice::getAmount).min().orElse(0);
+    private List<InvoiceAnalyseResponse.StatusStat> calculateStatusPercentages(List<InvoiceAnalyseResponse.StatusStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemAmount = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemAmount / total) * 100;
+            return new InvoiceAnalyseResponse.StatusStat(item.status(), item.count(), item.totalamount(), item.totalquantity(), percentage);
+        }).toList();
+    }
 
-        InvoiceAnalyseResponse.GlobalKpi globalKpi = new InvoiceAnalyseResponse.GlobalKpi(
-                totalInvoices, totalAmount, totalQuantity, averageInvoiceAmount, maxInvoiceAmount, minInvoiceAmount
-        );
+    private List<InvoiceAnalyseResponse.PharmaStat> calculatePharmaPercentages(List<InvoiceAnalyseResponse.PharmaStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemAmount = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemAmount / total) * 100;
+            return new InvoiceAnalyseResponse.PharmaStat(item.pharmacode(), item.pharmaname(), item.invoicecount(), item.totalamount(), item.totalquantity(), percentage);
+        }).toList();
+    }
 
-        // Calculate Status Stats
-        Map<String, List<Invoice>> groupedByStatus = invoices.stream()
-                .collect(Collectors.groupingBy(Invoice::getStatus));
+    private List<InvoiceAnalyseResponse.DrugStat> calculateDrugPercentages(List<InvoiceAnalyseResponse.DrugStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemAmount = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemAmount / total) * 100;
+            return new InvoiceAnalyseResponse.DrugStat(item.drugcode(), item.drugname(), item.totalquantity(), item.totalamount(), item.invoicecount(), percentage);
+        }).toList();
+    }
 
-        List<InvoiceAnalyseResponse.StatusStat> statusStats = groupedByStatus.entrySet().stream()
-                .map(entry -> {
-                    String statStatus = entry.getKey();
-                    String count = String.valueOf(entry.getValue().size());
-                    double statTotalAmount = entry.getValue().stream().mapToDouble(Invoice::getAmount).sum();
-                    double statTotalQuantity = entry.getValue().stream().mapToDouble(Invoice::getQty).sum();
-                    double percentage = invoices.isEmpty() ? 0 : (statTotalAmount / totalAmount) * 100;
-                    return new InvoiceAnalyseResponse.StatusStat(statStatus, count, statTotalAmount, statTotalQuantity, percentage);
-                })
-                .collect(Collectors.toList());
-
-       // Calculate Top Pharmas
-        Map<String, List<Invoice>> groupedByPharma = invoices.stream()
-                .collect(Collectors.groupingBy(Invoice::getPharmaCode));
-
-        List<InvoiceAnalyseResponse.PharmaStat> topPharmas = groupedByPharma.entrySet().stream()
-                .map(entry -> {
-                    String pharmaCode = entry.getKey();
-                    String pharmaName = entry.getValue().get(0).getPharmaName();
-                    String invoiceCount = String.valueOf(entry.getValue().size());
-                    double pharmaTotalAmount = entry.getValue().stream().mapToDouble(Invoice::getAmount).sum();
-                    double pharmaTotalQuantity = entry.getValue().stream().mapToDouble(Invoice::getQty).sum();
-                    double percentageOfTotal = invoices.isEmpty() ? 0 : (pharmaTotalAmount / totalAmount) * 100;
-                    return new InvoiceAnalyseResponse.PharmaStat(pharmaCode, pharmaName, invoiceCount, pharmaTotalAmount, pharmaTotalQuantity, percentageOfTotal);
-                })
-                .sorted(Comparator.comparing(InvoiceAnalyseResponse.PharmaStat::totalAmount).reversed())
-                .limit(10)
-                .collect(Collectors.toList());
-
-        // Calculate Top Drugs using invoice details
-        Map<String, List<InvoiceDet>> groupedByDrug = dets.stream()
-                .collect(Collectors.groupingBy(InvoiceDet::getDrugCode));
-
-        List<InvoiceAnalyseResponse.DrugStat> topDrugs = groupedByDrug.entrySet().stream()
-                .map(entry -> {
-                    InvoiceDet first = entry.getValue().get(0);
-                    double drugTotalQuantity = entry.getValue().stream().mapToDouble(InvoiceDet::getQty).sum();
-                    double drugTotalAmount = entry.getValue().stream().mapToDouble(InvoiceDet::getAmount).sum();
-                    return new InvoiceAnalyseResponse.DrugStat(
-                            first.getDrugCode(),
-                            first.getDrugName(),
-                            drugTotalQuantity,
-                            drugTotalAmount,
-                            String.valueOf(entry.getValue().size())
-                    );
-                })
-                .sorted(Comparator.comparing(InvoiceAnalyseResponse.DrugStat::totalQuantity).reversed())
-                .limit(10)
-                .collect(Collectors.toList());
-
-        // Calculate Timeline Stats (group by recordDate)
-        Map<String, List<Invoice>> groupedByDate = invoices.stream()
-                .collect(Collectors.groupingBy(Invoice::getRecordDate));
-
-        List<InvoiceAnalyseResponse.TimelineStat> timelineStats = groupedByDate.entrySet().stream()
-                .map(entry -> {
-                    String period = entry.getKey();
-                    String invoiceCount = String.valueOf(entry.getValue().size());
-                    double timelineTotalAmount = entry.getValue().stream().mapToDouble(Invoice::getAmount).sum();
-                    double timelineTotalQuantity = entry.getValue().stream().mapToDouble(Invoice::getQty).sum();
-                    return new InvoiceAnalyseResponse.TimelineStat(period, invoiceCount, timelineTotalAmount, timelineTotalQuantity);
-                })
-                .sorted(Comparator.comparing(InvoiceAnalyseResponse.TimelineStat::period))
-                .collect(Collectors.toList());
-
-        // Calculate Period
+    private InvoiceAnalyseResponse.Period calculatePeriod(String start, String end) {
         LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
         LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
         long daysCount = ChronoUnit.DAYS.between(startDate, endDate) + 1;
-
-        InvoiceAnalyseResponse.Period period = new InvoiceAnalyseResponse.Period(start, end, String.valueOf(daysCount));
-
-        return new InvoiceAnalyseResponse(globalKpi, statusStats, topPharmas, topDrugs, timelineStats, period);
+        return new InvoiceAnalyseResponse.Period(start, end, String.valueOf(daysCount));
     }
-
-//    @Override
-//    public Flux<InvoiceResponse> getByStatus(GetByStatusQuery query) {
-//        return repository.findByStatus(query.status()).map(this::toResponse);
-//    }
 
     private InvoiceResponse toResponse(Invoice e) {
         return new InvoiceResponse(
@@ -158,6 +134,8 @@ public class InvoiceQueryHandlerImpl implements InvoiceQueryHandler {
                 e.getAmount(),
                 e.getQty(),
                 e.getUsername(),
+                e.getCustomerFullname(),
+                e.getCustomerPhone(),
                 e.getStatus(),
                 e.getRecordDate(),
                 e.getLogCreatedAt(),

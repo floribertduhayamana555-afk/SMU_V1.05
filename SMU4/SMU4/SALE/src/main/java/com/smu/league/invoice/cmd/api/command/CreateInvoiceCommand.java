@@ -17,5 +17,7 @@ public record CreateInvoiceCommand(
         @NotNull(message = "This field is required") @Positive @Schema(description = "Quantity", example = "10") double qty,
         @NotNull(message = "This field must not be null") @Pattern(regexp = "^[A-Za-z0-9@.]{2,}$", message = "Username must have between 2 and 40 characters") @Schema(description = "Username", example = "Injira") String username,
         @NotNull(message = "This field is required") @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "Invalid date format, use yyyy-MM-dd") @Schema(description = "Record date", example = "2026-11-22") String recordDate,
-        @NotNull(message = "This field is required") @Schema(description = "Invoice details list") List<CreateInvoiceDetCommand> createInvoiceDetCommandList
+        @NotNull(message = "This field is required") @Schema(description = "Invoice details list") List<CreateInvoiceDetCommand> createInvoiceDetCommandList,
+        String customerFullname,
+        String customerPhone
 ) implements Serializable {}

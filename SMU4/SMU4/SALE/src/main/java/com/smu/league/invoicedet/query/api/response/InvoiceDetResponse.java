@@ -17,6 +17,8 @@ public record InvoiceDetResponse(
         double amount,
         String username,
         String recordDate,
+        String customerFullname,
+        String customerPhone,
         String status,
         String logCreatedAt,
         String logCreatedDate,

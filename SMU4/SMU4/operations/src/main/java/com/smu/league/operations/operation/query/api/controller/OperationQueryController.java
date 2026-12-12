@@ -5,6 +5,7 @@ import com.smu.league.operations.operation.query.api.dto.AllLookupOperationRespo
 import com.smu.league.operations.operation.query.api.dto.LookupOperationResponse;
 import com.smu.league.operations.operation.query.api.handler.OperationQueryHandler;
 import com.smu.league.operations.operation.query.api.response.OperationResponse;
+import com.smu.league.operations.query.api.response.OperationAnalyseResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -49,6 +50,18 @@ public class OperationQueryController {
         return operationQueryHandler.searchByName(name)
                 .collectList()
                 .map(list -> new AllLookupOperationResponse(true, list))
+                .map(ResponseEntity::ok);
+    }
+
+    @Operation(summary = "Analyse du journal des modifications système")
+    @GetMapping(path = "/analyse")
+    public Mono<ResponseEntity<OperationAnalyseResponse>> analyse(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String pharmaCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return operationQueryHandler.analyse(status, username, pharmaCode, start, end)
                 .map(ResponseEntity::ok);
     }
 }

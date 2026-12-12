@@ -10,6 +10,11 @@ import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
 @Component
 @AllArgsConstructor
 public class BankAccountQueryHandlerImpl implements BankAccountQueryHandler {
@@ -26,6 +31,7 @@ public class BankAccountQueryHandlerImpl implements BankAccountQueryHandler {
         return bankAccountRepository.findByBankAccountCode(query.code())
                 .flatMap(bankAccount -> Mono.just(getBankAccount(bankAccount)));
     }
+
 
     private BankAccountResponse getBankAccount(BankAccount bankAccount) {
         return new BankAccountResponse(

@@ -51,15 +51,18 @@ public class CrashLookupController {
                 .map(ResponseEntity::ok);
     }
 
-    @Operation(summary = "Analyse crashes")
-    @GetMapping(path = "analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+
+    @Operation(summary = "Analyse des crashes")
+    @GetMapping(path = "/analyse")
     public Mono<ResponseEntity<CrashAnalyseResponse>> analyse(
-            @RequestParam String status,
-            @RequestParam String username,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String username,
             @RequestParam(required = false) String pharmacyCode,
             @RequestParam String start,
             @RequestParam String end) {
         return crashQueryHandler.analyse(status, username, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
+
+
 }

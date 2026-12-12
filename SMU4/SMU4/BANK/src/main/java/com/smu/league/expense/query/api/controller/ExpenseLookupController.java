@@ -1,5 +1,6 @@
 package com.smu.league.expense.query.api.controller;
 
+import com.smu.league.expense.query.api.response.ExpenseAnalyseResponse;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.expense.query.api.dto.AllLookupExpenseResponse;
 import com.smu.league.expense.query.api.dto.LookupExpenseResponse;
@@ -40,4 +41,19 @@ public class ExpenseLookupController {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found")))
                 .map(ResponseEntity::ok);
     }
+
+
+    @Operation(summary = "Analyse des dépenses")
+    @GetMapping(path = "/analyse")
+    public Mono<ResponseEntity<ExpenseAnalyseResponse>> analyse(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam String start,
+            @RequestParam String end) {
+        return expenseQueryHandler.analyse(status, username, pharmacyCode, start, end)
+                .map(ResponseEntity::ok);
+    }
+
+
 }

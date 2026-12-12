@@ -42,15 +42,21 @@ public class BankAccountWithdrawLookupController {
                 .map(ResponseEntity::ok);
     }
 
-    @Operation(summary = "Analyse withdraws")
-    @GetMapping(path = "analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+
+
+
+
+    @Operation(summary = "Analyse des retraits bancaires")
+    @GetMapping(path = "/analyse")
     public Mono<ResponseEntity<BankAccountWithdrawAnalyseResponse>> analyse(
-            @RequestParam String status,
-            @RequestParam String username,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String username,
             @RequestParam(required = false) String pharmacyCode,
             @RequestParam String start,
             @RequestParam String end) {
         return bankAccountWithdrawQueryHandler.analyse(status, username, pharmacyCode, start, end)
                 .map(ResponseEntity::ok);
     }
+
+
 }

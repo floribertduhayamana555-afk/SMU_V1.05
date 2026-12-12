@@ -1,0 +1,207 @@
+{
+  "globalKpi": {
+    "totalstocks": "156",
+    "totalquantity": 2840,
+    "totalamount": 12500000,
+    "averagequantity": 18.205128205128205,
+    "averageamount": 80128.20512820513,
+    "maxquantity": 500,
+    "minquantity": 1,
+    "maxamount": 2500000,
+    "minamount": 500
+  },
+  "statusStats": [
+    {
+      "status": "ACTIVE",
+      "count": "142",
+      "totalquantity": 2650,
+      "totalamount": 11800000,
+      "percentage": 91.02564102564103
+    },
+    {
+      "status": "EXPIRED",
+      "count": "8",
+      "totalquantity": 120,
+      "totalamount": 450000,
+      "percentage": 5.128205128205128
+    },
+    {
+      "status": "LOW_STOCK",
+      "count": "6",
+      "totalquantity": 70,
+      "totalamount": 250000,
+      "percentage": 3.846153846153846
+    }
+  ],
+  "topPharmas": [
+    {
+      "pharmacode": "P1Y1000000000",
+      "pharmaname": "Pharmacie Munazi",
+      "stockcount": "89",
+      "totalquantity": 1520,
+      "totalamount": 7200000,
+      "percentageoftotal": 57.69230769230769
+    },
+    {
+      "pharmacode": "P1Y1000000001",
+      "pharmaname": "Karenzo phr",
+      "stockcount": "45",
+      "totalquantity": 980,
+      "totalamount": 3800000,
+      "percentageoftotal": 28.846153846153843
+    },
+    {
+      "pharmacode": "P1Y1000000002",
+      "pharmaname": "Pharmacie Kigali",
+      "stockcount": "22",
+      "totalquantity": 340,
+      "totalamount": 1500000,
+      "percentageoftotal": 13.461538461538462
+    }
+  ],
+  "topProducts": [
+    {
+      "productcode": "D1D1000000003",
+      "productname": "Amoxicillin",
+      "totalquantity": 500,
+      "totalamount": 2500000,
+      "stockcount": "12",
+      "percentageoftotal": 20.0
+    },
+    {
+      "productcode": "D1D1000000002",
+      "productname": "Paracetamol",
+      "totalquantity": 450,
+      "totalamount": 1800000,
+      "stockcount": "15",
+      "percentageoftotal": 14.4
+    },
+    {
+      "productcode": "D1D1000000000",
+      "productname": "MALAMOJA",
+      "totalquantity": 380,
+      "totalamount": 2200000,
+      "stockcount": "10",
+      "percentageoftotal": 17.6
+    },
+    {
+      "productcode": "D1D1000000004",
+      "productname": "Albendazol",
+      "totalquantity": 320,
+      "totalamount": 1500000,
+      "stockcount": "8",
+      "percentageoftotal": 12.0
+    },
+    {
+      "productcode": "D1D1000000001",
+      "productname": "Lop",
+      "totalquantity": 280,
+      "totalamount": 1200000,
+      "stockcount": "7",
+      "percentageoftotal": 9.6
+    }
+  ],
+  "expiryStats": [
+    {
+      "period": "2026-12",
+      "stockcount": "8",
+      "totalquantity": 120,
+      "totalamount": 450000
+    },
+    {
+      "period": "2027-01",
+      "stockcount": "15",
+      "totalquantity": 250,
+      "totalamount": 950000
+    },
+    {
+      "period": "2027-02",
+      "stockcount": "12",
+      "totalquantity": 180,
+      "totalamount": 720000
+    },
+    {
+      "period": "2027-03",
+      "stockcount": "20",
+      "totalquantity": 350,
+      "totalamount": 1400000
+    },
+    {
+      "period": "2027-04",
+      "stockcount": "18",
+      "totalquantity": 280,
+      "totalamount": 1100000
+    },
+    {
+      "period": "2027-05",
+      "stockcount": "10",
+      "totalquantity": 150,
+      "totalamount": 600000
+    }
+  ],
+  "timelineStats": [
+    {
+      "period": "2026-11-22",
+      "stockcount": "12",
+      "totalquantity": 180,
+      "totalamount": 720000
+    },
+    {
+      "period": "2026-11-24",
+      "stockcount": "25",
+      "totalquantity": 420,
+      "totalamount": 1680000
+    },
+    {
+      "period": "2026-11-27",
+      "stockcount": "35",
+      "totalquantity": 650,
+      "totalamount": 2800000
+    },
+    {
+      "period": "2026-11-28",
+      "stockcount": "18",
+      "totalquantity": 280,
+      "totalamount": 1120000
+    },
+    {
+      "period": "2026-12-03",
+      "stockcount": "30",
+      "totalquantity": 520,
+      "totalamount": 2080000
+    },
+    {
+      "period": "2026-12-05",
+      "stockcount": "36",
+      "totalquantity": 790,
+      "totalamount": 3100000
+    }
+  ],
+  "maxRecords": {
+    "day": {
+      "period": "2026-12-05",
+      "maxamount": 3100000,
+      "stockcount": "36"
+    },
+    "week": {
+      "period": "2026-48",
+      "maxamount": 5800000,
+      "stockcount": "71"
+    },
+    "month": {
+      "period": "2026-11",
+      "maxamount": 6320000,
+      "stockcount": "90"
+    },
+    "year": {
+      "period": "2026",
+      "maxamount": 12500000,
+      "stockcount": "156"
+    }
+  },
+  "period": {
+    "dateDebut": "2025-11-09",
+    "dateFin": "2026-12-08",
+    "daysCount": "395"
+  }
+}

@@ -47,7 +47,8 @@ public class JwtAuthenticationFilter implements WebFilter {
                                         userDetails, null, userDetails.getAuthorities());
                                 return chain.filter(exchange)
                                         .contextWrite(org.springframework.security.core.context.ReactiveSecurityContextHolder
-                                                .withSecurityContext(Mono.just(new SecurityContextImpl(authToken))));
+                                                .withSecurityContext(Mono.just(new SecurityContextImpl(authToken))))
+                                        .contextWrite(context -> context.put("jwtToken", token));
                             });
                 });
     }

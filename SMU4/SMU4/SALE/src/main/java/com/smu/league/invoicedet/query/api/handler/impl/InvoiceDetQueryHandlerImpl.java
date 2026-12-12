@@ -44,6 +44,8 @@ public class InvoiceDetQueryHandlerImpl implements InvoiceDetQueryHandler {
                 e.getAmount(),
                 e.getUsername(),
                 e.getRecordDate(),
+                e.getCustomerFullname(),
+                e.getCustomerPhone(),
                 e.getStatus(),
                 e.getLogCreatedAt(),
                 e.getLogCreatedDate(),

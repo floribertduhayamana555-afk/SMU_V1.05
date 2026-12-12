@@ -44,6 +44,10 @@ public class UserQueryHandlerImpl implements UserQueryHandler {
         return UserRepository.findByPharmaCode(query.code()).flatMap(this::getUser);
     }
 
+    @Override
+    public Mono<UserResponse> findByUsername(String username) {
+        return UserRepository.findByUsername(username).flatMap(this::getUser);
+    }
 
     @Override
     public Mono<UrlResource> getUserImageByUserCode(String code) {

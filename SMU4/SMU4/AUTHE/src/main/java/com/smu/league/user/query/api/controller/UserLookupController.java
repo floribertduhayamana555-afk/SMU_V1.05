@@ -73,6 +73,15 @@ public class UserLookupController {
                 .map(ResponseEntity::ok);
     }
 
+    @Operation(summary = "Get user by username")
+    @GetMapping(path = "get-user-by-username", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<LookupUserResponse>> getUserByUsername(@RequestParam String username) {
+        return userQueryHandler.findByUsername(username)
+                .map(userResponses ->
+                        new LookupUserResponse(true, userResponses))
+                .map(ResponseEntity::ok);
+    }
+
 
 
     @Operation(summary = "Get image by code")

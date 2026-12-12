@@ -40,4 +40,5 @@ public class BankAccountLookupController {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "BankAccount not found")))
                 .map(ResponseEntity::ok);
     }
+
 }

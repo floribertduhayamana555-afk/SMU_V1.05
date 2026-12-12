@@ -1,6 +1,5 @@
 package com.smu.league.purchase.purchaseinvoice.query.api.handler.impl;
 
-import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.purchase.purchaseinvoice.core.model.Purchase;
 import com.smu.league.purchase.purchaseinvoice.query.api.handler.PurchaseQueryHandler;
@@ -15,6 +14,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
@@ -60,220 +60,108 @@ public class PurchaseQueryHandlerImpl implements PurchaseQueryHandler {
         );
     }
 
+    @Override
+    public Mono<PurchaseAnalyseResponse> analyse(String status, String pharmaCode, String supplierCode, String start, String end) {
+        String groupBy = "day";
 
-    //Analyse
+        String sFilter = (status != null && !status.isEmpty()) ? status : null;
+        String pFilter = (pharmaCode != null && !pharmaCode.isEmpty()) ? pharmaCode : null;
+        String supFilter = (supplierCode != null && !supplierCode.isEmpty()) ? supplierCode : null;
 
+        // 1. Lancement en parallèle
+        Mono<PurchaseAnalyseResponse.GlobalKpi> globalKpiMono = purchaseRepository.getGlobalKpi(sFilter, pFilter, supFilter, start, end);
+        Mono<List<PurchaseAnalyseResponse.StatusStat>> statusStatsMono = purchaseRepository.getStatusStats(sFilter, pFilter, supFilter, start, end).collectList();
+        Mono<List<PurchaseAnalyseResponse.PharmaStat>> pharmaStatsMono = purchaseRepository.getTopPharmas(sFilter, pFilter, supFilter, start, end).collectList();
+        Mono<List<PurchaseAnalyseResponse.SupplierStat>> supplierStatsMono = purchaseRepository.getTopSuppliers(sFilter, pFilter, supFilter, start, end).collectList();
+        Mono<List<PurchaseAnalyseResponse.FamilyStat>> familyStatsMono = purchaseRepository.getTopFamilies(sFilter, pFilter, supFilter, start, end).collectList();
+        Mono<List<PurchaseAnalyseResponse.TimelineStat>> timelineStatsMono = purchaseRepository.getTimelineStats(groupBy, sFilter, pFilter, supFilter, start, end).collectList();
 
-    public Mono<PurchaseAnalyseResponse> analyse(
-            String status,
-            String username,
-            String pharmacyCode,
-            String start,
-            String end)
-    {
-        return purchaseRepository
-                .findByStatusAndUsernameAndRecordDateBetween(STATUS.ENABLE.getCode(), username, start, end)
-                .collectList()
-                .flatMap(purchases -> {
+        // 2. Max par granularité
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxDayMono = purchaseRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, pFilter, supFilter, start, end)
+                .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxWeekMono = purchaseRepository.getMaxRecordByFormat("IYYY-IW", sFilter, pFilter, supFilter, start, end)
+                .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxMonthMono = purchaseRepository.getMaxRecordByFormat("YYYY-MM", sFilter, pFilter, supFilter, start, end)
+                .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxYearMono = purchaseRepository.getMaxRecordByFormat("YYYY", sFilter, pFilter, supFilter, start, end)
+                .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
-                    List<String> purchaseCodes = purchases.stream()
-                            .map(Purchase::getPurchaseCode)
-                            .toList();
+        // 3. Assemblage (10 sources)
+        return Mono.zip(
+                objects -> {
+                    PurchaseAnalyseResponse.GlobalKpi globalKpi = (PurchaseAnalyseResponse.GlobalKpi) objects[0];
+                    List<PurchaseAnalyseResponse.StatusStat> statusStats = (List<PurchaseAnalyseResponse.StatusStat>) objects[1];
+                    List<PurchaseAnalyseResponse.PharmaStat> pharmaStats = (List<PurchaseAnalyseResponse.PharmaStat>) objects[2];
+                    List<PurchaseAnalyseResponse.SupplierStat> supplierStats = (List<PurchaseAnalyseResponse.SupplierStat>) objects[3];
+                    List<PurchaseAnalyseResponse.FamilyStat> familyStats = (List<PurchaseAnalyseResponse.FamilyStat>) objects[4];
+                    List<PurchaseAnalyseResponse.TimelineStat> timelineStats = (List<PurchaseAnalyseResponse.TimelineStat>) objects[5];
+                    PurchaseAnalyseResponse.GranularityStat maxDay = (PurchaseAnalyseResponse.GranularityStat) objects[6];
+                    PurchaseAnalyseResponse.GranularityStat maxWeek = (PurchaseAnalyseResponse.GranularityStat) objects[7];
+                    PurchaseAnalyseResponse.GranularityStat maxMonth = (PurchaseAnalyseResponse.GranularityStat) objects[8];
+                    PurchaseAnalyseResponse.GranularityStat maxYear = (PurchaseAnalyseResponse.GranularityStat) objects[9];
 
-                    return purchaseDetRepository
-                            .findByPurchaseCodeIn(purchaseCodes)
-                            .collectList()
-                            .map(dets -> buildResponse(purchases, dets, start, end));
-                });
-    }
+                    List<PurchaseAnalyseResponse.StatusStat> statusStatsCalc = calculateStatusPercentages(statusStats, globalKpi.totalamount());
+                    List<PurchaseAnalyseResponse.PharmaStat> pharmaStatsCalc = calculatePharmaPercentages(pharmaStats, globalKpi.totalamount());
+                    List<PurchaseAnalyseResponse.SupplierStat> supplierStatsCalc = calculateSupplierPercentages(supplierStats, globalKpi.totalamount());
+                    List<PurchaseAnalyseResponse.FamilyStat> familyStatsCalc = calculateFamilyPercentages(familyStats, globalKpi.totalamount());
 
-    private PurchaseAnalyseResponse buildResponse(
-            List<Purchase> purchases,
-            List<PurchaseDet> dets,
-            String dateDebut,
-            String dateFin) {
+                    PurchaseAnalyseResponse.MaxRecordsByGranularity maxRecords =
+                            new PurchaseAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
+                    PurchaseAnalyseResponse.Period period = calculatePeriod(start, end);
 
-        // KPIs globaux
-        double totalAmount = purchases.stream().mapToDouble(Purchase::getPrice).sum();
-        double totalQty = purchases.stream().mapToDouble(Purchase::getQty).sum();
-        String totalInvoices = String.valueOf(purchases.size());
-        String totalDetLines = String.valueOf(dets.size());
-        double avg = purchases.size() > 0 ? totalAmount / purchases.size() : 0;
-        double max = purchases.stream().mapToDouble(Purchase::getPrice).max().orElse(0);
-        double min = purchases.stream().mapToDouble(Purchase::getPrice).min().orElse(0);
-
-        var globalKpi = new PurchaseAnalyseResponse.GlobalKpi(
-                totalInvoices, totalDetLines, totalAmount, totalQty, avg, max, min);
-
-        // Par statut
-        var statusStats = purchases.stream()
-                .collect(Collectors.groupingBy(p -> p.getStatus() == null ? "UNKNOWN" : p.getStatus()))
-                .entrySet().stream()
-                .map(e -> {
-                    double sAmount = e.getValue().stream().mapToDouble(Purchase::getPrice).sum();
-                    return new PurchaseAnalyseResponse.StatusStat(
-                            e.getKey(),
-                            String.valueOf(e.getValue().size()),
-                            sAmount,
-                            totalAmount > 0 ? sAmount / totalAmount * 100 : 0);
-                }).toList();
-
-        // Top fournisseurs
-        var topSuppliers = dets.stream()
-                .collect(Collectors.groupingBy(PurchaseDet::getSupplierCode))
-                .entrySet().stream()
-                .map(e -> {
-                    PurchaseDet first = e.getValue().get(0);
-                    double sAmount = e.getValue().stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    double sQty = e.getValue().stream().mapToDouble(PurchaseDet::getQty).sum();
-                    double detTotal = dets.stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    return new PurchaseAnalyseResponse.SupplierStat(
-                            e.getKey(), first.getSupplierName(),
-                            String.valueOf(e.getValue().size()),
-                            sAmount, sQty,
-                            detTotal > 0 ? sAmount / detTotal * 100 : 0);
-                })
-                .sorted(Comparator.comparingDouble(PurchaseAnalyseResponse.SupplierStat::totalAmount).reversed())
-                .limit(10).toList();
-
-        // Top pharmas
-        var topPharmas = dets.stream()
-                .collect(Collectors.groupingBy(PurchaseDet::getPharmaCode))
-                .entrySet().stream()
-                .map(e -> {
-                    PurchaseDet first = e.getValue().get(0);
-                    double sAmount = e.getValue().stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    double sQty = e.getValue().stream().mapToDouble(PurchaseDet::getQty).sum();
-                    double detTotal = dets.stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    return new PurchaseAnalyseResponse.PharmaStat(
-                            e.getKey(), first.getPharmaName(),
-                            String.valueOf(e.getValue().size()),
-                            sAmount, sQty,
-                            detTotal > 0 ? sAmount / detTotal * 100 : 0);
-                })
-                .sorted(Comparator.comparingDouble(PurchaseAnalyseResponse.PharmaStat::totalAmount).reversed())
-                .limit(10).toList();
-
-        // Familles
-        var familyStats = dets.stream()
-                .collect(Collectors.groupingBy(PurchaseDet::getFamilyCode))
-                .entrySet().stream()
-                .map(e -> {
-                    PurchaseDet first = e.getValue().get(0);
-                    double sAmount = e.getValue().stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    double detTotal = dets.stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    return new PurchaseAnalyseResponse.FamilyStat(
-                            e.getKey(), first.getFamilyName(),
-                            String.valueOf(e.getValue().size()),
-                            sAmount,
-                            detTotal > 0 ? sAmount / detTotal * 100 : 0);
-                })
-                .sorted(Comparator.comparingDouble(PurchaseAnalyseResponse.FamilyStat::totalAmount).reversed())
-                .toList();
-
-        // Types
-        var typeStats = dets.stream()
-                .collect(Collectors.groupingBy(PurchaseDet::getTypeCode))
-                .entrySet().stream()
-                .map(e -> {
-                    PurchaseDet first = e.getValue().get(0);
-                    double sAmount = e.getValue().stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    double detTotal = dets.stream().mapToDouble(PurchaseDet::getAmount).sum();
-                    return new PurchaseAnalyseResponse.TypeStat(
-                            e.getKey(), first.getTypeName(),
-                            String.valueOf(e.getValue().size()),
-                            sAmount,
-                            detTotal > 0 ? sAmount / detTotal * 100 : 0);
-                })
-                .sorted(Comparator.comparingDouble(PurchaseAnalyseResponse.TypeStat::totalAmount).reversed())
-                .toList();
-
-        // Unités
-        var unitStats = dets.stream()
-                .collect(Collectors.groupingBy(PurchaseDet::getUnitCode))
-                .entrySet().stream()
-                .map(e -> {
-                    PurchaseDet first = e.getValue().get(0);
-                    double sQty = e.getValue().stream().mapToDouble(PurchaseDet::getQty).sum();
-                    return new PurchaseAnalyseResponse.UnitStat(
-                            e.getKey(), first.getUnitName(),
-                            String.valueOf(e.getValue().size()),
-                            sQty);
-                })
-                .sorted(Comparator.comparingDouble(PurchaseAnalyseResponse.UnitStat::totalQuantity).reversed())
-                .toList();
-
-        // Packages
-        var packageStats = dets.stream()
-                .collect(Collectors.groupingBy(PurchaseDet::getPackageCode))
-                .entrySet().stream()
-                .map(e -> {
-                    PurchaseDet first = e.getValue().get(0);
-                    double sQty = e.getValue().stream().mapToDouble(PurchaseDet::getQty).sum();
-                    return new PurchaseAnalyseResponse.PackageStat(
-                            e.getKey(), first.getPackageName(),
-                            String.valueOf(e.getValue().size()),
-                            sQty);
-                })
-                .sorted(Comparator.comparingDouble(PurchaseAnalyseResponse.PackageStat::totalQuantity).reversed())
-                .toList();
-
-        // Timeline
-        var timelineStats = purchases.stream()
-                .collect(Collectors.groupingBy(Purchase::getRecordDate))
-                .entrySet().stream()
-                .map(e -> new PurchaseAnalyseResponse.TimelineStat(
-                        e.getKey(),
-                        String.valueOf(e.getValue().size()),
-                        e.getValue().stream().mapToDouble(Purchase::getPrice).sum(),
-                        e.getValue().stream().mapToDouble(Purchase::getQty).sum()
-                ))
-                .sorted(Comparator.comparing(PurchaseAnalyseResponse.TimelineStat::period))
-                .toList();
-
-        // Top drugs
-        var topDrugs = dets.stream()
-                .collect(Collectors.groupingBy(PurchaseDet::getDrugCode))
-                .entrySet().stream()
-                .map(e -> {
-                    PurchaseDet first = e.getValue().get(0);
-                    return new PurchaseAnalyseResponse.DrugStat(
-                            e.getKey(), first.getDrugName(),
-                            e.getValue().stream().mapToDouble(PurchaseDet::getQty).sum(),
-                            e.getValue().stream().mapToDouble(PurchaseDet::getAmount).sum(),
-                            first.getPa(),
-                            String.valueOf(e.getValue().size())
+                    return new PurchaseAnalyseResponse(
+                            globalKpi, statusStatsCalc, pharmaStatsCalc, supplierStatsCalc, familyStatsCalc,
+                            timelineStats, maxRecords, period
                     );
-                })
-                .sorted(Comparator.comparingDouble(PurchaseAnalyseResponse.DrugStat::totalQuantity).reversed())
-                .limit(10).toList();
-
-        // Alertes péremption
-        var expirationAlerts = dets.stream()
-                .filter(d -> d.getExpirationStatus() != null &&
-                        !d.getExpirationStatus().equalsIgnoreCase("OK"))
-                .map(d -> new PurchaseAnalyseResponse.ExpirationAlert(
-                        d.getDrugCode(), d.getDrugName(), d.getLot(),
-                        d.getExpiration(), d.getExpirationStatus(),
-                        d.getQty(), d.getSupplierName()
-                ))
-                .toList();
-
-        String daysCount = String.valueOf(
-                ChronoUnit.DAYS.between(LocalDate.parse(dateDebut), LocalDate.parse(dateFin)));
-
-        var period = new PurchaseAnalyseResponse.Period(
-                dateDebut, dateFin, daysCount
-        );
-
-        return new PurchaseAnalyseResponse(
-                globalKpi, statusStats, topSuppliers, topPharmas,
-                familyStats, typeStats, unitStats, packageStats,
-                timelineStats, topDrugs, expirationAlerts, period
+                },
+                globalKpiMono, statusStatsMono, pharmaStatsMono, supplierStatsMono, familyStatsMono,
+                timelineStatsMono, maxDayMono, maxWeekMono, maxMonthMono, maxYearMono
         );
     }
 
+    private List<PurchaseAnalyseResponse.StatusStat> calculateStatusPercentages(List<PurchaseAnalyseResponse.StatusStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new PurchaseAnalyseResponse.StatusStat(item.status(), item.count(), item.totalamount(), percentage);
+        }).toList();
+    }
 
+    private List<PurchaseAnalyseResponse.PharmaStat> calculatePharmaPercentages(List<PurchaseAnalyseResponse.PharmaStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new PurchaseAnalyseResponse.PharmaStat(
+                    item.pharmcode(), item.pharmaname(), item.purchasecount(), item.totalamount(), percentage);
+        }).toList();
+    }
 
+    private List<PurchaseAnalyseResponse.SupplierStat> calculateSupplierPercentages(List<PurchaseAnalyseResponse.SupplierStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new PurchaseAnalyseResponse.SupplierStat(
+                    item.suppliercode(), item.suppliername(), item.purchasecount(), item.totalamount(), percentage);
+        }).toList();
+    }
 
+    private List<PurchaseAnalyseResponse.FamilyStat> calculateFamilyPercentages(List<PurchaseAnalyseResponse.FamilyStat> list, Double totalAmount) {
+        double total = totalAmount != null ? totalAmount : 0;
+        return list.stream().map(item -> {
+            double itemVal = item.totalamount() != null ? item.totalamount() : 0;
+            double percentage = total == 0 ? 0 : (itemVal / total) * 100;
+            return new PurchaseAnalyseResponse.FamilyStat(
+                    item.familycode(), item.familyname(), item.purchasecount(), item.totalamount(), percentage);
+        }).toList();
+    }
+
+    private PurchaseAnalyseResponse.Period calculatePeriod(String start, String end) {
+        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
+        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
+        long daysCount = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+        return new PurchaseAnalyseResponse.Period(start, end, String.valueOf(daysCount));
+    }
 }

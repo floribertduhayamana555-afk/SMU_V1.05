@@ -15,6 +15,7 @@ public interface UserQueryHandler {
 
     Mono<UserResponse> findUserByVillageCode(GetByCodeQuery query);
 
+    Mono<UserResponse> findByUsername(String username);
 
     Mono<UrlResource> getUserImageByUserCode(String code);
 }

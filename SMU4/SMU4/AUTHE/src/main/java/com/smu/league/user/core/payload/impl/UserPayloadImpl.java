@@ -55,8 +55,23 @@ public class UserPayloadImpl implements UserPayload {
 			if (count == 0) {
 				return Mono.just("U1R1000000000");
 			}
-			return userRepository.findByUserCodeDesc().next().map(last -> CODE.generateUserCode(last.getUserCode())).defaultIfEmpty("U1R1000000000");
+			return userRepository.findByUserCodeDesc().next()
+					.map(last -> CODE.generateUserCode(last.getUserCode()))
+					.flatMap(generatedCode -> checkAndGenerateUniqueCode(generatedCode))
+					.defaultIfEmpty("U1R1000000000");
 		});
+	}
+
+	private Mono<String> checkAndGenerateUniqueCode(String code) {
+		return userRepository.findUserByUserCode(code)
+				.hasElement()
+				.flatMap(exists -> {
+					if (exists) {
+						String nextCode = CODE.generateUserCode(code);
+						return checkAndGenerateUniqueCode(nextCode);
+					}
+					return Mono.just(code);
+				});
 	}
 
 

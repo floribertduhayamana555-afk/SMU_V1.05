@@ -57,15 +57,18 @@ public class PurchaseQueryController {
                 .map(ResponseEntity::ok);
     }
 
-    @Operation(summary = "Analyse purchases")
-    @GetMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+
+    @Operation(summary = "Analyse des achats (factures et détails)")
+    @GetMapping(path = "/analyse")
     public Mono<ResponseEntity<PurchaseAnalyseResponse>> analyse(
-            @RequestParam String status,
-            @RequestParam String username,
-            @RequestParam(required = false) String pharmacyCode,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String pharmaCode,
+            @RequestParam(required = false) String supplierCode,
             @RequestParam String start,
             @RequestParam String end) {
-        return handler.analyse(status, username, pharmacyCode, start, end)
+        return handler.analyse(status, pharmaCode, supplierCode, start, end)
                 .map(ResponseEntity::ok);
     }
+
+
 }
