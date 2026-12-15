@@ -1,5 +1,6 @@
 package com.smu.league.operations.incident.query.api.handler.impl;
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.operations.incident.core.model.Incident;
 import com.smu.league.operations.incident.query.api.handler.IncidentQueryHandler;
@@ -41,29 +42,29 @@ public class IncidentQueryHandlerImpl implements IncidentQueryHandler {
 
 
     @Override
-    public Mono<IncidentAnalyseResponse> analyse(String status, String username, String pharmaCode, String start, String end) {
+    public Mono<IncidentAnalyseResponse> analyse(GetByAnalysisQuery query) {
             String groupBy = "day";
 
-            String sFilter = (status != null && !status.isEmpty()) ? status : null;
-            String uFilter = (username != null && !username.isEmpty()) ? username : null;
-            String pFilter = (pharmaCode != null && !pharmaCode.isEmpty()) ? pharmaCode : null;
+            String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+            String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+            String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
             // 1. Lancement en parallèle
-            Mono<IncidentAnalyseResponse.GlobalKpi> globalKpiMono = incidentRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
-            Mono<List<IncidentAnalyseResponse.StatusStat>> statusStatsMono = incidentRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<IncidentAnalyseResponse.PharmaStat>> pharmaStatsMono = incidentRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<IncidentAnalyseResponse.UserStat>> userStatsMono = incidentRepository.getTopUsers(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<IncidentAnalyseResponse.ProductStat>> productStatsMono = incidentRepository.getTopProducts(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<IncidentAnalyseResponse.TimelineStat>> timelineStatsMono = incidentRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+            Mono<IncidentAnalyseResponse.GlobalKpi> globalKpiMono = incidentRepository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());
+            Mono<List<IncidentAnalyseResponse.StatusStat>> statusStatsMono = incidentRepository.getStatusStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<IncidentAnalyseResponse.PharmaStat>> pharmaStatsMono = incidentRepository.getTopPharmas(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<IncidentAnalyseResponse.UserStat>> userStatsMono = incidentRepository.getTopUsers(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<IncidentAnalyseResponse.ProductStat>> productStatsMono = incidentRepository.getTopProducts(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<IncidentAnalyseResponse.TimelineStat>> timelineStatsMono = incidentRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
             // 2. Max par granularité
-            Mono<IncidentAnalyseResponse.GranularityStat> maxDayMono = incidentRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+            Mono<IncidentAnalyseResponse.GranularityStat> maxDayMono = incidentRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new IncidentAnalyseResponse.GranularityStat("-", 0.0, "0"));
-            Mono<IncidentAnalyseResponse.GranularityStat> maxWeekMono = incidentRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+            Mono<IncidentAnalyseResponse.GranularityStat> maxWeekMono = incidentRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new IncidentAnalyseResponse.GranularityStat("-", 0.0, "0"));
-            Mono<IncidentAnalyseResponse.GranularityStat> maxMonthMono = incidentRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+            Mono<IncidentAnalyseResponse.GranularityStat> maxMonthMono = incidentRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new IncidentAnalyseResponse.GranularityStat("-", 0.0, "0"));
-            Mono<IncidentAnalyseResponse.GranularityStat> maxYearMono = incidentRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+            Mono<IncidentAnalyseResponse.GranularityStat> maxYearMono = incidentRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new IncidentAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
             // 3. Assemblage (10 sources)
@@ -87,7 +88,7 @@ public class IncidentQueryHandlerImpl implements IncidentQueryHandler {
 
                         IncidentAnalyseResponse.MaxRecordsByGranularity maxRecords =
                                 new IncidentAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
-                        IncidentAnalyseResponse.Period period = calculatePeriod(start, end);
+                        IncidentAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                         return new IncidentAnalyseResponse(
                                 globalKpi, statusStatsCalc, pharmaStatsCalc, userStatsCalc, productStatsCalc,

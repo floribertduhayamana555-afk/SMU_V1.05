@@ -1,5 +1,6 @@
 package com.smu.league.operations.incident.query.api.controller;
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.operations.incident.query.api.dto.AllLookupIncidentResponse;
 import com.smu.league.operations.incident.query.api.dto.LookupIncidentResponse;
@@ -56,14 +57,9 @@ public class IncidentQueryController {
 
 
     @Operation(summary = "Analyse des incidents")
-    @GetMapping(path = "/analyse")
-    public Mono<ResponseEntity<IncidentAnalyseResponse>> analyse(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String pharmaCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return incidentQueryHandler.analyse(status, username, pharmaCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<IncidentAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return incidentQueryHandler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 

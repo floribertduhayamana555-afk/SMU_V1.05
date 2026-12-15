@@ -1,6 +1,7 @@
 package com.smu.league.operations.operation.query.api.handler.impl;
 
 import com.smu.league.feign.common.OPERATION_NAMES;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.operations.operation.core.model.Operation;
 import com.smu.league.operations.operation.query.api.handler.OperationQueryHandler;
@@ -62,29 +63,29 @@ public class OperationQueryHandlerImpl implements OperationQueryHandler {
     @Override
 
 
-        public Mono<OperationAnalyseResponse> analyse(String status, String username, String pharmaCode, String start, String end) {
+        public Mono<OperationAnalyseResponse> analyse(GetByAnalysisQuery query) {
             String groupBy = "day";
 
-            String sFilter = (status != null && !status.isEmpty()) ? status : null;
-            String uFilter = (username != null && !username.isEmpty()) ? username : null;
-            String pFilter = (pharmaCode != null && !pharmaCode.isEmpty()) ? pharmaCode : null;
+            String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+            String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+            String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
             // 1. Lancement en parallèle
-            Mono<OperationAnalyseResponse.GlobalKpiSql> globalKpiSqlMono = operationRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
-            Mono<List<OperationAnalyseResponse.StatusStat>> statusStatsMono = operationRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<OperationAnalyseResponse.TypeStat>> typeStatsMono = operationRepository.getTypeStats(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<OperationAnalyseResponse.PharmaStat>> pharmaStatsMono = operationRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<OperationAnalyseResponse.UserStat>> userStatsMono = operationRepository.getTopUsers(sFilter, uFilter, pFilter, start, end).collectList();
-            Mono<List<OperationAnalyseResponse.TimelineStat>> timelineStatsMono = operationRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+            Mono<OperationAnalyseResponse.GlobalKpiSql> globalKpiSqlMono = operationRepository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());
+            Mono<List<OperationAnalyseResponse.StatusStat>> statusStatsMono = operationRepository.getStatusStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<OperationAnalyseResponse.TypeStat>> typeStatsMono = operationRepository.getTypeStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<OperationAnalyseResponse.PharmaStat>> pharmaStatsMono = operationRepository.getTopPharmas(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<OperationAnalyseResponse.UserStat>> userStatsMono = operationRepository.getTopUsers(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+            Mono<List<OperationAnalyseResponse.TimelineStat>> timelineStatsMono = operationRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
             // 2. Max par granularité
-            Mono<OperationAnalyseResponse.GranularityStat> maxDayMono = operationRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+            Mono<OperationAnalyseResponse.GranularityStat> maxDayMono = operationRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new OperationAnalyseResponse.GranularityStat("-", "0"));
-            Mono<OperationAnalyseResponse.GranularityStat> maxWeekMono = operationRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+            Mono<OperationAnalyseResponse.GranularityStat> maxWeekMono = operationRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new OperationAnalyseResponse.GranularityStat("-", "0"));
-            Mono<OperationAnalyseResponse.GranularityStat> maxMonthMono = operationRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+            Mono<OperationAnalyseResponse.GranularityStat> maxMonthMono = operationRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new OperationAnalyseResponse.GranularityStat("-", "0"));
-            Mono<OperationAnalyseResponse.GranularityStat> maxYearMono = operationRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+            Mono<OperationAnalyseResponse.GranularityStat> maxYearMono = operationRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, query.start(), query.end())
                     .defaultIfEmpty(new OperationAnalyseResponse.GranularityStat("-", "0"));
 
             // 3. Assemblage (10 sources)
@@ -104,8 +105,8 @@ public class OperationQueryHandlerImpl implements OperationQueryHandler {
                         long totalOperations = globalKpiSql.totaloperations() != null ? Long.parseLong(globalKpiSql.totaloperations()) : 0L;
 
                         // Calcul du nombre d'opérations par jour
-                        LocalDate startDate = LocalDate.parse(start, DateTimeFormatter.ISO_LOCAL_DATE);
-                        LocalDate endDate = LocalDate.parse(end, DateTimeFormatter.ISO_LOCAL_DATE);
+                        LocalDate startDate = LocalDate.parse(query.start(), DateTimeFormatter.ISO_LOCAL_DATE);
+                        LocalDate endDate = LocalDate.parse(query.end(), DateTimeFormatter.ISO_LOCAL_DATE);
                         long daysCount = ChronoUnit.DAYS.between(startDate, endDate) + 1;
                         double operationsPerDay = daysCount > 0 ? (double) totalOperations / daysCount : 0;
 
@@ -124,7 +125,7 @@ public class OperationQueryHandlerImpl implements OperationQueryHandler {
 
                         OperationAnalyseResponse.MaxRecordsByGranularity maxRecords =
                                 new OperationAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
-                        OperationAnalyseResponse.Period period = calculatePeriod(start, end);
+                        OperationAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                         return new OperationAnalyseResponse(
                                 globalKpi, statusStatsCalc, typeStatsCalc, pharmaStatsCalc, userStatsCalc,

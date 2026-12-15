@@ -1,5 +1,6 @@
 package com.smu.league.operations.incident.query.api.handler;
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.operations.incident.query.api.response.IncidentResponse;
 import com.smu.league.operations.query.api.response.IncidentAnalyseResponse;
@@ -14,5 +15,5 @@ public interface IncidentQueryHandler {
 
     Flux<IncidentResponse> searchByName(String name);
 
-    Mono<IncidentAnalyseResponse> analyse(String status, String username, String pharmaCode, String start, String end);
+    Mono<IncidentAnalyseResponse> analyse(GetByAnalysisQuery query);
 }

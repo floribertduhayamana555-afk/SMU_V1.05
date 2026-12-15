@@ -1,5 +1,6 @@
 package com.smu.league.operations.operation.query.api.controller;
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.operations.operation.query.api.dto.AllLookupOperationResponse;
 import com.smu.league.operations.operation.query.api.dto.LookupOperationResponse;
@@ -54,14 +55,9 @@ public class OperationQueryController {
     }
 
     @Operation(summary = "Analyse du journal des modifications système")
-    @GetMapping(path = "/analyse")
-    public Mono<ResponseEntity<OperationAnalyseResponse>> analyse(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String pharmaCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return operationQueryHandler.analyse(status, username, pharmaCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<OperationAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return operationQueryHandler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 }
