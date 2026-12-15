@@ -4,6 +4,7 @@ import com.smu.league.bankAccountDeposit.query.api.dto.AllLookupBankAccountDepos
 import com.smu.league.bankAccountDeposit.query.api.dto.LookupBankAccountDepositResponse;
 import com.smu.league.bankAccountDeposit.query.api.handler.BankAccountDepositQueryHandler;
 import com.smu.league.bankAccountDeposit.query.api.response.BankAccountDepositAnalyseResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,14 +44,9 @@ public class BankAccountDepositLookupController {
     }
 
     @Operation(summary = "Analyse des dépôts bancaires")
-    @GetMapping(path = "/analyse")
-    public Mono<ResponseEntity<BankAccountDepositAnalyseResponse>> analyse(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String pharmacyCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return bankAccountDepositQueryHandler.analyse(status, username, pharmacyCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<BankAccountDepositAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return bankAccountDepositQueryHandler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 

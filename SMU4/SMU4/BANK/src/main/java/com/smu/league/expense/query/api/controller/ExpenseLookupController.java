@@ -1,6 +1,7 @@
 package com.smu.league.expense.query.api.controller;
 
 import com.smu.league.expense.query.api.response.ExpenseAnalyseResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.expense.query.api.dto.AllLookupExpenseResponse;
 import com.smu.league.expense.query.api.dto.LookupExpenseResponse;
@@ -44,14 +45,9 @@ public class ExpenseLookupController {
 
 
     @Operation(summary = "Analyse des dépenses")
-    @GetMapping(path = "/analyse")
-    public Mono<ResponseEntity<ExpenseAnalyseResponse>> analyse(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String pharmacyCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return expenseQueryHandler.analyse(status, username, pharmacyCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<ExpenseAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return expenseQueryHandler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 

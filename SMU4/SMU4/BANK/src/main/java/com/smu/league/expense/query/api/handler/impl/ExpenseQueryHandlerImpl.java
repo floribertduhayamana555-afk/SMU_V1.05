@@ -2,6 +2,7 @@ package com.smu.league.expense.query.api.handler.impl;
 
 import com.smu.league.expense.query.api.response.ExpenseAnalyseResponse;
 import com.smu.league.expenseDet.query.api.repository.ExpenseDetRepository;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.expense.core.model.Expense;
 import com.smu.league.expense.query.api.handler.ExpenseQueryHandler;
@@ -53,29 +54,29 @@ public class ExpenseQueryHandlerImpl implements ExpenseQueryHandler {
     }
 
     @Override
-    public Mono<ExpenseAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+    public Mono<ExpenseAnalyseResponse> analyse(GetByAnalysisQuery query) {
         String groupBy = "day";
 
-        String sFilter = (status != null && !status.isEmpty()) ? status : null;
-        String uFilter = (username != null && !username.isEmpty()) ? username : null;
-        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+        String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+        String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
         // 1. Lancement en parallèle
-        Mono<ExpenseAnalyseResponse.GlobalKpi> globalKpiMono = expenseRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
-        Mono<List<ExpenseAnalyseResponse.StatusStat>> statusStatsMono = expenseRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<ExpenseAnalyseResponse.PharmaStat>> pharmaStatsMono = expenseRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<ExpenseAnalyseResponse.ExpenseTypeStat>> expenseTypeStatsMono = expenseRepository.getTopExpenseTypes(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<ExpenseAnalyseResponse.ExpenseDetStat>> expenseDetStatsMono = expenseRepository.getTopExpenseDets(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<ExpenseAnalyseResponse.TimelineStat>> timelineStatsMono = expenseRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<ExpenseAnalyseResponse.GlobalKpi> globalKpiMono = expenseRepository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());
+        Mono<List<ExpenseAnalyseResponse.StatusStat>> statusStatsMono = expenseRepository.getStatusStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<ExpenseAnalyseResponse.PharmaStat>> pharmaStatsMono = expenseRepository.getTopPharmas(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<ExpenseAnalyseResponse.ExpenseTypeStat>> expenseTypeStatsMono = expenseRepository.getTopExpenseTypes(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<ExpenseAnalyseResponse.ExpenseDetStat>> expenseDetStatsMono = expenseRepository.getTopExpenseDets(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<ExpenseAnalyseResponse.TimelineStat>> timelineStatsMono = expenseRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
         // 2. Max par granularité
-        Mono<ExpenseAnalyseResponse.GranularityStat> maxDayMono = expenseRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+        Mono<ExpenseAnalyseResponse.GranularityStat> maxDayMono = expenseRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ExpenseAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<ExpenseAnalyseResponse.GranularityStat> maxWeekMono = expenseRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+        Mono<ExpenseAnalyseResponse.GranularityStat> maxWeekMono = expenseRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ExpenseAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<ExpenseAnalyseResponse.GranularityStat> maxMonthMono = expenseRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+        Mono<ExpenseAnalyseResponse.GranularityStat> maxMonthMono = expenseRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ExpenseAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<ExpenseAnalyseResponse.GranularityStat> maxYearMono = expenseRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+        Mono<ExpenseAnalyseResponse.GranularityStat> maxYearMono = expenseRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ExpenseAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage (10 sources)
@@ -99,7 +100,7 @@ public class ExpenseQueryHandlerImpl implements ExpenseQueryHandler {
 
                     ExpenseAnalyseResponse.MaxRecordsByGranularity maxRecords =
                             new ExpenseAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
-                    ExpenseAnalyseResponse.Period period = calculatePeriod(start, end);
+                    ExpenseAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                     return new ExpenseAnalyseResponse(
                             globalKpi, statusStatsCalc, pharmaStatsCalc, expenseTypeStatsCalc, expenseDetStatsCalc,

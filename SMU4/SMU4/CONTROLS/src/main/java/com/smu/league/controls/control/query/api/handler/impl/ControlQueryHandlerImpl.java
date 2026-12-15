@@ -1,6 +1,7 @@
 package com.smu.league.controls.control.query.api.handler.impl;
 
 import com.smu.league.controls.control.query.api.response.ControlAnalyseResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.controls.control.core.model.Control;
 import com.smu.league.controls.control.query.api.handler.ControlQueryHandler;
@@ -88,28 +89,28 @@ public class ControlQueryHandlerImpl implements ControlQueryHandler {
 
 
 @Override
-public Mono<ControlAnalyseResponse> analyse(String controlStatus, String controlType, String pharmacyCode, String start, String end) {
+public Mono<ControlAnalyseResponse> analyse(GetByAnalysisQuery query) {
         String groupBy = "day";
 
-        String csFilter = (controlStatus != null && !controlStatus.isEmpty()) ? controlStatus : null;
-        String ctFilter = (controlType != null && !controlType.isEmpty()) ? controlType : null;
-        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+        String csFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+        String ctFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
         // 1. Lancement en parallèle
-        Mono<ControlAnalyseResponse.GlobalKpi> globalKpiMono = controlRepository.getGlobalKpi(csFilter, ctFilter, pFilter, start, end);
-        Mono<List<ControlAnalyseResponse.StatusStat>> statusStatsMono = controlRepository.getStatusStats(csFilter, ctFilter, pFilter, start, end).collectList();
-        Mono<List<ControlAnalyseResponse.TypeStat>> typeStatsMono = controlRepository.getTypeStats(csFilter, ctFilter, pFilter, start, end).collectList();
-        Mono<List<ControlAnalyseResponse.PharmaStat>> pharmaStatsMono = controlRepository.getTopPharmas(csFilter, ctFilter, pFilter, start, end).collectList();
-        Mono<List<ControlAnalyseResponse.TimelineStat>> timelineStatsMono = controlRepository.getTimelineStats(groupBy, csFilter, ctFilter, pFilter, start, end).collectList();
+        Mono<ControlAnalyseResponse.GlobalKpi> globalKpiMono = controlRepository.getGlobalKpi(csFilter, ctFilter, pFilter, query.start(), query.end());
+        Mono<List<ControlAnalyseResponse.StatusStat>> statusStatsMono = controlRepository.getStatusStats(csFilter, ctFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<ControlAnalyseResponse.TypeStat>> typeStatsMono = controlRepository.getTypeStats(csFilter, ctFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<ControlAnalyseResponse.PharmaStat>> pharmaStatsMono = controlRepository.getTopPharmas(csFilter, ctFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<ControlAnalyseResponse.TimelineStat>> timelineStatsMono = controlRepository.getTimelineStats(groupBy, csFilter, ctFilter, pFilter, query.start(), query.end()).collectList();
 
         // 2. Max par granularité
-        Mono<ControlAnalyseResponse.GranularityStat> maxDayMono = controlRepository.getMaxRecordByFormat("YYYY-MM-DD", csFilter, ctFilter, pFilter, start, end)
+        Mono<ControlAnalyseResponse.GranularityStat> maxDayMono = controlRepository.getMaxRecordByFormat("YYYY-MM-DD", csFilter, ctFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ControlAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<ControlAnalyseResponse.GranularityStat> maxWeekMono = controlRepository.getMaxRecordByFormat("IYYY-IW", csFilter, ctFilter, pFilter, start, end)
+        Mono<ControlAnalyseResponse.GranularityStat> maxWeekMono = controlRepository.getMaxRecordByFormat("IYYY-IW", csFilter, ctFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ControlAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<ControlAnalyseResponse.GranularityStat> maxMonthMono = controlRepository.getMaxRecordByFormat("YYYY-MM", csFilter, ctFilter, pFilter, start, end)
+        Mono<ControlAnalyseResponse.GranularityStat> maxMonthMono = controlRepository.getMaxRecordByFormat("YYYY-MM", csFilter, ctFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ControlAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<ControlAnalyseResponse.GranularityStat> maxYearMono = controlRepository.getMaxRecordByFormat("YYYY", csFilter, ctFilter, pFilter, start, end)
+        Mono<ControlAnalyseResponse.GranularityStat> maxYearMono = controlRepository.getMaxRecordByFormat("YYYY", csFilter, ctFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new ControlAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage (9 sources)
@@ -133,7 +134,7 @@ public Mono<ControlAnalyseResponse> analyse(String controlStatus, String control
 
                     ControlAnalyseResponse.MaxRecordsByGranularity maxRecords =
                             new ControlAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
-                    ControlAnalyseResponse.Period period = calculatePeriod(start, end);
+                    ControlAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                     return new ControlAnalyseResponse(
                             globalKpi, statusStatsCalc, typeStatsCalc, pharmaStatsCalc,

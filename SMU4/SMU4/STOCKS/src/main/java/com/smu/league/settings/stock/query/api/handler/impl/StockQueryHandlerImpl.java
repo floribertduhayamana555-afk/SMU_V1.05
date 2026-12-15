@@ -1,5 +1,6 @@
 package com.smu.league.settings.stock.query.api.handler.impl;
 import com.smu.league.feign.common.STATUS;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import com.smu.league.feign.query.query.GetByStatusQuery;
@@ -77,29 +78,30 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
 
 
     @Override
-    public Mono<StockAnalyseResponse> analyse(String status, String pharmacyCode, String start, String end) {
+    public Mono<StockAnalyseResponse> analyse(GetByAnalysisQuery query) {
         String groupBy = "day";
 
-        String sFilter = (status != null && !status.isEmpty()) ? status : null;
-        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+        String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+        String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
         // 1. Lancement de toutes les requêtes d'agrégation en parallèle
-        Mono<StockAnalyseResponse.GlobalKpi> globalKpiMono = stockRepository.getGlobalKpi(sFilter, pFilter, start, end);
+        Mono<StockAnalyseResponse.GlobalKpi> globalKpiMono = stockRepository.getGlobalKpi(sFilter, pFilter, query.start(), query.end());
 
-        Mono<List<StockAnalyseResponse.StatusStat>> statusStatsMono = stockRepository.getStatusStats(sFilter, pFilter, start, end).collectList();
-        Mono<List<StockAnalyseResponse.PharmaStat>> pharmaStatsMono = stockRepository.getTopPharmas(sFilter, pFilter, start, end).collectList();
-        Mono<List<StockAnalyseResponse.ProductStat>> productStatsMono = stockRepository.getTopProducts(sFilter, pFilter, start, end).collectList();
+        Mono<List<StockAnalyseResponse.StatusStat>> statusStatsMono = stockRepository.getStatusStats(sFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<StockAnalyseResponse.PharmaStat>> pharmaStatsMono = stockRepository.getTopPharmas(sFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<StockAnalyseResponse.ProductStat>> productStatsMono = stockRepository.getTopProducts(sFilter, pFilter, query.start(), query.end()).collectList();
 
-        Mono<List<StockAnalyseResponse.TimelineStat>> timelineStatsMono = stockRepository.getTimelineStats(groupBy, sFilter, pFilter, start, end).collectList();
+        Mono<List<StockAnalyseResponse.TimelineStat>> timelineStatsMono = stockRepository.getTimelineStats(groupBy, sFilter, pFilter, query.start(), query.end()).collectList();
 
         // 2. Calcul des Max par granularité
-        Mono<StockAnalyseResponse.GranularityStat> maxDayMono = stockRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, pFilter, start, end)
+        Mono<StockAnalyseResponse.GranularityStat> maxDayMono = stockRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<StockAnalyseResponse.GranularityStat> maxWeekMono = stockRepository.getMaxRecordByFormat("IYYY-IW", sFilter, pFilter, start, end)
+        Mono<StockAnalyseResponse.GranularityStat> maxWeekMono = stockRepository.getMaxRecordByFormat("IYYY-IW", sFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<StockAnalyseResponse.GranularityStat> maxMonthMono = stockRepository.getMaxRecordByFormat("YYYY-MM", sFilter, pFilter, start, end)
+        Mono<StockAnalyseResponse.GranularityStat> maxMonthMono = stockRepository.getMaxRecordByFormat("YYYY-MM", sFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<StockAnalyseResponse.GranularityStat> maxYearMono = stockRepository.getMaxRecordByFormat("YYYY", sFilter, pFilter, start, end)
+        Mono<StockAnalyseResponse.GranularityStat> maxYearMono = stockRepository.getMaxRecordByFormat("YYYY", sFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new StockAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage réactif
@@ -115,7 +117,6 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
                     StockAnalyseResponse.GranularityStat maxMonth = (StockAnalyseResponse.GranularityStat) objects[7];
                     StockAnalyseResponse.GranularityStat maxYear = (StockAnalyseResponse.GranularityStat) objects[8];
 
-                    // CORRECTION : utilisation des getters en minuscules (totalamount(), stockcount(), etc.)
                     List<StockAnalyseResponse.StatusStat> statusStatsCalculated = calculateStatusPercentages(statusStats, globalKpi.totalamount());
                     List<StockAnalyseResponse.PharmaStat> pharmaStatsCalculated = calculatePharmaPercentages(pharmaStats, globalKpi.totalamount());
                     List<StockAnalyseResponse.ProductStat> productStatsCalculated = calculateProductPercentages(productStats, globalKpi.totalamount());
@@ -124,7 +125,7 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
                             maxDay, maxWeek, maxMonth, maxYear
                     );
 
-                    StockAnalyseResponse.Period period = calculatePeriod(start, end);
+                    StockAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                     return new StockAnalyseResponse(
                             globalKpi, statusStatsCalculated, pharmaStatsCalculated, productStatsCalculated,

@@ -1,5 +1,6 @@
 package com.smu.league.crash.query.api.controller;
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.crash.query.api.dto.AllLookupCrashResponse;
 import com.smu.league.crash.query.api.response.CrashAnalyseResponse;
@@ -53,14 +54,9 @@ public class CrashLookupController {
 
 
     @Operation(summary = "Analyse des crashes")
-    @GetMapping(path = "/analyse")
-    public Mono<ResponseEntity<CrashAnalyseResponse>> analyse(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String pharmacyCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return crashQueryHandler.analyse(status, username, pharmacyCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<CrashAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return crashQueryHandler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 

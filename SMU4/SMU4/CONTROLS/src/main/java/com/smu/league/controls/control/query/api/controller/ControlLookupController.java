@@ -1,6 +1,7 @@
 package com.smu.league.controls.control.query.api.controller;
 
 import com.smu.league.controls.control.query.api.response.ControlAnalyseResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.controls.control.query.api.dto.AllLookupControlResponse;
 import com.smu.league.controls.control.query.api.dto.LookupControlResponse;
@@ -45,14 +46,9 @@ public class ControlLookupController {
 
 
     @Operation(summary = "Analyse des contrôles en pharmacie")
-    @GetMapping(path = "/analyse")
-    public Mono<ResponseEntity<ControlAnalyseResponse>> analyse(
-            @RequestParam(required = false) String controlStatus,
-            @RequestParam(required = false) String controlType,
-            @RequestParam(required = false) String pharmacyCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return controlQueryHandler.analyse(controlStatus, controlType, pharmacyCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<ControlAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return controlQueryHandler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 }

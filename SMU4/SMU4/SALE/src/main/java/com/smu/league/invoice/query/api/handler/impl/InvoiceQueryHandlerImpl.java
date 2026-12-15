@@ -1,4 +1,5 @@
 package com.smu.league.invoice.query.api.handler.impl;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.invoice.core.model.Invoice;
 import com.smu.league.invoice.query.api.handler.InvoiceQueryHandler;
@@ -34,28 +35,27 @@ public class InvoiceQueryHandlerImpl implements InvoiceQueryHandler {
     }
 
     @Override
-    public Mono<InvoiceAnalyseResponse> analyse(String status, String username, String pharmacyCode,
-                                                 String start, String end) {
+    public Mono<InvoiceAnalyseResponse> analyse(GetByAnalysisQuery query) {
         String groupBy = "day";
 
-        String sFilter = (status != null && !status.isEmpty()) ? status : null;
-        String uFilter = (username != null && !username.isEmpty()) ? username : null;
-        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+        String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+        String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
         // 1. Lancement de toutes les requêtes d'agrégation en parallèle
-        Mono<InvoiceAnalyseResponse.GlobalKpi> globalKpiMono = repository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
+        Mono<InvoiceAnalyseResponse.GlobalKpi> globalKpiMono = repository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());
 
-        Mono<List<InvoiceAnalyseResponse.StatusStat>> statusStatsMono = repository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<InvoiceAnalyseResponse.PharmaStat>> pharmaStatsMono = repository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<InvoiceAnalyseResponse.DrugStat>> drugStatsMono = repository.getTopDrugs(sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<InvoiceAnalyseResponse.StatusStat>> statusStatsMono = repository.getStatusStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<InvoiceAnalyseResponse.PharmaStat>> pharmaStatsMono = repository.getTopPharmas(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<InvoiceAnalyseResponse.DrugStat>> drugStatsMono = repository.getTopDrugs(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
-        Mono<List<InvoiceAnalyseResponse.TimelineStat>> timelineStatsMono = repository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<List<InvoiceAnalyseResponse.TimelineStat>> timelineStatsMono = repository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
         // 2. Calcul des Max par granularité (4 petites requêtes très rapides)
-        Mono<InvoiceAnalyseResponse.GranularityStat> maxDayMono = repository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<InvoiceAnalyseResponse.GranularityStat> maxWeekMono = repository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<InvoiceAnalyseResponse.GranularityStat> maxMonthMono = repository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<InvoiceAnalyseResponse.GranularityStat> maxYearMono = repository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxDayMono = repository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, query.start(), query.end()).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxWeekMono = repository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, query.start(), query.end()).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxMonthMono = repository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, query.start(), query.end()).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
+        Mono<InvoiceAnalyseResponse.GranularityStat> maxYearMono = repository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, query.start(), query.end()).defaultIfEmpty(new InvoiceAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage réactif
         return Mono.zip(
@@ -79,7 +79,7 @@ public class InvoiceQueryHandlerImpl implements InvoiceQueryHandler {
                             maxDay, maxWeek, maxMonth, maxYear
                     );
 
-                    InvoiceAnalyseResponse.Period period = calculatePeriod(start, end);
+                    InvoiceAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                     return new InvoiceAnalyseResponse(
                             globalKpi, statusStatsCalculated, pharmaStatsCalculated, drugStatsCalculated,

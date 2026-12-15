@@ -1,6 +1,7 @@
 package com.smu.league.invoice.query.api.controller;
 
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.invoice.query.api.dto.AllLookupInvoiceResponse;
 import com.smu.league.invoice.query.api.dto.LookupInvoiceResponse;
@@ -48,14 +49,9 @@ public class InvoiceController {
     }
 
     @Operation(summary = "Analyse sales")
-    @GetMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<InvoiceAnalyseResponse>> analyse(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String username,
-            @RequestParam(required = false) String pharmacyCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-        return handler.analyse(status, username, pharmacyCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<InvoiceAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return handler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 

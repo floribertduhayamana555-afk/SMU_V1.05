@@ -5,6 +5,7 @@ import com.smu.league.bankAccountWithdraw.query.api.handler.BankAccountWithdrawQ
 import com.smu.league.bankAccountWithdraw.query.api.repository.BankAccountWithdrawRepository;
 import com.smu.league.bankAccountWithdraw.query.api.response.BankAccountWithdrawAnalyseResponse;
 import com.smu.league.bankAccountWithdraw.query.api.response.BankAccountWithdrawResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -55,29 +56,29 @@ public class BankAccountWithdrawQueryHandlerImpl implements BankAccountWithdrawQ
     }
 
     @Override
-    public Mono<BankAccountWithdrawAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+    public Mono<BankAccountWithdrawAnalyseResponse> analyse(GetByAnalysisQuery query) {
         String groupBy = "day";
 
-        String sFilter = (status != null && !status.isEmpty()) ? status : null;
-        String uFilter = (username != null && !username.isEmpty()) ? username : null;
-        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+        String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+        String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
         // 1. Lancement en parallèle
-        Mono<BankAccountWithdrawAnalyseResponse.GlobalKpi> globalKpiMono = bankAccountWithdrawRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
-        Mono<List<BankAccountWithdrawAnalyseResponse.StatusStat>> statusStatsMono = bankAccountWithdrawRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountWithdrawAnalyseResponse.PharmaStat>> pharmaStatsMono = bankAccountWithdrawRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountWithdrawAnalyseResponse.OwnerStat>> ownerStatsMono = bankAccountWithdrawRepository.getTopOwners(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountWithdrawAnalyseResponse.MotifStat>> motifStatsMono = bankAccountWithdrawRepository.getTopMotifs(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountWithdrawAnalyseResponse.TimelineStat>> timelineStatsMono = bankAccountWithdrawRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<BankAccountWithdrawAnalyseResponse.GlobalKpi> globalKpiMono = bankAccountWithdrawRepository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());
+        Mono<List<BankAccountWithdrawAnalyseResponse.StatusStat>> statusStatsMono = bankAccountWithdrawRepository.getStatusStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.PharmaStat>> pharmaStatsMono = bankAccountWithdrawRepository.getTopPharmas(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.OwnerStat>> ownerStatsMono = bankAccountWithdrawRepository.getTopOwners(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.MotifStat>> motifStatsMono = bankAccountWithdrawRepository.getTopMotifs(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountWithdrawAnalyseResponse.TimelineStat>> timelineStatsMono = bankAccountWithdrawRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
         // 2. Max par granularité
-        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxDayMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxDayMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxWeekMono = bankAccountWithdrawRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxWeekMono = bankAccountWithdrawRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxMonthMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxMonthMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxYearMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountWithdrawAnalyseResponse.GranularityStat> maxYearMono = bankAccountWithdrawRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountWithdrawAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage
@@ -101,7 +102,7 @@ public class BankAccountWithdrawQueryHandlerImpl implements BankAccountWithdrawQ
 
                     BankAccountWithdrawAnalyseResponse.MaxRecordsByGranularity maxRecords =
                             new BankAccountWithdrawAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
-                    BankAccountWithdrawAnalyseResponse.Period period = calculatePeriod(start, end);
+                    BankAccountWithdrawAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                     return new BankAccountWithdrawAnalyseResponse(
                             globalKpi, statusStatsCalc, pharmaStatsCalc, ownerStatsCalc, motifStatsCalc,

@@ -5,6 +5,7 @@ import com.smu.league.bankAccountDeposit.query.api.handler.BankAccountDepositQue
 import com.smu.league.bankAccountDeposit.query.api.repository.BankAccountDepositRepository;
 import com.smu.league.bankAccountDeposit.query.api.response.BankAccountDepositAnalyseResponse;
 import com.smu.league.bankAccountDeposit.query.api.response.BankAccountDepositResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -53,29 +54,29 @@ public class BankAccountDepositQueryHandlerImpl implements BankAccountDepositQue
                 bankAccountDeposit.getLogCreatedYear());
     }
     @Override
-    public Mono<BankAccountDepositAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+    public Mono<BankAccountDepositAnalyseResponse> analyse(GetByAnalysisQuery query) {
         String groupBy = "day";
 
-        String sFilter = (status != null && !status.isEmpty()) ? status : null;
-        String uFilter = (username != null && !username.isEmpty()) ? username : null;
-        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+        String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+        String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
         // 1. Lancement en parallèle
-        Mono<BankAccountDepositAnalyseResponse.GlobalKpi> globalKpiMono = bankAccountDepositRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
-        Mono<List<BankAccountDepositAnalyseResponse.StatusStat>> statusStatsMono = bankAccountDepositRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountDepositAnalyseResponse.PharmaStat>> pharmaStatsMono = bankAccountDepositRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountDepositAnalyseResponse.OwnerStat>> ownerStatsMono = bankAccountDepositRepository.getTopOwners(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountDepositAnalyseResponse.MotifStat>> motifStatsMono = bankAccountDepositRepository.getTopMotifs(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<BankAccountDepositAnalyseResponse.TimelineStat>> timelineStatsMono = bankAccountDepositRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<BankAccountDepositAnalyseResponse.GlobalKpi> globalKpiMono = bankAccountDepositRepository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());
+        Mono<List<BankAccountDepositAnalyseResponse.StatusStat>> statusStatsMono = bankAccountDepositRepository.getStatusStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.PharmaStat>> pharmaStatsMono = bankAccountDepositRepository.getTopPharmas(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.OwnerStat>> ownerStatsMono = bankAccountDepositRepository.getTopOwners(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.MotifStat>> motifStatsMono = bankAccountDepositRepository.getTopMotifs(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<BankAccountDepositAnalyseResponse.TimelineStat>> timelineStatsMono = bankAccountDepositRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
         // 2. Max par granularité
-        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxDayMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxDayMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxWeekMono = bankAccountDepositRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxWeekMono = bankAccountDepositRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxMonthMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxMonthMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxYearMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+        Mono<BankAccountDepositAnalyseResponse.GranularityStat> maxYearMono = bankAccountDepositRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new BankAccountDepositAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage
@@ -99,7 +100,7 @@ public class BankAccountDepositQueryHandlerImpl implements BankAccountDepositQue
 
                     BankAccountDepositAnalyseResponse.MaxRecordsByGranularity maxRecords =
                             new BankAccountDepositAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
-                    BankAccountDepositAnalyseResponse.Period period = calculatePeriod(start, end);
+                    BankAccountDepositAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                     return new BankAccountDepositAnalyseResponse(
                             globalKpi, statusStatsCalc, pharmaStatsCalc, ownerStatsCalc, motifStatsCalc,

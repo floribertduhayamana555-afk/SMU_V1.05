@@ -46,7 +46,7 @@ public class ClosureLookupController {
 
 
         @Operation(summary = "Analyse des clôtures de caisse")
-        @GetMapping(path = "/analyse")
+        @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
         public Mono<ResponseEntity<ClosureAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
             return closureQueryHandler.analyse(query)
                     .map(ResponseEntity::ok);

@@ -1,5 +1,6 @@
 package com.smu.league.invoice.query.api.handler;
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.invoice.query.api.response.InvoiceAnalyseResponse;
 import com.smu.league.invoice.query.api.response.InvoiceResponse;
@@ -11,6 +12,5 @@ public interface InvoiceQueryHandler {
 
     Mono<InvoiceResponse> getByCode(GetByCodeQuery query);
 
-    Mono<InvoiceAnalyseResponse> analyse(String status, String username, String pharmacyCode,
-                                          String start, String end);
+    Mono<InvoiceAnalyseResponse> analyse(GetByAnalysisQuery query);
 }

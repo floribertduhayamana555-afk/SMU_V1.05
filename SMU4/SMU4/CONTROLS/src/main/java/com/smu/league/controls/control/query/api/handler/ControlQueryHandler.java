@@ -1,6 +1,7 @@
 package com.smu.league.controls.control.query.api.handler;
 
 import com.smu.league.controls.control.query.api.response.ControlAnalyseResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.controls.control.query.api.response.ControlResponse;
 import reactor.core.publisher.Flux;
@@ -11,5 +12,5 @@ public interface ControlQueryHandler {
 
     Mono<ControlResponse> findByCode(GetByCodeQuery query);
 
-    Mono<ControlAnalyseResponse> analyse(String controlStatus, String controlType, String pharmacyCode, String start, String end);
+    Mono<ControlAnalyseResponse> analyse(GetByAnalysisQuery query);
 }

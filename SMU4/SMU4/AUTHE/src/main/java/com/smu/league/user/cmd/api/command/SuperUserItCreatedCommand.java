@@ -22,9 +22,14 @@ public record SuperUserItCreatedCommand(
         String citizenNo,
         @Pattern(regexp = "^(MALE|FEMALE)$", message = "Gender must be male or female") @Schema(description = "Gender (MALE or FEMALE)", example = "MALE")
         String gender,
-        @NotNull(message = "This field must not be null") @Pattern(regexp = "^[A-Za-z0-9@.]{2,}$", message = "Username must have between 2 and 40 characters") @Schema(description = "Username", example = "Injira")
+        @NotNull(message = "This field must not be null") @Pattern(regexp = "^[A-Za-z0-9@.]{2,}$",
+                message = "Username must have between 2 and 40 characters")
+        @Schema(description = "Username", example = "Injira")
         String username,
-        @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%&*.])[A-Za-z0-9!@#$%&*]{8,}$", message = "Password must contain at least 8 characters, including one uppercase letter, one lowercase letter, one digit, and one special character among: ! @ # $ % & *. Spaces are not allowed.") @Schema(description = "Password", example = "Injira@2026")
+        @Pattern(
+                regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%&*.])[A-Za-z0-9!@#$%&*]{8,}$",
+                message = "Password must contain at least 8 characters, including one uppercase letter, one lowercase letter, one digit, and one special character among: ! @ # $ % & *. Spaces are not allowed.") @Schema(description = "Password",
+                example = "Injira@2026")
         String password,
         @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%&*.])[A-Za-z0-9!@#$%&*]{8,}$", message = "Password must contain at least 8 characters, including one uppercase letter, one lowercase letter, one digit, and one special character among: ! @ # $ % & *. Spaces are not allowed.") @Schema(description = "Password confirmation", example = "Injira@2026")
         String verifyPassword,

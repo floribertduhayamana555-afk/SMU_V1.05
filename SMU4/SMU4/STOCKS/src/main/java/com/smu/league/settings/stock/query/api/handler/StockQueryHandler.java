@@ -1,6 +1,7 @@
 package com.smu.league.settings.stock.query.api.handler;
 
 
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import com.smu.league.feign.query.query.GetByStatusQuery;
@@ -24,5 +25,5 @@ public interface StockQueryHandler {
 
     Mono<Boolean> verifyProductExistance(GetByProCodeAndPharmaAndExpirationQuery query);
 
-    Mono<StockAnalyseResponse> analyse(String status, String pharmacyCode, String start, String end);
+    Mono<StockAnalyseResponse> analyse(GetByAnalysisQuery query);
 }

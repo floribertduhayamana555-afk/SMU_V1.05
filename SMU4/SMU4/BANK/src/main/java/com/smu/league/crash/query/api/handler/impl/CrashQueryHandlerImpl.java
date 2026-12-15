@@ -3,6 +3,7 @@ package com.smu.league.crash.query.api.handler.impl;
 import com.smu.league.crash.query.api.response.CrashAnalyseResponse;
 import com.smu.league.feign.common.STATUS;
 import com.smu.league.feign.query.query.CrashSumQuery;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.crash.core.model.Crash;
 import com.smu.league.crash.query.api.response.CrashSumByStatusResponse;
@@ -95,28 +96,28 @@ public class CrashQueryHandlerImpl implements CrashQueryHandler {
     }
 
     @Override
-    public Mono<CrashAnalyseResponse> analyse(String status, String username, String pharmacyCode, String start, String end) {
+    public Mono<CrashAnalyseResponse> analyse(GetByAnalysisQuery query) {
         String groupBy = "day";
 
-        String sFilter = (status != null && !status.isEmpty()) ? status : null;
-        String uFilter = (username != null && !username.isEmpty()) ? username : null;
-        String pFilter = (pharmacyCode != null && !pharmacyCode.isEmpty()) ? pharmacyCode : null;
+        String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
+        String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
 
         // 1. Lancement en parallèle
-        Mono<CrashAnalyseResponse.GlobalKpi> globalKpiMono = crashRepository.getGlobalKpi(sFilter, uFilter, pFilter, start, end);
-        Mono<List<CrashAnalyseResponse.StatusStat>> statusStatsMono = crashRepository.getStatusStats(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<CrashAnalyseResponse.PharmaStat>> pharmaStatsMono = crashRepository.getTopPharmas(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<CrashAnalyseResponse.MotifStat>> motifStatsMono = crashRepository.getTopMotifs(sFilter, uFilter, pFilter, start, end).collectList();
-        Mono<List<CrashAnalyseResponse.TimelineStat>> timelineStatsMono = crashRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, start, end).collectList();
+        Mono<CrashAnalyseResponse.GlobalKpi> globalKpiMono = crashRepository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());
+        Mono<List<CrashAnalyseResponse.StatusStat>> statusStatsMono = crashRepository.getStatusStats(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<CrashAnalyseResponse.PharmaStat>> pharmaStatsMono = crashRepository.getTopPharmas(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<CrashAnalyseResponse.MotifStat>> motifStatsMono = crashRepository.getTopMotifs(sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
+        Mono<List<CrashAnalyseResponse.TimelineStat>> timelineStatsMono = crashRepository.getTimelineStats(groupBy, sFilter, uFilter, pFilter, query.start(), query.end()).collectList();
 
         // 2. Max par granularité
-        Mono<CrashAnalyseResponse.GranularityStat> maxDayMono = crashRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, start, end)
+        Mono<CrashAnalyseResponse.GranularityStat> maxDayMono = crashRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new CrashAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<CrashAnalyseResponse.GranularityStat> maxWeekMono = crashRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, start, end)
+        Mono<CrashAnalyseResponse.GranularityStat> maxWeekMono = crashRepository.getMaxRecordByFormat("IYYY-IW", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new CrashAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<CrashAnalyseResponse.GranularityStat> maxMonthMono = crashRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, start, end)
+        Mono<CrashAnalyseResponse.GranularityStat> maxMonthMono = crashRepository.getMaxRecordByFormat("YYYY-MM", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new CrashAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<CrashAnalyseResponse.GranularityStat> maxYearMono = crashRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, start, end)
+        Mono<CrashAnalyseResponse.GranularityStat> maxYearMono = crashRepository.getMaxRecordByFormat("YYYY", sFilter, uFilter, pFilter, query.start(), query.end())
                 .defaultIfEmpty(new CrashAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage (9 sources)
@@ -138,7 +139,7 @@ public class CrashQueryHandlerImpl implements CrashQueryHandler {
 
                     CrashAnalyseResponse.MaxRecordsByGranularity maxRecords =
                             new CrashAnalyseResponse.MaxRecordsByGranularity(maxDay, maxWeek, maxMonth, maxYear);
-                    CrashAnalyseResponse.Period period = calculatePeriod(start, end);
+                    CrashAnalyseResponse.Period period = calculatePeriod(query.start(), query.end());
 
                     return new CrashAnalyseResponse(
                             globalKpi, statusStatsCalc, pharmaStatsCalc, motifStatsCalc,

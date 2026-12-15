@@ -1,4 +1,5 @@
 package com.smu.league.settings.stock.query.api.controller;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
 import com.smu.league.feign.query.query.GetByStatusQuery;
@@ -71,14 +72,9 @@ public class StockQueryController {
 
 
     @Operation(summary = "Analyse du stock")
-    @GetMapping(path = "/analyse")
-    public Mono<ResponseEntity<StockAnalyseResponse>> analyse(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String pharmacyCode,
-            @RequestParam String start,
-            @RequestParam String end) {
-
-        return handler.analyse(status, pharmacyCode, start, end)
+    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<StockAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+        return handler.analyse(query)
                 .map(ResponseEntity::ok);
     }
 

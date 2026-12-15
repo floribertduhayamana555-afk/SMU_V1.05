@@ -18,6 +18,11 @@ public final class CODE {
         }
     }
     public static String generateStockCode(String last)             { return generate(last, "S1K",   "S1K1000000000"); }
+
+
+    public static String generateStockDetCode(String last)             { return generate(last, "S1T",   "S1T1000000000"); }
+
+
     public static String generateUnitCode(String last)             { return generate(last, "U1T",   "U1T1000000000"); }
     public static String generateFamilyCode(String lastCode) {return generate(lastCode, "F1Y", "F1Y1000000000");}
     public static String generateIncidentCode(String last) {return generate(last, "I1C", "I1C1000000000");}
