@@ -7,7 +7,6 @@ import reactor.core.publisher.Mono;
 public interface ControlPayload {
     void regexpCode(String textCode);
 
-    Mono<Boolean> createException(ControlCreatedCommand command);
 
     Mono<Boolean> updateException(ControlUpdatedCommand command);
 

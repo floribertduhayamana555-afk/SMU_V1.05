@@ -13,6 +13,8 @@ public record PurchaseResponse(
         String supplierCode,
         String supplierName,
         String username,
+        String pharmacyCode,
+        String pharmacyName,
         String status,
         String logCreatedAt,
         String logCreatedDate,

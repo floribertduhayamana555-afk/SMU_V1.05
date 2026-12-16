@@ -31,6 +31,8 @@ public record PurchaseDetResponse(
         String packageName,
         String dosage,
         String issuedBy,
+        String pharmacyCode,
+        String pharmacyName,
         String status,
         String logCreatedAt,
         String logCreatedDate,

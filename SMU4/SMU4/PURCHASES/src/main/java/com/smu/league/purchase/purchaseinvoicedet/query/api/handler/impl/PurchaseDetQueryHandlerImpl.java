@@ -59,6 +59,8 @@ public class PurchaseDetQueryHandlerImpl implements PurchaseDetQueryHandler {
                 e.getPackageName(),
                 e.getDosage(),
                 e.getIssuedBy(),
+                e.getPharmaCode(),
+                e.getPharmaName(),
                 e.getStatus(),
                 e.getLogCreatedAt(),
                 e.getLogCreatedDate(),

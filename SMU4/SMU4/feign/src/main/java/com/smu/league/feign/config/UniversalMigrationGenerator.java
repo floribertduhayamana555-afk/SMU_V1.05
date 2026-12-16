@@ -28,7 +28,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Component
-@ConditionalOnProperty(name = "spring.flyway.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "feign.migration.enabled", havingValue = "true", matchIfMissing = false)
 public class UniversalMigrationGenerator implements ApplicationRunner {
 
     @Autowired

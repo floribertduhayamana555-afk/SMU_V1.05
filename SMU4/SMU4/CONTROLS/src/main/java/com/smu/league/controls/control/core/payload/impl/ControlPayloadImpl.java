@@ -25,10 +25,7 @@ public class ControlPayloadImpl implements ControlPayload {
         }
     }
 
-    @Override
-    public Mono<Boolean> createException(ControlCreatedCommand command) {
-        return controlRepository.existsByControlName(command.controlName());
-    }
+
 
     @Override
     public Mono<Boolean> updateException(ControlUpdatedCommand command) {

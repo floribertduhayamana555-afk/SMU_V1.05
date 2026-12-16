@@ -4,10 +4,26 @@ package com.smu.league.feign.core.payload.impl;
 import com.smu.league.feign.cmd.*;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.payload.FeignPayload;
+import com.smu.league.feign.query.dto.LookupBankAccountDepositAnalyseResponse;
+import com.smu.league.feign.query.dto.LookupBankAccountWithdrawAnalyseResponse;
+import com.smu.league.feign.query.dto.LookupClosureAnalyseResponse;
+import com.smu.league.feign.query.dto.LookupCrashAnalyseResponse;
+import com.smu.league.feign.query.dto.LookupExpenseAnalyseResponse;
 import com.smu.league.feign.query.dto.LookupPharmacyResponse;
+import com.smu.league.feign.query.dto.LookupPurchaseAnalyseResponse;
+import com.smu.league.feign.query.dto.LookupSaleAnalyseResponse;
+import com.smu.league.feign.query.dto.LookupStockAnalyseResponse;
 import com.smu.league.feign.query.dto.LookupUserResponse;
+import com.smu.league.feign.query.query.GetByAnalysisQuery;
+import com.smu.league.feign.query.query.GetByBankAccountDepositAnalysisQuery;
+import com.smu.league.feign.query.query.GetByBankAccountWithdrawAnalysisQuery;
+import com.smu.league.feign.query.query.GetByClosureAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
+import com.smu.league.feign.query.query.GetByCrashAnalysisQuery;
 import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
+import com.smu.league.feign.query.query.GetByPurchaseAnalysisQuery;
+import com.smu.league.feign.query.query.GetBySaleAnalysisQuery;
+import com.smu.league.feign.query.query.GetByStockAnalysisQuery;
 import jakarta.annotation.PostConstruct;
 
 import java.net.InetAddress;
@@ -31,6 +47,7 @@ public class FeignPayloadImpl implements FeignPayload {
     private WebClient webClientStock;
     private WebClient webClientSetting;
     private WebClient webClientPurchase;
+    private WebClient webClientSale;
     private WebClient webClientOperation;
     private WebClient webClientBank;
     private static final String JWT_TOKEN_CONTEXT_KEY = "jwtToken";
@@ -42,9 +59,10 @@ public class FeignPayloadImpl implements FeignPayload {
         this.webClientSetting = this.webClientBuilder.baseUrl("http://" + hostIp + ":6002").build();
         this.webClientPurchase = this.webClientBuilder.baseUrl("http://" + hostIp + ":6003").build();
         this.webClientStock = this.webClientBuilder.baseUrl("http://" + hostIp + ":6004").build();
+        this.webClientSale = this.webClientBuilder.baseUrl("http://" + hostIp + ":6005").build();
         this.webClientOperation = this.webClientBuilder.baseUrl("http://" + hostIp + ":6009").build();
         this.webClientBank = this.webClientBuilder.baseUrl("http://" + hostIp + ":6006").build();
-//                "")
+
     }
 
 
@@ -307,6 +325,200 @@ public class FeignPayloadImpl implements FeignPayload {
                 log.error(" Error verifying pharmacy existence: {}", error.getMessage());
             }).onErrorResume((error) -> {
                 return Mono.just(new LookupPharmacyResponse(false, null));
+            });
+        });
+    }
+
+
+    @Override
+    public Mono<LookupExpenseAnalyseResponse> retreiveExpenseAnalysisData(GetByAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientBank.put()
+                    .uri("/api/v1/smu/league/banks/expense/lookup-expense/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.ExpenseAnalyseResponse.class)
+                    .map(expenseResponse -> new LookupExpenseAnalyseResponse(true, expenseResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Expense verification success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error verifying Expense existence: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupExpenseAnalyseResponse(false, null));
+            });
+        });
+    }
+
+    @Override
+    public Mono<LookupPurchaseAnalyseResponse> retreivePurchaseAnalysisData(GetByPurchaseAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientPurchase.put()
+                    .uri("/api/v1/smu/league/purchase/purchase/lookup/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.PurchaseAnalyseResponse.class)
+                    .map(purchaseResponse -> new LookupPurchaseAnalyseResponse(true, purchaseResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Purchase analysis success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error retrieving purchase analysis: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupPurchaseAnalyseResponse(false, null));
+            });
+        });
+    }
+
+    @Override
+    public Mono<LookupSaleAnalyseResponse> retreiveSaleAnalysisData(GetBySaleAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientSale.put()
+                    .uri("/api/v1/smu/league/sale/sale/lookup/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.SaleAnalyseResponse.class)
+                    .map(saleResponse -> new LookupSaleAnalyseResponse(true, saleResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Sale analysis success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error retrieving sale analysis: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupSaleAnalyseResponse(false, null));
+            });
+        });
+    }
+
+    @Override
+    public Mono<LookupStockAnalyseResponse> retreiveStockAnalysisData(GetByStockAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientStock.put()
+                    .uri("/api/v1/smu/league/stock/stock/lookup/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.StockAnalyseResponse.class)
+                    .map(stockResponse -> new LookupStockAnalyseResponse(true, stockResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Stock analysis success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error retrieving stock analysis: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupStockAnalyseResponse(false, null));
+            });
+        });
+    }
+
+    @Override
+    public Mono<LookupClosureAnalyseResponse> retreiveClosureAnalysisData(GetByClosureAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientBank.put()
+                    .uri("/api/v1/smu/league/banks/closure/lookup-closure/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.ClosureAnalyseResponse.class)
+                    .map(closureResponse -> new LookupClosureAnalyseResponse(true, closureResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Closure analysis success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error retrieving closure analysis: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupClosureAnalyseResponse(false, null));
+            });
+        });
+    }
+
+    @Override
+    public Mono<LookupCrashAnalyseResponse> retreiveCrashAnalysisData(GetByCrashAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientBank.put()
+                    .uri("/api/v1/smu/league/banks/crash/lookup-crash/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.CrashAnalyseResponse.class)
+                    .map(crashResponse -> new LookupCrashAnalyseResponse(true, crashResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Crash analysis success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error retrieving crash analysis: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupCrashAnalyseResponse(false, null));
+            });
+        });
+    }
+
+    @Override
+    public Mono<LookupBankAccountDepositAnalyseResponse> retreiveBankAccountDepositAnalysisData(GetByBankAccountDepositAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientBank.put()
+                    .uri("/api/v1/smu/league/banks/bank-account-deposit/lookup-bank-account/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.BankAccountDepositAnalyseResponse.class)
+                    .map(depositResponse -> new LookupBankAccountDepositAnalyseResponse(true, depositResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Bank account deposit analysis success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error retrieving bank account deposit analysis: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupBankAccountDepositAnalyseResponse(false, null));
+            });
+        });
+    }
+
+    @Override
+    public Mono<LookupBankAccountWithdrawAnalyseResponse> retreiveBankAccountWithdrawAnalysisData(GetByBankAccountWithdrawAnalysisQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientBank.put()
+                    .uri("/api/v1/smu/league/banks/bank-account-withdraw/lookup-bank-account/analyse", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {
+                    headers.setBearerAuth(token);
+                }
+            }).retrieve().bodyToMono(com.smu.league.feign.query.response.BankAccountWithdrawAnalyseResponse.class)
+                    .map(withdrawResponse -> new LookupBankAccountWithdrawAnalyseResponse(true, withdrawResponse))
+                    .doOnSuccess((response) -> {
+                log.info(" Bank account withdraw analysis success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error retrieving bank account withdraw analysis: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupBankAccountWithdrawAnalyseResponse(false, null));
             });
         });
     }

@@ -1,7 +1,7 @@
 package com.smu.league.expense.query.api.repository;
 
 import com.smu.league.expense.core.model.Expense;
-import com.smu.league.expense.query.api.response.ExpenseAnalyseResponse;
+import com.smu.league.feign.query.response.ExpenseAnalyseResponse;
 import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
 import org.springframework.data.repository.query.Param;
@@ -35,31 +35,31 @@ public interface ExpenseRepository extends R2dbcRepository<Expense, String> {
                 "CAST(COALESCE(MAX(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as maxamount, " +
                 "CAST(COALESCE(MIN(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as minamount " +
                 "FROM expenses " + BASE_WHERE_EXPENSES)
-        Mono<ExpenseAnalyseResponse.GlobalKpi> getGlobalKpi(String status, String username, String pharmacyCode, String start, String end);
+        Mono<ExpenseAnalyseResponse.GlobalKpi> getGlobalKpi(String status, String username, @Param("pharmaCode") String pharmacyCode, String start, String end);
 
         // 2. Status Stats
         @Query("SELECT status, CAST(COUNT(*) AS VARCHAR) as count, " +
                 "CAST(COALESCE(SUM(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as totalamount " +
                 "FROM expenses " + BASE_WHERE_EXPENSES + " GROUP BY status")
-        Flux<ExpenseAnalyseResponse.StatusStat> getStatusStats(String status, String username, String pharmacyCode, String start, String end);
+        Flux<ExpenseAnalyseResponse.StatusStat> getStatusStats(String status, String username, @Param("pharmaCode") String pharmacyCode, String start, String end);
 
         // 3. Top Pharmas
         @Query("SELECT pharma_code as pharmacode, MAX(pharma_name) as pharmaname, CAST(COUNT(*) AS VARCHAR) as expensecount, " +
                 "CAST(COALESCE(SUM(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as totalamount " +
                 "FROM expenses " + BASE_WHERE_EXPENSES + " GROUP BY pharma_code ORDER BY totalamount DESC LIMIT 10")
-        Flux<ExpenseAnalyseResponse.PharmaStat> getTopPharmas(String status, String username, String pharmacyCode, String start, String end);
+        Flux<ExpenseAnalyseResponse.PharmaStat> getTopPharmas(String status, String username, @Param("pharmaCode") String pharmacyCode, String start, String end);
 
         // 4. Top Expense Types (sur expense_dets)
         @Query("SELECT expense_type_code as expensetypecode, MAX(expense_type_name) as expensetypename, CAST(COUNT(*) AS VARCHAR) as expensecount, " +
                 "CAST(COALESCE(SUM(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as totalamount " +
                 "FROM expense_dets " + BASE_WHERE_DETS + " GROUP BY expense_type_code ORDER BY totalamount DESC LIMIT 10")
-        Flux<ExpenseAnalyseResponse.ExpenseTypeStat> getTopExpenseTypes(String status, String username, String pharmacyCode, String start, String end);
+        Flux<ExpenseAnalyseResponse.ExpenseTypeStat> getTopExpenseTypes(String status, String username, @Param("pharmaCode") String pharmacyCode, String start, String end);
 
         // 5. Top Expense Det Names (sur expense_dets)
         @Query("SELECT expense_det_name as expensedetname, CAST(COUNT(*) AS VARCHAR) as expensecount, " +
                 "CAST(COALESCE(SUM(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as totalamount " +
                 "FROM expense_dets " + BASE_WHERE_DETS + " GROUP BY expense_det_name ORDER BY totalamount DESC LIMIT 10")
-        Flux<ExpenseAnalyseResponse.ExpenseDetStat> getTopExpenseDets(String status, String username, String pharmacyCode, String start, String end);
+        Flux<ExpenseAnalyseResponse.ExpenseDetStat> getTopExpenseDets(String status, String username, @Param("pharmaCode") String pharmacyCode, String start, String end);
 
         // 6. Timeline Stats (sur expenses, axe expense_date)
         @Query("WITH timeline_data AS (" +
@@ -74,7 +74,7 @@ public interface ExpenseRepository extends R2dbcRepository<Expense, String> {
                 ") SELECT period, CAST(COUNT(*) AS VARCHAR) as expensecount, " +
                 "CAST(COALESCE(SUM(amount), 0) AS DOUBLE PRECISION) as totalamount " +
                 "FROM timeline_data GROUP BY period ORDER BY period")
-        Flux<ExpenseAnalyseResponse.TimelineStat> getTimelineStats(String groupBy, String status, String username, String pharmacyCode, String start, String end);
+        Flux<ExpenseAnalyseResponse.TimelineStat> getTimelineStats(String groupBy, String status, String username, @Param("pharmaCode") String pharmacyCode, String start, String end);
 
         // 7. Max Records Helper
         @Query("WITH grouped_data AS (" +
@@ -83,5 +83,5 @@ public interface ExpenseRepository extends R2dbcRepository<Expense, String> {
                 "CAST(COALESCE(SUM(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as totalamount " +
                 "FROM expenses " + BASE_WHERE_EXPENSES + " GROUP BY TO_CHAR(TO_DATE(expense_date, 'YYYY-MM-DD'), :dateFormat)" +
                 ") SELECT period, totalamount as maxamount, expensecount FROM grouped_data ORDER BY totalamount DESC LIMIT 1")
-        Mono<ExpenseAnalyseResponse.GranularityStat> getMaxRecordByFormat(String dateFormat, String status, String username, String pharmacyCode, String start, String end);
+        Mono<ExpenseAnalyseResponse.GranularityStat> getMaxRecordByFormat(String dateFormat, String status, String username, @Param("pharmaCode") String pharmacyCode, String start, String end);
     }

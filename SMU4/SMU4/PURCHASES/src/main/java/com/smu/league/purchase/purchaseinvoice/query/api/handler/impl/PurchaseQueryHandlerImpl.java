@@ -53,6 +53,8 @@ public class PurchaseQueryHandlerImpl implements PurchaseQueryHandler {
                 e.getSupplierCode(),
                 e.getSupplierName(),
                 e.getUsername(),
+                e.getPharmaCode(),
+                e.getPharmaName(),
                 e.getStatus(),
                 e.getLogCreatedAt(),
                 e.getLogCreatedDate(),

@@ -1,6 +1,7 @@
 package com.smu.league.controls.control.query.api.handler.impl;
 
 import com.smu.league.controls.control.query.api.response.ControlAnalyseResponse;
+import com.smu.league.feign.common.CONTROL_TYPE;
 import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.controls.control.core.model.Control;
@@ -24,7 +25,7 @@ public class ControlQueryHandlerImpl implements ControlQueryHandler {
 
     @Override
     public Flux<ControlResponse> findAll() {
-        return controlRepository.findAll()
+        return controlRepository.findByCodeDesc()
                 .flatMap(control -> Mono.just(getControl(control)));
     }
 
@@ -39,7 +40,7 @@ public class ControlQueryHandlerImpl implements ControlQueryHandler {
                 control.getControlId(),
                 control.getControlCode(),
                 control.getControlName(),
-                control.getControlType(),
+                CONTROL_TYPE.getName(control.getControlType()),
                 control.getControlStatus(),
                 control.getPeriodMonth(),
                 control.getPeriodYear(),
@@ -47,9 +48,6 @@ public class ControlQueryHandlerImpl implements ControlQueryHandler {
                 control.getPeriodEnd(),
                 control.getPharmacyCode(),
                 control.getPharmacyName(),
-                control.getDepartmentCode(),
-                control.getDepartmentName(),
-                control.getUserCode(),
                 control.getUserName(),
                 control.getTotalPurchaseAmount(),
                 control.getTotalPurchaseCount(),
@@ -65,6 +63,7 @@ public class ControlQueryHandlerImpl implements ControlQueryHandler {
                 control.getExpiredDrugCount(),
                 control.getNearExpiryDrugCount(),
                 control.getTotalExpenseAmount(),
+                control.getTotalExpenseQty(),
                 control.getTotalDepositAmount(),
                 control.getTotalWithdrawAmount(),
                 control.getCashBalance(),

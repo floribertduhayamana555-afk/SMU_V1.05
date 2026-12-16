@@ -1,6 +1,6 @@
 package com.smu.league.expense.query.api.handler.impl;
 
-import com.smu.league.expense.query.api.response.ExpenseAnalyseResponse;
+import com.smu.league.feign.query.response.ExpenseAnalyseResponse;
 import com.smu.league.expenseDet.query.api.repository.ExpenseDetRepository;
 import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
@@ -60,6 +60,13 @@ public class ExpenseQueryHandlerImpl implements ExpenseQueryHandler {
         String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
         String uFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
         String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
+
+        System.out.println("=== EXPENSE ANALYSIS DEBUG ===");
+        System.out.println("Status filter: " + sFilter);
+        System.out.println("Username filter: " + uFilter);
+        System.out.println("PharmacyCode filter: " + pFilter);
+        System.out.println("Start date: " + query.start());
+        System.out.println("End date: " + query.end());
 
         // 1. Lancement en parallèle
         Mono<ExpenseAnalyseResponse.GlobalKpi> globalKpiMono = expenseRepository.getGlobalKpi(sFilter, uFilter, pFilter, query.start(), query.end());

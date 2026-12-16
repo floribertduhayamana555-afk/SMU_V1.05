@@ -44,6 +44,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- ✅ Spring JDBC (nécessaire pour JdbcTemplate dans UniversalMigrationGenerator) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
         <!-- ✅ Flyway (migrations SQL) -->
         <dependency>
             <groupId>org.flywaydb</groupId>

@@ -18,7 +18,7 @@ public interface ControlRepository extends R2dbcRepository<Control, String> {
 
     Mono<Control> findByControlCode(@Param("code") String code);
 
-    @Query("SELECT * FROM Control ORDER BY control_code DESC")
+    @Query("SELECT * FROM controls ORDER BY control_code DESC")
     Flux<Control> findByCodeDesc();
 
 

@@ -1,6 +1,6 @@
 package com.smu.league.expense.query.api.controller;
 
-import com.smu.league.expense.query.api.response.ExpenseAnalyseResponse;
+import com.smu.league.feign.query.response.ExpenseAnalyseResponse;
 import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.expense.query.api.dto.AllLookupExpenseResponse;
