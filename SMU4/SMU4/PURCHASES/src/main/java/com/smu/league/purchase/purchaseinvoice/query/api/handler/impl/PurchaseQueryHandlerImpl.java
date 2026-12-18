@@ -69,24 +69,25 @@ public class PurchaseQueryHandlerImpl implements PurchaseQueryHandler {
 
         String sFilter = (query.status() != null && !query.status().isEmpty()) ? query.status() : null;
         String pFilter = (query.pharmacyCode() != null && !query.pharmacyCode().isEmpty()) ? query.pharmacyCode() : null;
-        String supFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
+        String supFilter = null;
+        String issuedByFilter = (query.username() != null && !query.username().isEmpty()) ? query.username() : null;
 
         // 1. Lancement en parallèle
-        Mono<PurchaseAnalyseResponse.GlobalKpi> globalKpiMono = purchaseRepository.getGlobalKpi(sFilter, pFilter, supFilter, query.start(), query.end());
-        Mono<List<PurchaseAnalyseResponse.StatusStat>> statusStatsMono = purchaseRepository.getStatusStats(sFilter, pFilter, supFilter, query.start(), query.end()).collectList();
-        Mono<List<PurchaseAnalyseResponse.PharmaStat>> pharmaStatsMono = purchaseRepository.getTopPharmas(sFilter, pFilter, supFilter, query.start(), query.end()).collectList();
-        Mono<List<PurchaseAnalyseResponse.SupplierStat>> supplierStatsMono = purchaseRepository.getTopSuppliers(sFilter, pFilter, supFilter, query.start(), query.end()).collectList();
-        Mono<List<PurchaseAnalyseResponse.FamilyStat>> familyStatsMono = purchaseRepository.getTopFamilies(sFilter, pFilter, supFilter, query.start(), query.end()).collectList();
-        Mono<List<PurchaseAnalyseResponse.TimelineStat>> timelineStatsMono = purchaseRepository.getTimelineStats(groupBy, sFilter, pFilter, supFilter, query.start(), query.end()).collectList();
+        Mono<PurchaseAnalyseResponse.GlobalKpi> globalKpiMono = purchaseRepository.getGlobalKpi(sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end());
+        Mono<List<PurchaseAnalyseResponse.StatusStat>> statusStatsMono = purchaseRepository.getStatusStats(sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end()).collectList();
+        Mono<List<PurchaseAnalyseResponse.PharmaStat>> pharmaStatsMono = purchaseRepository.getTopPharmas(sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end()).collectList();
+        Mono<List<PurchaseAnalyseResponse.SupplierStat>> supplierStatsMono = purchaseRepository.getTopSuppliers(sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end()).collectList();
+        Mono<List<PurchaseAnalyseResponse.FamilyStat>> familyStatsMono = purchaseRepository.getTopFamilies(sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end()).collectList();
+        Mono<List<PurchaseAnalyseResponse.TimelineStat>> timelineStatsMono = purchaseRepository.getTimelineStats(groupBy, sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end()).collectList();
 
         // 2. Max par granularité
-        Mono<PurchaseAnalyseResponse.GranularityStat> maxDayMono = purchaseRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, pFilter, supFilter, query.start(), query.end())
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxDayMono = purchaseRepository.getMaxRecordByFormat("YYYY-MM-DD", sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end())
                 .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<PurchaseAnalyseResponse.GranularityStat> maxWeekMono = purchaseRepository.getMaxRecordByFormat("IYYY-IW", sFilter, pFilter, supFilter, query.start(), query.end())
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxWeekMono = purchaseRepository.getMaxRecordByFormat("IYYY-IW", sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end())
                 .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<PurchaseAnalyseResponse.GranularityStat> maxMonthMono = purchaseRepository.getMaxRecordByFormat("YYYY-MM", sFilter, pFilter, supFilter, query.start(), query.end())
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxMonthMono = purchaseRepository.getMaxRecordByFormat("YYYY-MM", sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end())
                 .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
-        Mono<PurchaseAnalyseResponse.GranularityStat> maxYearMono = purchaseRepository.getMaxRecordByFormat("YYYY", sFilter, pFilter, supFilter, query.start(), query.end())
+        Mono<PurchaseAnalyseResponse.GranularityStat> maxYearMono = purchaseRepository.getMaxRecordByFormat("YYYY", sFilter, pFilter, supFilter, issuedByFilter, query.start(), query.end())
                 .defaultIfEmpty(new PurchaseAnalyseResponse.GranularityStat("-", 0.0, "0"));
 
         // 3. Assemblage (10 sources)

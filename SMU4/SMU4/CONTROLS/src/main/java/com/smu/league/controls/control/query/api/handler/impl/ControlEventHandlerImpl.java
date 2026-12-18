@@ -83,9 +83,7 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
                             .doOnError(e -> log.error("Error fetching stock data: {}", e.getMessage()));
 
                     log.info("Fetching closure data...");
-                    Mono<LookupClosureAnalyseResponse> closureData = feignPayload.retreiveClosureAnalysisData(new GetByClosureAnalysisQuery(STATUS.ENABLE.getCode(), command.userName(), command.pharmacyCode(), command.periodStart(), command.periodEnd()))
-                            .doOnSuccess(resp -> log.info("Closure data received: success={}", resp != null ? resp.success() : "null"))
-                            .doOnError(e -> log.error("Error fetching closure data: {}", e.getMessage()));
+                    Mono<LookupClosureAnalyseResponse> closureData = feignPayload.retreiveClosureAnalysisData(new GetByClosureAnalysisQuery(STATUS.ENABLE.getCode(), command.userName(), command.pharmacyCode(), command.periodStart(), command.periodEnd())).doOnSuccess(resp -> log.info("Closure data received: success={}", resp != null ? resp.success() : "null")).doOnError(e -> log.error("Error fetching closure data: {}", e.getMessage()));
 
                     log.info("Fetching crash data...");
                     Mono<LookupCrashAnalyseResponse> crashData = feignPayload.retreiveCrashAnalysisData(new GetByCrashAnalysisQuery(STATUS.ENABLE.getCode(), command.userName(), command.pharmacyCode(), command.periodStart(), command.periodEnd()))
@@ -201,10 +199,17 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
             String oldValue = control.getControlName();
             control.setControlName(command.controlName());
             return controlRepository.save(control).flatMap(savedControl -> {
-                CreateOperationCommand operationCommand = new CreateOperationCommand(OPERATION_NAMES.UPDATE_CONTROL.getCode(), oldValue, savedControl.getControlName(), LOGCREATED.DATE(), savedControl.getPharmacyCode(), savedControl.getPharmacyName(), savedControl.getUserName());
+                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                        OPERATION_NAMES.UPDATE_CONTROL.getCode(), oldValue, savedControl.getControlName(), LOGCREATED.DATE(), savedControl.getPharmacyCode(), savedControl.getPharmacyName(), savedControl.getUserName());
                 return feignPayload.createOperation(operationCommand).thenReturn(savedControl);
             });
         });
+    }
+
+
+    @Override
+    public Mono<Void> deleteAll() {
+        return controlRepository.deleteAll();
     }
 
     private String generateMonthList(String start, String end) {

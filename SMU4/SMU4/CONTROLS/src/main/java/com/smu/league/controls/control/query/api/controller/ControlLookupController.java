@@ -44,11 +44,11 @@ public class ControlLookupController {
     }
 
 
-
-    @Operation(summary = "Analyse des contrôles en pharmacie")
-    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<ControlAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
-        return controlQueryHandler.analyse(query)
-                .map(ResponseEntity::ok);
-    }
+//
+//    @Operation(summary = "Analyse des contrôles en pharmacie")
+//    @PutMapping(path = "/analyse", produces = MediaType.APPLICATION_JSON_VALUE)
+//    public Mono<ResponseEntity<ControlAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
+//        return controlQueryHandler.analyse(query)
+//                .map(ResponseEntity::ok);
+//    }
 }

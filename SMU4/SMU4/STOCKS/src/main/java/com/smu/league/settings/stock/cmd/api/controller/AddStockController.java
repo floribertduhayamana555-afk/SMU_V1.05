@@ -1,8 +1,8 @@
 package com.smu.league.settings.stock.cmd.api.controller;
 
+import com.smu.league.feign.cmd.CreateStockCommand;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.utils.MSGRESP;
-import com.smu.league.settings.stock.cmd.api.command.CreateStockCommand;
 import com.smu.league.settings.stock.query.api.handler.StockEventHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

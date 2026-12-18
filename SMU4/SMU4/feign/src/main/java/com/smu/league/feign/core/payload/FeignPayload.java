@@ -6,6 +6,7 @@ import com.smu.league.feign.query.dto.LookupBankAccountDepositAnalyseResponse;
 import com.smu.league.feign.query.dto.LookupBankAccountWithdrawAnalyseResponse;
 import com.smu.league.feign.query.dto.LookupClosureAnalyseResponse;
 import com.smu.league.feign.query.dto.LookupCrashAnalyseResponse;
+import com.smu.league.feign.query.dto.LookupDrugResponse;
 import com.smu.league.feign.query.dto.LookupExpenseAnalyseResponse;
 import com.smu.league.feign.query.dto.LookupPharmacyResponse;
 import com.smu.league.feign.query.dto.LookupPurchaseAnalyseResponse;
@@ -50,6 +51,8 @@ public interface FeignPayload {
     Mono<Boolean> getProductCodeAndPerishableTypeAndVillageCodeAndExpirationByCode(GetByProCodeAndPharmaAndExpirationQuery query);
 
     Mono<MessageResponse> verifyDrugCode(GetByCodeQuery query);
+
+    Mono<LookupDrugResponse> retreiveDrugData(GetByCodeQuery query);
 
     Mono<LookupPharmacyResponse> retreivePharmaData(GetByCodeQuery query);
 

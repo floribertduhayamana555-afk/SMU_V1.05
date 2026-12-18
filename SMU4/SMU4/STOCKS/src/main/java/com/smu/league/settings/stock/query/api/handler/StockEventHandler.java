@@ -1,6 +1,6 @@
 package com.smu.league.settings.stock.query.api.handler;
 
-import com.smu.league.settings.stock.cmd.api.command.CreateStockCommand;
+import com.smu.league.feign.cmd.CreateStockCommand;
 import com.smu.league.settings.stock.cmd.api.command.UpdateQtyStockCommand;
 import com.smu.league.settings.stock.cmd.api.command.UpdateStockCommand;
 import com.smu.league.settings.stock.core.model.Stock;

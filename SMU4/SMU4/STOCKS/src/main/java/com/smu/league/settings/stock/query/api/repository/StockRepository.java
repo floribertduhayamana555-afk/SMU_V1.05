@@ -49,7 +49,7 @@ public interface StockRepository extends ReactiveCrudRepository<Stock, String> {
 
     String BASE_WHERE = "WHERE (:status IS NULL OR status = :status) " +
             "AND (:pharmacyCode IS NULL OR pharma_code = :pharmacyCode) " +
-            "AND record_date >= :start AND record_date <= :end";
+            "AND created_date >= :start AND created_date <= :end";
 
     @Query("SELECT CAST(COUNT(*) AS VARCHAR) as totalstockitems, " +
             "CAST(COALESCE(SUM(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as totalamount, " +
@@ -79,12 +79,12 @@ public interface StockRepository extends ReactiveCrudRepository<Stock, String> {
     Flux<StockAnalyseResponse.ProductStat> getTopProducts(String status, String pharmacyCode, String start, String end);
 
     @Query("WITH timeline_data AS (" +
-            "SELECT record_date, " +
+            "SELECT created_date, " +
             "CASE :groupBy " +
-            "  WHEN 'year' THEN TO_CHAR(TO_DATE(record_date, 'YYYY-MM-DD'), 'YYYY') " +
-            "  WHEN 'month' THEN TO_CHAR(TO_DATE(record_date, 'YYYY-MM-DD'), 'YYYY-MM') " +
-            "  WHEN 'week' THEN TO_CHAR(TO_DATE(record_date, 'YYYY-MM-DD'), 'IYYY-IW') " +
-            "  ELSE record_date " +
+            "  WHEN 'year' THEN TO_CHAR(TO_DATE(created_date, 'YYYY-MM-DD'), 'YYYY') " +
+            "  WHEN 'month' THEN TO_CHAR(TO_DATE(created_date, 'YYYY-MM-DD'), 'YYYY-MM') " +
+            "  WHEN 'week' THEN TO_CHAR(TO_DATE(created_date, 'YYYY-MM-DD'), 'IYYY-IW') " +
+            "  ELSE created_date " +
             "END as period, CAST(amount AS DOUBLE PRECISION) as amount, CAST(qty AS DOUBLE PRECISION) as qty " +
             "FROM stocks " + BASE_WHERE +
             ") SELECT period, CAST(COUNT(*) AS VARCHAR) as stockcount, " +
@@ -94,10 +94,10 @@ public interface StockRepository extends ReactiveCrudRepository<Stock, String> {
     Flux<StockAnalyseResponse.TimelineStat> getTimelineStats(String groupBy, String status, String pharmacyCode, String start, String end);
 
     @Query("WITH grouped_data AS (" +
-            "SELECT TO_CHAR(TO_DATE(record_date, 'YYYY-MM-DD'), :dateFormat) as period, " +
+            "SELECT TO_CHAR(TO_DATE(created_date, 'YYYY-MM-DD'), :dateFormat) as period, " +
             "CAST(COUNT(*) AS VARCHAR) as stockcount, " +
             "CAST(COALESCE(SUM(CAST(amount AS DOUBLE PRECISION)), 0) AS DOUBLE PRECISION) as totalamount " +
-            "FROM stocks " + BASE_WHERE + " GROUP BY TO_CHAR(TO_DATE(record_date, 'YYYY-MM-DD'), :dateFormat)" +
+            "FROM stocks " + BASE_WHERE + " GROUP BY TO_CHAR(TO_DATE(created_date, 'YYYY-MM-DD'), :dateFormat)" +
             ") SELECT period, totalamount as maxamount, stockcount FROM grouped_data ORDER BY totalamount DESC LIMIT 1")
     Mono<StockAnalyseResponse.GranularityStat> getMaxRecordByFormat(String dateFormat, String status, String pharmacyCode, String start, String end);
 }

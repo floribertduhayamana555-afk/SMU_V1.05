@@ -12,5 +12,5 @@ public interface ControlQueryHandler {
 
     Mono<ControlResponse> findByCode(GetByCodeQuery query);
 
-    Mono<ControlAnalyseResponse> analyse(GetByAnalysisQuery query);
+//    Mono<ControlAnalyseResponse> analyse(GetByAnalysisQuery query);
 }

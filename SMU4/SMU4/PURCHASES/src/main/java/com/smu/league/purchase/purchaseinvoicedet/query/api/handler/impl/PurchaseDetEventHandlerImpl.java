@@ -41,7 +41,10 @@ public class PurchaseDetEventHandlerImpl implements PurchaseDetEventHandler {
 
     @Override
     public Mono<PurchaseDet> create(CreatePurchaseCommand command) {
-        List<CreatePurchaseDetCommand> detCommands = command.createPurchaseDetCommands();if (detCommands == null || detCommands.isEmpty()) {return Mono.error(new IllegalArgumentException("La liste des détails de la facture est vide ou nulle"));}
+        List<CreatePurchaseDetCommand> detCommands = command.createPurchaseDetCommands();
+        if (detCommands == null || detCommands.isEmpty()) {
+            return Mono.error(new IllegalArgumentException("La liste des détails de la facture est vide ou nulle"));
+        }
         return purchasePayload.generateCode()
                 .doOnNext(purchaseCode -> log.info("[CREATE] purchaseCode généré = {}", purchaseCode))
                 .flatMap(purchaseCode ->
@@ -99,12 +102,33 @@ public class PurchaseDetEventHandlerImpl implements PurchaseDetEventHandler {
                                                                 CreateStockCommand stockCommand = new CreateStockCommand(
                                                                         detCommand.productCode(),
                                                                         detCommand.productName(),
+                                                                        purchaseCode,
                                                                         detCommand.qty(),
-                                                                        detCommand.price(),
-                                                                        command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE(),
+                                                                        detCommand.price()/detCommand.qty(),
+                                                                        ( command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE()),
                                                                         command.pharmaCode(),
                                                                         command.pharmaName(),
-                                                                        detCommand.expiration()
+                                                                        (command.invoiceDate()+"¦"+
+                                                                                detCommand.lot()+"¦"+
+                                                                                command.recordDate()+"¦"+
+                                                                                detCommand.productName()+"¦"+
+                                                                                LOGCREATED.AT()+"¦"+
+                                                                                detCommand.price()/detCommand.qty()+"¦"+
+                                                                                detCommand.familyName()+"¦"+
+                                                                                detCommand.lot()+"¦"+detCommand.typeName()+"¦"+
+                                                                                detCommand.lot()+"¦"+detCommand.packageName()+"¦"+
+
+                                                                                detCommands.size()),
+                                                                        detCommand.expiration(),
+                                                                        detCommand.familyCode(),
+                                                                        detCommand.familyName(),
+                                                                        detCommand.unitCode(),
+                                                                        detCommand.unitName(),
+                                                                        detCommand.typeCode(),
+                                                                        detCommand.typeName(),
+                                                                        detCommand.packageCode(),
+                                                                        detCommand.packageName(),
+                                                                        detCommand.dosage()
                                                                 );
                                                                 Mono<?> stockAction = Boolean.TRUE.equals(exists)
                                                                         ? feignPayload.addInStock(stockCommand)
@@ -151,7 +175,10 @@ public class PurchaseDetEventHandlerImpl implements PurchaseDetEventHandler {
 //
 @Override
 public Mono<PurchaseDet> update(UpdatePurchaseCommand command) {
-    List<UpdatePurchaseDetCommand> detCommands = command.updatePurchaseDetCommands();if (detCommands == null || detCommands.isEmpty()) {return Mono.error(new IllegalArgumentException("La liste des détails de la facture est vide ou nulle"));}
+    List<UpdatePurchaseDetCommand> detCommands = command.updatePurchaseDetCommands();
+    if (detCommands == null || detCommands.isEmpty()) {
+        return Mono.error(new IllegalArgumentException("La liste des détails de la facture est vide ou nulle"));
+    }
     return Flux.fromIterable(detCommands)
             .concatMap(detCommand ->
                     purchaseDetRepository.findByPurchaseDetCode(detCommand.purchaseDetCode())

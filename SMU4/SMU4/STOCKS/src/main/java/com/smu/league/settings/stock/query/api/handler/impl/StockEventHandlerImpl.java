@@ -1,6 +1,7 @@
 package com.smu.league.settings.stock.query.api.handler.impl;
 import com.smu.league.feign.cmd.CreateIncidentCommand;
 import com.smu.league.feign.cmd.CreateOperationCommand;
+import com.smu.league.feign.cmd.CreateStockCommand;
 import com.smu.league.feign.cmd.UpdateStatusCommand;
 
 import com.smu.league.feign.common.LOGCREATED;
@@ -10,7 +11,7 @@ import com.smu.league.feign.core.payload.FeignPayload;
 import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.feign.exception.ResourceNotFoundException;
 import com.smu.league.feign.exception.response.InsufficientStockException;
-import com.smu.league.settings.stock.cmd.api.command.CreateStockCommand;
+import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.settings.stock.cmd.api.command.UpdateQtyStockCommand;
 import com.smu.league.settings.stock.cmd.api.command.UpdateStockCommand;
 import com.smu.league.settings.stock.core.model.Stock;
@@ -41,26 +42,40 @@ public class StockEventHandlerImpl implements StockEventHandler {
     public Mono<Stock> create(CreateStockCommand command) {
         return stockPayload.generateCode()
                 .flatMap(generatedCode -> {
-                    Stock entity = Stock.builder()
-                            .stockId(UUID.randomUUID().toString())
-                            .stockCode(generatedCode)
-                            .pharmaCode(command.pharmaCode())
-                            .pharmaName(command.pharmaName())
-                            .status( STATUS.ENABLE.getCode())
-                            .recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE())
-                            .amount(command.price())
-                            .qty(command.qty())
-                            .expiration(command.expiration())
-                            .productCode(command.productCode())
-                            .productName(command.productName())
-                            .createdDate(LOGCREATED.DATE())
-                            .createdAt(LOGCREATED.AT())
-                            .createdMonth(LOGCREATED.MONTH())
-                            .createdYear(LOGCREATED.YEAR())
-                            .build();
-                    return template.insert(entity)
-                            .doOnSuccess(saved -> log.info("Stock created: {}", saved.getStockId()))
-                            .doOnError(err -> log.error("Error creating Stock: {}", err.getMessage()));
+                    return feignPayload.retreiveDrugData(new GetByCodeQuery(command.productCode())).flatMap(drugData -> {
+                        Stock entity = Stock.builder()
+                                .stockId(UUID.randomUUID().toString())
+                                .stockCode(generatedCode)
+                                .pharmaCode(command.pharmaCode())
+                                .pharmaName(command.pharmaName())
+                                .status(STATUS.ENABLE.getCode())
+                                .recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE())
+                                .amount(command.price())
+                                .qty(command.qty())
+                                .expiration(command.expiration())
+                                .productCode(command.productCode())
+                                .productName(command.productName())
+                                .shelfCode(drugData.drugResponse().shelfCode())
+                                .shelfName(drugData.drugResponse().shelfName())
+                                .lot(command.lot())
+                                .familyCode(command.familyCode())
+                                .familyName(command.familyName())
+                                .unitCode(command.unitCode())
+                                .unitName(command.unitName())
+                                .typeCode(command.typeCode())
+                                .typeName(command.typeName())
+                                .packageCode(command.packageCode())
+                                .packageName(command.packageName())
+                                .dosage(command.dosage())
+                                .createdDate(LOGCREATED.DATE())
+                                .createdAt(LOGCREATED.AT())
+                                .createdMonth(LOGCREATED.MONTH())
+                                .createdYear(LOGCREATED.YEAR())
+                                .build();
+                        return template.insert(entity)
+                                .doOnSuccess(saved -> log.info("Stock created: {}", saved.getStockId()))
+                                .doOnError(err -> log.error("Error creating Stock: {}", err.getMessage()));
+                    });
                 });
     }
 
@@ -120,50 +135,6 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .then()
                 .doOnError(err -> log.error("Error selling stock: {}", err.getMessage()));
     }
-
-
-//    @Override
-//    public Mono<Void> sell(UpdateStockCommand command) {
-//        return stockRepository
-//                .findByPharmaCodeAndProductCodeAndStatusAndExpirationGreaterThanEqual( command.pharmaCode(), command.drugCode(),
-//                        Status.ENABLE.getCode(), LogCreated.DATE())
-//                .switchIfEmpty(Mono.error(new ResourceNotFoundException(
-//                        "Stock", "drug", command.drugCode())))
-//                .flatMap(existing -> {
-//                    // 1️⃣ stock vide
-//                    if (existing.getQty() == 0 || existing.getQty() < 1) {
-//                        return Mono.error(new InsufficientStockException(
-//                                MSGRESP.STOCK_EMPTY, command.drugCode(), 0, command.qty()));
-//                    }
-//                    // 2️⃣ quantité insuffisante
-//                    if (existing.getQty() - command.qty() < 0) {
-//                        return Mono.error(new InsufficientStockException(
-//                                MSGRESP.INSUFFUSANT_QTY, command.drugCode(),
-//                                existing.getQty(), command.qty()));
-//                    }
-//                    // 3️⃣ décrément
-//                    existing.setQty(existing.getQty() - command.qty());
-//
-//                    CreateOperationCommand operation = new CreateOperationCommand(
-//                            "Sale",
-//                            String.valueOf(existing.getQty()),
-//                            String.valueOf(command.qty()),
-//                            LogCreated.AT(),
-//                            existing.getPharmaCode(),
-//                            existing.getPharmaName(),
-//                            command.username());
-//
-//                    return feignPayload.createOperation(operation)
-//                            .then(stockRepository.save(existing))
-//                            .doOnSuccess(v -> log.info(
-//                                    "Stock sold: {} → remaining qty={}",
-//                                    existing.getStockCode(), existing.getQty()));
-//                })
-//                .then()
-//                .doOnError(err -> log.error("Error selling stock: {}", err.getMessage()));
-//    }
-
-
     @Override
     public Mono<Void> add(CreateStockCommand command) {
         return stockRepository.findByProductCodeAndPharmaCodeAndExpiration(
@@ -186,6 +157,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .doOnError(err -> log.error("Error updating stock: {}", err.getMessage()));
     }
 
+    //aamaaliorer en utilisant lot
     @Override
     public Mono<Void> validateExpired(UpdateStockCommand command) {
         return stockRepository.findByPharmaCodeAndProductCodeAndStatusAndExpirationLessThanEqual(
@@ -281,18 +253,6 @@ public class StockEventHandlerImpl implements StockEventHandler {
     }
 
 
-//    @Override
-//    public Mono<Stock> updateQty(UpdateQtyStockCommand command) {
-//        return stockRepository.findByPharmaCodeAndProductCodeAndStatusAndExpirationGreaterThanEqual( command.pharmaCode(),command.drugCode(), Status.ENABLE.getCode(),command.expiration())
-//                .switchIfEmpty(Mono.error(new ResourceNotFoundException("Product", "code", command.drugCode())))
-//                .flatMap(existing -> {
-//                    existing.setQty(command.qty());
-//                    existing.setExpiration(command.expiration());
-//                    return repository.save(existing);
-//                })
-//                .doOnSuccess(saved -> log.info(" enabled: {}", saved.getProductName()))
-//                .doOnError(err -> log.error("Error enabled : {}", err.getMessage()));
-//    }
 
 
     @Override
@@ -321,8 +281,12 @@ public class StockEventHandlerImpl implements StockEventHandler {
     }
 
 
+
     @Override
     public Mono<Void> delete() {
-        return stockRepository.deleteAll();
+        return stockRepository.deleteAll()
+                .doOnSuccess(v -> log.info("All stocks deleted successfully"))
+                .doOnError(err -> log.error("Error deleting all stocks: {}", err.getMessage()));
     }
+
 }

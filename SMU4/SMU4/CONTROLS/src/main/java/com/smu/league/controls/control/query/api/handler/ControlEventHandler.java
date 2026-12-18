@@ -9,4 +9,6 @@ public interface ControlEventHandler {
     Mono<?> create(ControlCreatedCommand command);
 
     Mono<Control> update(ControlUpdatedCommand command);
+
+    Mono<Void> deleteAll();
 }

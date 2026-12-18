@@ -1,6 +1,6 @@
 package com.smu.league.settings.drug.query.api.dto;
 
-import com.smu.league.settings.drug.query.api.response.DrugResponse;
+import com.smu.league.feign.query.response.DrugResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.io.Serializable;

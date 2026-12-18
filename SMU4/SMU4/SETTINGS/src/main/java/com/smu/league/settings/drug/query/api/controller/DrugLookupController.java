@@ -2,7 +2,7 @@ package com.smu.league.settings.drug.query.api.controller;
 
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.settings.drug.query.api.dto.AllLookupDrugResponse;
-import com.smu.league.settings.drug.query.api.dto.LookupDrugResponse;
+import com.smu.league.feign.query.dto.LookupDrugResponse;
 import com.smu.league.settings.drug.query.api.handler.DrugQueryHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

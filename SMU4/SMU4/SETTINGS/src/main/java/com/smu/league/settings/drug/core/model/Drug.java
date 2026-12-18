@@ -33,3 +33,26 @@ public class Drug {
     @Column("log_created_month") private String logCreatedMonth;
     @Column("log_created_year")  private String logCreatedYear;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

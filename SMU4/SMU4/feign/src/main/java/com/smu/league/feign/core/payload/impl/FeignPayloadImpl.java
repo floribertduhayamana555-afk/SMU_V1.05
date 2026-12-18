@@ -4,16 +4,7 @@ package com.smu.league.feign.core.payload.impl;
 import com.smu.league.feign.cmd.*;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.payload.FeignPayload;
-import com.smu.league.feign.query.dto.LookupBankAccountDepositAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupBankAccountWithdrawAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupClosureAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupCrashAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupExpenseAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupPharmacyResponse;
-import com.smu.league.feign.query.dto.LookupPurchaseAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupSaleAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupStockAnalyseResponse;
-import com.smu.league.feign.query.dto.LookupUserResponse;
+import com.smu.league.feign.query.dto.*;
 import com.smu.league.feign.query.query.GetByAnalysisQuery;
 import com.smu.league.feign.query.query.GetByBankAccountDepositAnalysisQuery;
 import com.smu.league.feign.query.query.GetByBankAccountWithdrawAnalysisQuery;
@@ -292,9 +283,7 @@ public class FeignPayloadImpl implements FeignPayload {
             Objects.requireNonNull(String.class);
             String token = (String) var10000.map(String.class::cast).orElse((Object) null);
             return ((WebClient.RequestBodySpec) this.webClientSetting.put().uri("/api/v1/smu/league/settings/drug/lookup-drug/get-drug-by-code", new Object[0])).contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
-                if (token != null && !token.isEmpty()) {
-                    headers.setBearerAuth(token);
-                }
+                if (token != null && !token.isEmpty()) {headers.setBearerAuth(token);}
 
             }).retrieve().bodyToMono(MessageResponse.class).doOnSuccess((response) -> {
                 log.info(" Drug verification success: {}", response);
@@ -302,6 +291,28 @@ public class FeignPayloadImpl implements FeignPayload {
                 log.error(" Error verifying product existence: {}", error.getMessage());
             }).onErrorResume((error) -> {
                 return Mono.just(new MessageResponse(false, "Drug not found"));
+            });
+        });
+    }
+
+
+    @Override
+    public Mono<LookupDrugResponse> retreiveDrugData(GetByCodeQuery query) {
+        return Mono.deferContextual((contextView) -> {
+            Optional var10000 = contextView.getOrEmpty("jwtToken");
+            Objects.requireNonNull(String.class);
+            String token = (String) var10000.map(String.class::cast).orElse((Object) null);
+            return ((WebClient.RequestBodySpec) this.webClientSetting.put()
+                    .uri("/api/v1/smu/league/settings/drug/lookup-drug/get-drug-by-code", new Object[0]))
+                    .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
+                if (token != null && !token.isEmpty()) {headers.setBearerAuth(token);}
+
+            }).retrieve().bodyToMono(LookupDrugResponse.class).doOnSuccess((response) -> {
+                log.info(" Drug verification success: {}", response);
+            }).doOnError((error) -> {
+                log.error(" Error verifying product existence: {}", error.getMessage());
+            }).onErrorResume((error) -> {
+                return Mono.just(new LookupDrugResponse(false, null));
             });
         });
     }
@@ -386,7 +397,10 @@ public class FeignPayloadImpl implements FeignPayload {
             Objects.requireNonNull(String.class);
             String token = (String) var10000.map(String.class::cast).orElse((Object) null);
             return ((WebClient.RequestBodySpec) this.webClientSale.put()
-                    .uri("/api/v1/smu/league/sale/sale/lookup/analyse", new Object[0]))
+                    .uri("/api/v1/smu/league/invoices/invoice/lookup/analyse", new Object[0]))
+//                           "/api/v1/smu/league/invoices/invoice/lookup/analyse"
+
+
                     .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
                 if (token != null && !token.isEmpty()) {
                     headers.setBearerAuth(token);
@@ -410,7 +424,7 @@ public class FeignPayloadImpl implements FeignPayload {
             Objects.requireNonNull(String.class);
             String token = (String) var10000.map(String.class::cast).orElse((Object) null);
             return ((WebClient.RequestBodySpec) this.webClientStock.put()
-                    .uri("/api/v1/smu/league/stock/stock/lookup/analyse", new Object[0]))
+                    .uri("/api/v1/smu/league/stocks/stock/lookup/analyse", new Object[0]))
                     .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
                 if (token != null && !token.isEmpty()) {
                     headers.setBearerAuth(token);
@@ -507,6 +521,8 @@ public class FeignPayloadImpl implements FeignPayload {
             String token = (String) var10000.map(String.class::cast).orElse((Object) null);
             return ((WebClient.RequestBodySpec) this.webClientBank.put()
                     .uri("/api/v1/smu/league/banks/bank-account-withdraw/lookup-bank-account/analyse", new Object[0]))
+
+//                           /api/v1/smu/league/banks/bank-account-withdraw/lookup-bank-account/analyse
                     .contentType(MediaType.APPLICATION_JSON).bodyValue(query).headers((headers) -> {
                 if (token != null && !token.isEmpty()) {
                     headers.setBearerAuth(token);

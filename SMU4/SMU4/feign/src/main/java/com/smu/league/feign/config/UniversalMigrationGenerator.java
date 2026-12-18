@@ -8,6 +8,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.type.classreading.CachingMetadataReaderFactory;
 import org.springframework.core.type.classreading.MetadataReader;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -61,6 +62,7 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
     private final Set<String> processedTables = new HashSet<>();
     private final Map<String, String> tableSchemas = new LinkedHashMap<>();
     private final List<String> warnings = new ArrayList<>();
+    private final List<String> alterStatements = new ArrayList<>();
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
@@ -191,18 +193,20 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
                     tableName
             );
 
-            // Récupérer les colonnes définies dans l'entité
-            Map<String, String> entityColumns = getEntityColumns(entityClass);
+            // Récupérer les colonnes définies dans l'entité avec leurs propriétés
+            Map<String, ColumnInfo> entityColumns = getEntityColumnsWithInfo(entityClass);
 
             // Trouver et ajouter les colonnes manquantes
-            for (Map.Entry<String, String> entry : entityColumns.entrySet()) {
+            for (Map.Entry<String, ColumnInfo> entry : entityColumns.entrySet()) {
                 String columnName = entry.getKey();
-                String columnType = entry.getValue();
+                ColumnInfo columnInfo = entry.getValue();
 
                 if (!existingColumns.contains(columnName)) {
-                    String alterSQL = "ALTER TABLE " + tableName + " ADD COLUMN " + columnName + " " + columnType;
+                    String nullable = columnInfo.nullable ? "" : " NOT NULL";
+                    String alterSQL = "ALTER TABLE " + tableName + " ADD COLUMN " + columnName + " " + columnInfo.type + nullable;
                     System.out.println("  ➕ Ajout colonne manquante: " + tableName + "." + columnName);
                     jdbcTemplate.execute(alterSQL);
+                    alterStatements.add(alterSQL);
                 }
             }
 
@@ -215,6 +219,7 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
                         String dropSQL = "ALTER TABLE " + tableName + " DROP COLUMN " + existingColumn;
                         System.out.println("  ➖ Suppression colonne obsolète: " + tableName + "." + existingColumn);
                         jdbcTemplate.execute(dropSQL);
+                        alterStatements.add(dropSQL);
                     } else {
                         System.out.println("  ⚠️  Impossible de supprimer la clé primaire: " + tableName + "." + existingColumn);
                     }
@@ -265,7 +270,7 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
 
             String columnType = getPostgresType(field.getType());
 
-            boolean isId = field.isAnnotationPresent(org.springframework.data.annotation.Id.class);
+            boolean isId = field.isAnnotationPresent(Id.class);
             if (isId && isNumericType(field.getType())) {
                 columnType = (field.getType() == Long.class || field.getType() == long.class)
                         ? "BIGSERIAL"
@@ -276,6 +281,58 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
         }
 
         return columns;
+    }
+
+    /**
+     * Extrait les colonnes avec leurs informations détaillées (type, nullable) depuis une entité.
+     */
+    private Map<String, ColumnInfo> getEntityColumnsWithInfo(Class<?> entityClass) {
+        Map<String, ColumnInfo> columns = new LinkedHashMap<>();
+
+        for (Field field : entityClass.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+            if (field.isSynthetic()) continue;
+
+            String columnName;
+            boolean nullable = true;
+
+            if (field.isAnnotationPresent(Column.class)) {
+                Column column = field.getAnnotation(Column.class);
+                columnName = column.value().isEmpty()
+                        ? camelToSnake(field.getName())
+                        : column.value();
+                // Note: Spring Data R2DBC @Column does not have nullable() method
+            } else {
+                columnName = camelToSnake(field.getName());
+            }
+
+            String columnType = getPostgresType(field.getType());
+
+            boolean isId = field.isAnnotationPresent(Id.class);
+            if (isId && isNumericType(field.getType())) {
+                columnType = (field.getType() == Long.class || field.getType() == long.class)
+                        ? "BIGSERIAL"
+                        : "SERIAL";
+                nullable = false; // Les clés primaires ne sont pas nullable
+            }
+
+            columns.put(columnName, new ColumnInfo(columnType, nullable));
+        }
+
+        return columns;
+    }
+
+    /**
+     * Classe interne pour stocker les informations d'une colonne.
+     */
+    private static class ColumnInfo {
+        String type;
+        boolean nullable;
+
+        ColumnInfo(String type, boolean nullable) {
+            this.type = type;
+            this.nullable = nullable;
+        }
     }
 
     private String generateCreateTableSQL(Class<?> entityClass, String tableName) {
@@ -292,11 +349,14 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
             if (field.isSynthetic()) continue;
 
             String columnName;
+            boolean nullable = true;
+
             if (field.isAnnotationPresent(Column.class)) {
                 Column column = field.getAnnotation(Column.class);
                 columnName = column.value().isEmpty()
                         ? camelToSnake(field.getName())
                         : column.value();
+                // Note: Spring Data R2DBC @Column does not have nullable() method
             } else {
                 // Fallback : camelCase -> snake_case
                 columnName = camelToSnake(field.getName());
@@ -322,14 +382,16 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
 
             String columnType = getPostgresType(field.getType());
 
-            boolean isId = field.isAnnotationPresent(org.springframework.data.annotation.Id.class);
+            boolean isId = field.isAnnotationPresent(Id.class);
             if (isId && isNumericType(field.getType())) {
                 columnType = (field.getType() == Long.class || field.getType() == long.class)
                         ? "BIGSERIAL"
                         : "SERIAL";
+                nullable = false; // Les clés primaires ne sont pas nullable
             }
 
-            columns.add("    " + columnName + " " + columnType);
+            String nullableConstraint = nullable ? "" : " NOT NULL";
+            columns.add("    " + columnName + " " + columnType + nullableConstraint);
             if (isId) primaryKey = columnName;
         }
 
@@ -408,7 +470,7 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
     }
 
     private void generateFlywayMigrationFile() {
-        if (tableSchemas.isEmpty()) return;
+        if (tableSchemas.isEmpty() && alterStatements.isEmpty()) return;
 
         try {
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
@@ -422,6 +484,7 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
                 writer.println("-- Date: " + LocalDateTime.now());
                 writer.println("-- Schéma: " + PG_SCHEMA);
                 writer.println("-- Nombre de tables: " + tableSchemas.size());
+                writer.println("-- Nombre de modifications ALTER: " + alterStatements.size());
                 writer.println();
                 writer.println("SET search_path TO " + PG_SCHEMA + ";");
                 writer.println();
@@ -429,6 +492,14 @@ public class UniversalMigrationGenerator implements ApplicationRunner {
                 for (Map.Entry<String, String> entry : tableSchemas.entrySet()) {
                     writer.println("-- Table: " + entry.getKey());
                     writer.println(entry.getValue());
+                    writer.println();
+                }
+
+                if (!alterStatements.isEmpty()) {
+                    writer.println("-- ALTER TABLE STATEMENTS (Modifications dynamiques)");
+                    for (String alter : alterStatements) {
+                        writer.println(alter + ";");
+                    }
                     writer.println();
                 }
 

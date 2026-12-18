@@ -29,6 +29,7 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\oper
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\handler\IncidentEventHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\handler\IncidentQueryHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\repository\IncidentRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\response\IncidentAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\incident\query\api\response\IncidentResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\cmd\api\command\UpdateOperationCommand.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\cmd\api\command\UpdateStatusCommand.java
@@ -46,5 +47,6 @@ D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\oper
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\query\api\handler\OperationEventHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\query\api\handler\OperationQueryHandler.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\query\api\repository\OperationRepository.java
+D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\query\api\response\OperationAnalyseResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\operation\query\api\response\OperationResponse.java
 D:\VIRUS\SMU_V1.04-master\SMU4\SMU4\OPERATIONS\src\main\java\com\smu\league\operations\OperationsApplication.java

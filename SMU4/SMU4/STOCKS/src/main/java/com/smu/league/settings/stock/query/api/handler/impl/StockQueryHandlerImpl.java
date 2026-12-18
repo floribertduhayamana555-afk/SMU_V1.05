@@ -193,10 +193,10 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
 
     private StockResponse toResponse(Stock e) {
         return new StockResponse(e.getStockId(), e.getStockCode(), e.getProductCode(), e.getProductName(),
-                (e.getQty()), (e.getAmount()),
-                e.getRecordDate(),
-                e.getPharmaCode(), e.getPharmaName(),
-                e.getExpiration(), e.getStatus(), e.getCreatedDate(),
+                e.getShelfCode(), e.getShelfName(), e.getLot(), e.getFamilyCode(), e.getFamilyName(),
+                e.getUnitCode(), e.getUnitName(), e.getTypeCode(), e.getTypeName(), e.getPackageCode(), e.getPackageName(),
+                e.getDosage(), e.getQty(), e.getAmount(), e.getRecordDate(),
+                e.getPharmaCode(), e.getPharmaName(), e.getExpiration(), e.getStatus(), e.getCreatedDate(),
                 e.getCreatedAt(), e.getCreatedMonth(), e.getCreatedYear());
     }
 
