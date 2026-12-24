@@ -1,10 +1,8 @@
 package com.smu.league.settings.stock.query.api.handler.impl;
 import com.smu.league.feign.common.STATUS;
-import com.smu.league.feign.query.query.GetByAnalysisQuery;
-import com.smu.league.feign.query.query.GetByCodeQuery;
-import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
-import com.smu.league.feign.query.query.GetByStatusQuery;
+import com.smu.league.feign.query.query.*;
 import com.smu.league.settings.stock.core.model.Stock;
+import com.smu.league.settings.stock.query.api.dto.ShelfLotsResponse;
 import com.smu.league.settings.stock.query.api.handler.StockQueryHandler;
 import com.smu.league.settings.stock.query.api.repository.StockRepository;
 import com.smu.league.settings.stock.query.api.response.StockAnalyseResponse;
@@ -17,7 +15,11 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +47,29 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
     public Flux<StockResponse> getNoExpiredByCodes(GetByCodeQuery query) {
         String today = LocalDate.now().toString();
         return stockRepository.findByPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(query.code(), today, 0).map(this::toResponse);
+    }
+//Display Qty in shelf
+
+    @Override
+    public Flux<StockResponse> getNoExpiredByShelf(GetByShelfAndPharmaQuery query) {
+        String today = LocalDate.now().toString();
+        return stockRepository.findByShelfCodeAndPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(query.shelfCode(), query.pharmaCode(),today, 0).map(this::toResponse);
+    }
+
+
+    @Override
+    public Flux<StockResponse> getExpiredByLot(GetByShelfAndPharmaAndLotQuery query) {
+        String today = LocalDate.now().toString();
+        return stockRepository.findByShelfCodeAndPharmaCodeAndLotAndStatusAndExpirationLessThanEqual(
+                query.shelfCode(), query.pharmaCode(),query.lot(),STATUS.ENABLE.getCode(), today).map(this::toResponse);
+    }
+
+
+    @Override
+    public Flux<StockResponse> getNoExpiredByLot(GetByShelfAndPharmaAndLotQuery query) {
+        String today = LocalDate.now().toString();
+        return stockRepository.findByShelfCodeAndPharmaCodeAndLotAndStatusAndExpirationGreaterThanEqual(
+                query.shelfCode(), query.pharmaCode(),query.lot(),STATUS.ENABLE.getCode(), today).map(this::toResponse);
     }
     // handler pour le controller
     @Override
@@ -198,6 +223,74 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
                 e.getDosage(), e.getQty(), e.getAmount(), e.getRecordDate(),
                 e.getPharmaCode(), e.getPharmaName(), e.getExpiration(), e.getStatus(), e.getCreatedDate(),
                 e.getCreatedAt(), e.getCreatedMonth(), e.getCreatedYear());
+    }
+
+    @Override
+    public Flux<ShelfLotsResponse> getShelfsWithLots(String pharmaCode, String status) {
+        Flux<Stock> stocksFlux;
+        
+        if (pharmaCode != null && status != null) {
+            stocksFlux = stockRepository.findByPharmaCodeAndStatus(pharmaCode, status);
+        } else if (pharmaCode != null) {
+            stocksFlux = stockRepository.findByPharmaCode(pharmaCode);
+        } else if (status != null) {
+            stocksFlux = stockRepository.findByStatus(status);
+        } else {
+            stocksFlux = stockRepository.findAll();
+        }
+        
+        return stocksFlux
+                .collectList()
+                .flatMapMany(stocks -> {
+                    if (stocks.isEmpty()) {
+                        return Flux.empty();
+                    }
+
+                    // Group by shelfName
+                    Map<String, List<Stock>> groupedByShelf = new LinkedHashMap<>();
+
+                    for (Stock stock : stocks) {
+                        String key = stock.getShelfName();
+                        if (key != null && !key.isEmpty()) {
+                            groupedByShelf.computeIfAbsent(key, k -> new ArrayList<>()).add(stock);
+                        }
+                    }
+
+                    return Flux.fromIterable(groupedByShelf.entrySet())
+                            .map(entry -> {
+                                String shelfName = entry.getKey();
+                                List<Stock> shelfStocks = entry.getValue();
+
+                                // Group by lot within the shelf and aggregate quantities
+                                Map<String, List<Stock>> groupedByLot = shelfStocks.stream()
+                                        .collect(Collectors.groupingBy(Stock::getLot));
+
+                                List<ShelfLotsResponse.LotInfo> lots = groupedByLot.entrySet().stream()
+                                        .map(lotEntry -> {
+                                            String lot = lotEntry.getKey();
+                                            List<Stock> lotStocks = lotEntry.getValue();
+                                            String productName = lotStocks.get(0).getProductName();
+                                            double totalQty = lotStocks.stream()
+                                                    .mapToDouble(Stock::getQty)
+                                                    .sum();
+                                            int stockCount = lotStocks.size();
+
+                                            return ShelfLotsResponse.LotInfo.builder()
+                                                    .lot(lot)
+                                                    .productName(productName)
+                                                    .totalQty(totalQty)
+                                                    .stockCount(stockCount)
+                                                    .build();
+                                        })
+                                        .collect(Collectors.toList());
+
+                                return ShelfLotsResponse.builder()
+                                        .shelfCode(shelfName)
+                                        .shelfName(shelfName)
+                                        .lots(lots)
+                                        .build();
+                            });
+                });
     }
 
 

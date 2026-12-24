@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Annotation profile for SMU4 Parent" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar" />
+        </processorPath>
+        <module name="GATEWAY" />
+        <module name="SALE" />
+        <module name="BANK" />
+        <module name="OPERATIONS" />
+        <module name="AUTHE" />
+        <module name="MAPPING" />
+        <module name="FEIGN" />
+        <module name="SETTINGS" />
+        <module name="STOCKS" />
+        <module name="CONTROLS" />
+        <module name="PURCHASES" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="AUTHE" options="-parameters" />
+      <module name="BANK" options="-parameters" />
+      <module name="CONTROLS" options="-parameters" />
+      <module name="GATEWAY" options="-parameters" />
+      <module name="MAPPING" options="-parameters" />
+      <module name="OPERATIONS" options="-parameters" />
+      <module name="PURCHASES" options="-parameters" />
+      <module name="SALE" options="-parameters" />
+      <module name="SETTINGS" options="-parameters" />
+      <module name="STOCKS" options="-parameters" />
+    </option>
+  </component>
+</project>

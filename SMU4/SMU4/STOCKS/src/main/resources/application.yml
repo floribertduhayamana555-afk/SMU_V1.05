@@ -49,6 +49,10 @@ spring:
     clean-disabled: true
     out-of-order: false
 
+feign:
+  migration:
+    enabled: true
+
 # ============================================================
 # Configuration applicative (JWT, sécurité)
 # ============================================================

@@ -13,7 +13,6 @@ public record CreateIncidentCommand(
         String recordDate,
         String pharmaCode,
         String pharmaName,
-        String userCode,
         String username
 
 

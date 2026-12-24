@@ -39,7 +39,8 @@ public class IncidentEventHandlerImpl implements IncidentEventHandler {
                     .incidentId(UUID.randomUUID().toString()).incidentCode(code).incidentName(command.incidentName())
                     .productCode(command.productCode()).productName(command.productName()).price(command.price()).qty(command.qty())
                     .amount(command.price() * command.qty()).purchaseCode(command.purchaseCode()).recordDate(command.recordDate())
-                    .pharmaCode(command.pharmaCode()).pharmaName(command.pharmaName()).username(command.username()).status(STATUS.ENABLE.getCode()).createdDate(LOGCREATED.DATE()).createdAt(LOGCREATED.AT()).createdMonth(LOGCREATED.MONTH()).createdYear(LOGCREATED.YEAR()).build();
+                    .pharmaCode(command.pharmaCode()).pharmaName(command.pharmaName())
+                    .username(command.username()).status(STATUS.ENABLE.getCode()).createdDate(LOGCREATED.DATE()).createdAt(LOGCREATED.AT()).createdMonth(LOGCREATED.MONTH()).createdYear(LOGCREATED.YEAR()).build();
             return template.insert(incident).doOnSuccess(saved -> log.info("Incident created: {}", saved.getIncidentCode())).doOnError(err -> log.error("Error creating incident: {}", err.getMessage()));
         });
     }
@@ -58,7 +59,7 @@ public class IncidentEventHandlerImpl implements IncidentEventHandler {
             existing.setRecordDate(command.recordDate());
             existing.setPharmaCode(command.pharmaCode());
             existing.setPharmaName(command.pharmaName());
-            existing.setUsername(command.userFullname());
+            existing.setUsername(command.username());
             return incidentRepository.save(existing)
                     .flatMap(savedIncident -> {
                         CreateOperationCommand operationCommand = new CreateOperationCommand(

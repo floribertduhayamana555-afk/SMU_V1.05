@@ -24,7 +24,7 @@ public class Stock {
     @Column("stock_code") private String stockCode;
     @Column("product_code") private String productCode;
     @Column("product_name") private String productName;
-    @Column("shelf_name") private String shelfCode;
+    @Column("shelf_code") private String shelfCode;
     @Column("shelf_name") private String shelfName;
     @Column("lot") private String lot;
     @Column("family_code") private String familyCode;

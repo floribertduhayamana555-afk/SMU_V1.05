@@ -3,6 +3,7 @@ package com.smu.league.settings.stock.cmd.api.controller;
 import com.smu.league.feign.core.dto.MessageResponse;
 import com.smu.league.feign.core.utils.MSGRESP;
 import com.smu.league.feign.cmd.*;
+import com.smu.league.settings.stock.cmd.api.command.UpdateStockByShelfCommand;
 import com.smu.league.settings.stock.cmd.api.command.UpdateStockCommand;
 import com.smu.league.settings.stock.query.api.handler.StockEventHandler;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,7 +31,7 @@ public class ValidateExpiredController {
 
     @Operation(summary = "Update Stock")
     @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<MessageResponse>> update(@Valid @RequestBody UpdateStockCommand command) {
+    public Mono<ResponseEntity<MessageResponse>> update(@Valid @RequestBody UpdateStockByShelfCommand command) {
         return stockEventHandler.validateExpired(command)
                 .then(Mono.just(ResponseEntity.ok(
                         new MessageResponse(true, MSGRESP.UPDATED))))

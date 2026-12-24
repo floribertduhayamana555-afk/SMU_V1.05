@@ -35,6 +35,7 @@ public interface StockRepository extends ReactiveCrudRepository<Stock, String> {
 
     Flux<Stock> findByPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(String pharmaCode, String expiration, double qty);
 
+
     Flux<Stock> findByProductCodeAndStatusAndExpirationGreaterThanEqual(String pharmaCode, String status, String expiration);
 
     Flux<Stock> findByPharmaCodeAndProductCodeAndStatusAndExpirationGreaterThanEqual(
@@ -44,6 +45,26 @@ public interface StockRepository extends ReactiveCrudRepository<Stock, String> {
     Flux<Stock> findByPharmaCodeAndProductCodeAndStatusAndExpirationLessThanEqual(
             String pharmaCode, String productCode, String status, String expiration
     );
+
+
+
+
+    // Shelf
+
+    Flux<Stock> findByShelfCodeAndPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(String shelfCode,String pharmaCode, String expiration, double qty);
+
+
+    Flux<Stock> findByShelfCodeAndPharmaCodeAndLotAndStatusAndExpirationLessThanEqual(
+            String shelfCode,String pharmaCode, String lot, String status, String expiration);
+
+
+
+    Flux<Stock> findByShelfCodeAndPharmaCodeAndLotAndStatusAndExpirationGreaterThanEqual(
+            String shelfCode,String pharmaCode, String lot, String status, String expiration);
+
+
+    Flux<Stock> findByPharmaCodeAndLotAndStatusAndExpirationGreaterThanEqual(String pharmaCode, String lot, String status, String expiration);
+
 
     // ... vos autres méthodes existantes ...
 
@@ -100,4 +121,17 @@ public interface StockRepository extends ReactiveCrudRepository<Stock, String> {
             "FROM stocks " + BASE_WHERE + " GROUP BY TO_CHAR(TO_DATE(created_date, 'YYYY-MM-DD'), :dateFormat)" +
             ") SELECT period, totalamount as maxamount, stockcount FROM grouped_data ORDER BY totalamount DESC LIMIT 1")
     Mono<StockAnalyseResponse.GranularityStat> getMaxRecordByFormat(String dateFormat, String status, String pharmacyCode, String start, String end);
+
+    Flux<Stock> findByPharmaCode(String pharmaCode);
+
+    Flux<Stock> findByPharmaCodeAndStatus(String pharmaCode, String status);
+
+    interface ShelfLotProjection {
+        String getShelfCode();
+        String getShelfName();
+        String getLot();
+        String getProductName();
+        Double getTotalQty();
+        Integer getStockCount();
+    }
 }

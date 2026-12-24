@@ -1,10 +1,8 @@
 package com.smu.league.settings.stock.query.api.controller;
-import com.smu.league.feign.query.query.GetByAnalysisQuery;
-import com.smu.league.feign.query.query.GetByCodeQuery;
-import com.smu.league.feign.query.query.GetByProCodeAndPharmaAndExpirationQuery;
-import com.smu.league.feign.query.query.GetByStatusQuery;
+import com.smu.league.feign.query.query.*;
 import com.smu.league.settings.stock.query.api.dto.AllLookupStockResponse;
 import com.smu.league.settings.stock.query.api.dto.LookupStockResponse;
+import com.smu.league.settings.stock.query.api.dto.ShelfLotsResponse;
 import com.smu.league.settings.stock.query.api.handler.StockQueryHandler;
 import com.smu.league.settings.stock.query.api.response.StockAnalyseResponse;
 import com.smu.league.settings.stock.query.api.response.StockResponse;
@@ -16,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.Comparator;
@@ -55,6 +54,29 @@ public class StockQueryController {
     public Mono<ResponseEntity<AllLookupStockResponse>> getNoExpiredByCodes(@Valid @RequestBody GetByCodeQuery query) {
         return handler.getNoExpiredByCodes(query).collectList().map(list -> new AllLookupStockResponse(true, list)).map(ResponseEntity::ok);
     }
+
+    @Operation(summary = "Get Stock  expired by shelf")
+    @PutMapping(path = "/get-no-expred-by-shelf", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<AllLookupStockResponse>> getNoExpiredByShelf(@Valid @RequestBody GetByShelfAndPharmaQuery query) {
+        return handler.getNoExpiredByShelf(query).collectList().map(list -> new AllLookupStockResponse(true, list)).map(ResponseEntity::ok);
+    }
+    //GetByShelfAndPharmaAndLotQuery
+
+    @Operation(summary = "Get Stock  expired by lot")
+    @PutMapping(path = "/get-expred-by-lot", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<AllLookupStockResponse>> getExpiredByLot(@Valid @RequestBody GetByShelfAndPharmaAndLotQuery query) {
+        return handler.getExpiredByLot(query).collectList().map(list -> new AllLookupStockResponse(true, list)).map(ResponseEntity::ok);
+    }
+
+
+    @Operation(summary = "Get Stock no expired by lot")
+    @PutMapping(path = "/get-no-expred-by-lot", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<AllLookupStockResponse>> getNoExpiredByLot(@Valid @RequestBody GetByShelfAndPharmaAndLotQuery query) {
+        return handler.getNoExpiredByLot(query).collectList().map(list -> new AllLookupStockResponse(true, list)).map(ResponseEntity::ok);
+    }
+
+
+    //
     @Operation(summary = "Verify product existence")
     @PostMapping(path = "/verify-product-existance", produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<Boolean>> verifyProductExistance(@Valid @RequestBody GetByProCodeAndPharmaAndExpirationQuery query) {
@@ -76,6 +98,14 @@ public class StockQueryController {
     public Mono<ResponseEntity<StockAnalyseResponse>> analyse(@Valid @RequestBody GetByAnalysisQuery query) {
         return handler.analyse(query)
                 .map(ResponseEntity::ok);
+    }
+
+    @Operation(summary = "Get shelves with lots and quantities")
+    @GetMapping(path = "/get-shelves-with-lots", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Flux<ShelfLotsResponse> getShelfsWithLots(
+            @RequestParam(required = false) String pharmaCode,
+            @RequestParam(required = false) String status) {
+        return handler.getShelfsWithLots(pharmaCode, status);
     }
 
 

@@ -13,7 +13,9 @@ import com.smu.league.feign.exception.ResourceNotFoundException;
 import com.smu.league.feign.exception.response.InsufficientStockException;
 import com.smu.league.feign.query.query.GetByCodeQuery;
 import com.smu.league.settings.stock.cmd.api.command.UpdateQtyStockCommand;
+import com.smu.league.settings.stock.cmd.api.command.UpdateStockByShelfCommand;
 import com.smu.league.settings.stock.cmd.api.command.UpdateStockCommand;
+import com.smu.league.settings.stock.cmd.api.command.UpdateStockShelfByLotCommand;
 import com.smu.league.settings.stock.core.model.Stock;
 import com.smu.league.settings.stock.core.payload.StockPayload;
 import com.smu.league.settings.stock.query.api.handler.StockEventHandler;
@@ -22,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.Comparator;
@@ -33,7 +36,6 @@ import java.util.UUID;
 public class StockEventHandlerImpl implements StockEventHandler {
 
     private final StockRepository stockRepository;
-    private final StockRepository repository;
     private final StockPayload stockPayload;
     private final R2dbcEntityTemplate template;
     private final FeignPayload feignPayload;
@@ -159,9 +161,9 @@ public class StockEventHandlerImpl implements StockEventHandler {
 
     //aamaaliorer en utilisant lot
     @Override
-    public Mono<Void> validateExpired(UpdateStockCommand command) {
-        return stockRepository.findByPharmaCodeAndProductCodeAndStatusAndExpirationLessThanEqual(
-                        command.pharmaCode(), command.drugCode(), STATUS.ENABLE.getCode(), LOGCREATED.DATE())
+    public Mono<Void> validateExpired(UpdateStockByShelfCommand command) {
+        return stockRepository.findByShelfCodeAndPharmaCodeAndLotAndStatusAndExpirationLessThanEqual(
+                command.shelfCode(),  command.pharmaCode(), command.drugCode(), STATUS.ENABLE.getCode(), LOGCREATED.DATE())
                 .switchIfEmpty(Mono.error(new ResourceNotFoundException(
                         "Stock", "drugCode", command.drugCode())))
                 .flatMap(existing -> {
@@ -199,7 +201,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .flatMap(existing -> {
                     String oldStatus = existing.getStatus();
                     existing.setStatus(STATUS.DISABLE.getCode());
-                    return repository.save(existing)
+                    return stockRepository.save(existing)
                             .flatMap(savedStock -> {
                                 CreateOperationCommand operationCommand = new CreateOperationCommand(
                                         OPERATION_NAMES.DISABLE_STOCK.getCode(),
@@ -262,7 +264,7 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .flatMap(existing -> {
                     String oldStatus = existing.getStatus();
                     existing.setStatus(STATUS.ENABLE.getCode());
-                    return repository.save(existing)
+                    return stockRepository.save(existing)
                             .flatMap(savedStock -> {
                                 CreateOperationCommand operationCommand = new CreateOperationCommand(
                                         OPERATION_NAMES.ENABLE_STOCK.getCode(),
@@ -288,5 +290,43 @@ public class StockEventHandlerImpl implements StockEventHandler {
                 .doOnSuccess(v -> log.info("All stocks deleted successfully"))
                 .doOnError(err -> log.error("Error deleting all stocks: {}", err.getMessage()));
     }
+
+
+    @Override
+    public Flux<Stock> changeShelf(UpdateStockShelfByLotCommand command) {
+        return Flux.fromIterable(command.stockLotAndShelfCommands())
+                .flatMap(lotAndShelf -> 
+                    stockRepository.findByPharmaCodeAndLotAndStatusAndExpirationGreaterThanEqual(
+                            command.pharmaCode(), 
+                            lotAndShelf.lot(), 
+                            STATUS.ENABLE.getCode(), 
+                            LOGCREATED.DATE()
+                    )
+                    .switchIfEmpty(Mono.error(new ResourceNotFoundException("Pharmacy", "lot", lotAndShelf.lot())))
+                    .flatMap(existing -> {
+                        String oldShelfCode = existing.getShelfCode();
+                        existing.setShelfCode(lotAndShelf.shelf());
+                        log.info("Updating shelf for product: {}, lot: {}, old shelf: {}, new shelf: {}", 
+                                existing.getProductName(), existing.getLot(), oldShelfCode, lotAndShelf.shelf());
+                        return stockRepository.save(existing)
+                                .flatMap(savedStock -> {
+                                    CreateOperationCommand operationCommand = new CreateOperationCommand(
+                                            OPERATION_NAMES.UPDATE_STOCK.getCode(),
+                                            oldShelfCode,
+                                            savedStock.getShelfCode(),
+                                            LOGCREATED.DATE(),
+                                            savedStock.getPharmaCode(),
+                                            savedStock.getPharmaName(),
+                                            command.username()
+                                    );return feignPayload.createOperation(operationCommand).thenReturn(savedStock);
+                                });
+                    })
+                )
+                .doOnNext(saved -> log.info("Shelf updated for product: {}, new shelf: {}", saved.getProductName(), saved.getShelfCode()))
+                .doOnError(err -> log.error("Error updating shelf: {}", err.getMessage()));
+    }
+
+
+
 
 }
