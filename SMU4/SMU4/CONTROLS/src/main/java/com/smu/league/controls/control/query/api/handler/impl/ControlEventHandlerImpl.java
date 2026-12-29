@@ -1,6 +1,9 @@
 package com.smu.league.controls.control.query.api.handler.impl;
 
+import com.smu.league.controls.control.query.api.dto.LookupControlResponse;
+import com.smu.league.controls.control.query.api.response.ControlResponse;
 import com.smu.league.feign.cmd.CreateOperationCommand;
+import com.smu.league.feign.cmd.UpdateStatusCommand;
 import com.smu.league.feign.common.CONTROL_TYPE;
 import com.smu.league.feign.common.LOGCREATED;
 import com.smu.league.feign.common.OPERATION_NAMES;
@@ -51,8 +54,9 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
     private final FeignPayload feignPayload;
 
     @Override
-    public Mono<ResponseEntity<Void>> create(ControlCreatedCommand command) {
-        log.info("=== DÉBUT CRÉATION CONTROL ===");
+    public Mono<LookupControlResponse> create(ControlCreatedCommand command) {
+        log.info("=== DÉB" +
+            "UT CRÉATION CONTROL ===");
         log.info("Command received: pharmacyCode={}, periodStart={}, periodEnd={}", command.pharmacyCode(), command.periodStart(), command.periodEnd());
 
         return controlPayload.getCode()
@@ -176,7 +180,7 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
                                         // Résultats
                                         .grossMargin(grossMargin).netResult(netResult).lossAmount(lossAmount).incidentCount(incidentCount).crashCount(crashCount)
                                         // Audit
-                                        .controlDate(LOGCREATED.AT()).validatedBy(command.userName()).validatedAt(command.validatedAt()).observation(command.observation()).status(STATUS.ENABLE.getCode()).logCreatedAt(LOGCREATED.AT()).logCreatedDate(LOGCREATED.DATE()).logCreatedMonth(LOGCREATED.MONTH()).logCreatedYear(LOGCREATED.YEAR()).build();
+                                        .controlDate(LOGCREATED.AT()).validatedBy(command.userName()).validatedAt(command.pharmacyName()).observation(command.observation()).status(STATUS.ENABLE.getCode()).logCreatedAt(LOGCREATED.AT()).logCreatedDate(LOGCREATED.DATE()).logCreatedMonth(LOGCREATED.MONTH()).logCreatedYear(LOGCREATED.YEAR()).build();
                                 log.info("Control object built: controlId={}", control.getControlId());
                                 return control;
                             })
@@ -189,7 +193,56 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
                 })
                 .doOnNext(saved -> log.info("Control created: {}", saved.getControlId()))
                 .doOnError(e -> log.error("Error in create flow: {}", e.getMessage(), e))
-                .thenReturn(ResponseEntity.ok().build());
+                .map(saved -> {
+                    ControlResponse controlResponse = new ControlResponse(
+                            saved.getControlId(),
+                            saved.getControlCode(),
+                            saved.getControlName(),
+                            saved.getControlType(),
+                            saved.getControlStatus(),
+                            saved.getPeriodMonth(),
+                            saved.getPeriodYear(),
+                            saved.getPeriodStart(),
+                            saved.getPeriodEnd(),
+                            saved.getPharmacyCode(),
+                            saved.getPharmacyName(),
+                            saved.getUserName(),
+                            saved.getTotalPurchaseAmount(),
+                            saved.getTotalPurchaseCount(),
+                            saved.getTotalPurchasePaid(),
+                            saved.getTotalPurchaseDue(),
+                            saved.getTotalSaleAmount(),
+                            saved.getTotalSaleCount(),
+                            saved.getTotalSalePaid(),
+                            saved.getTotalSaleDue(),
+                            saved.getTotalStockValue(),
+                            saved.getTotalStockQuantity(),
+                            saved.getStockAlertCount(),
+                            saved.getExpiredDrugCount(),
+                            saved.getNearExpiryDrugCount(),
+                            saved.getTotalExpenseAmount(),
+                            saved.getTotalExpenseQty(),
+                            saved.getTotalDepositAmount(),
+                            saved.getTotalWithdrawAmount(),
+                            saved.getCashBalance(),
+                            saved.getBankBalance(),
+                            saved.getGrossMargin(),
+                            saved.getNetResult(),
+                            saved.getLossAmount(),
+                            saved.getIncidentCount(),
+                            saved.getCrashCount(),
+                            saved.getControlDate(),
+                            saved.getValidatedBy(),
+                            saved.getValidatedAt(),
+                            saved.getObservation(),
+                            saved.getStatus(),
+                            saved.getLogCreatedAt(),
+                            saved.getLogCreatedDate(),
+                            saved.getLogCreatedMonth(),
+                            saved.getLogCreatedYear()
+                    );
+                    return new LookupControlResponse(true, controlResponse);
+                });
     }
 
 
@@ -201,6 +254,35 @@ public class ControlEventHandlerImpl implements ControlEventHandler {
             return controlRepository.save(control).flatMap(savedControl -> {
                 CreateOperationCommand operationCommand = new CreateOperationCommand(
                         OPERATION_NAMES.UPDATE_CONTROL.getCode(), oldValue, savedControl.getControlName(), LOGCREATED.DATE(), savedControl.getPharmacyCode(), savedControl.getPharmacyName(), savedControl.getUserName());
+                return feignPayload.createOperation(operationCommand).thenReturn(savedControl);
+            });
+        });
+    }
+
+
+    @Override
+    public Mono<Control> disable(UpdateStatusCommand command) {
+        return controlRepository.findByControlCode(command.code()).flatMap(control -> {
+            String oldValue = control.getStatus();
+            control.setStatus(STATUS.DISABLE.getCode());
+            return controlRepository.save(control).flatMap(savedControl -> {
+                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                        OPERATION_NAMES.DISABLE_CONTROL.getCode(), oldValue, savedControl.getControlName(), LOGCREATED.DATE(), savedControl.getPharmacyCode(), savedControl.getPharmacyName(), savedControl.getUserName());
+                return feignPayload.createOperation(operationCommand).thenReturn(savedControl);
+            });
+        });
+    }
+
+
+
+    @Override
+    public Mono<Control> enable(UpdateStatusCommand command) {
+        return controlRepository.findByControlCode(command.code()).flatMap(control -> {
+            String oldValue = control.getStatus();
+            control.setStatus(STATUS.ENABLE.getCode());
+            return controlRepository.save(control).flatMap(savedControl -> {
+                CreateOperationCommand operationCommand = new CreateOperationCommand(
+                        OPERATION_NAMES.ENABLE_CONTROL.getCode(), oldValue, savedControl.getControlName(), LOGCREATED.DATE(), savedControl.getPharmacyCode(), savedControl.getPharmacyName(), savedControl.getUserName());
                 return feignPayload.createOperation(operationCommand).thenReturn(savedControl);
             });
         });

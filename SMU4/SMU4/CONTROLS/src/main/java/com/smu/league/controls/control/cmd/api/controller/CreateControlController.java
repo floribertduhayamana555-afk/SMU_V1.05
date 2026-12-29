@@ -28,11 +28,8 @@ public class CreateControlController {
     @Operation(summary = "Create control")
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public Mono<ResponseEntity<?>> create(@Valid @RequestBody ControlCreatedCommand command) {
-        return controlEventHandler.create(command).flatMap(control -> {
-                if (control != null)
-                    return Mono.just(ResponseEntity.ok(new MessageResponse(true, MSGRESP.CREATED)));
-                else return Mono.just(ResponseEntity.badRequest()
-                        .body(new MessageResponse(false, MSGRESP.FAILED)));
+        return controlEventHandler.create(command).map(control -> {
+                return ResponseEntity.ok(control);
             });
     }
 }

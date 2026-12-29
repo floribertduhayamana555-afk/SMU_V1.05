@@ -48,6 +48,7 @@ public final class CODE {
     public static String generatePackageCode(String lastCode) {return generate(lastCode, "P1E", "P1E1000000000");}
     public static String generateDrugCode(String lastCode) {return generate(lastCode, "D1D", "D1D1000000000");}
     public static String generateInvoiceCode(String last) {return generate(last, "I1E", "I1E1000000000");}
+    public static String generateStockChechedBookCode(String last) {return generate(last, "SCB", "SCB1000000000");}
 
 
 

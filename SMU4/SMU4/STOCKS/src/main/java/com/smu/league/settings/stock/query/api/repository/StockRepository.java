@@ -51,7 +51,11 @@ public interface StockRepository extends ReactiveCrudRepository<Stock, String> {
 
     // Shelf
 
-    Flux<Stock> findByShelfCodeAndPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(String shelfCode,String pharmaCode, String expiration, double qty);
+    Mono<Stock> findByShelfCodeAndPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan
+            (String shelfCode,String pharmaCode, String expiration, double qty);
+
+    Flux<Stock> findByShelfCodeAndPharmaCodeAndExpirationLessThanEqualAndQtyGreaterThan(String shelfCode,String pharmaCode, String expiration, double qty);
+
 
 
     Flux<Stock> findByShelfCodeAndPharmaCodeAndLotAndStatusAndExpirationLessThanEqual(

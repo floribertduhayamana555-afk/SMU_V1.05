@@ -17,8 +17,10 @@ public interface StockQueryHandler {
 
     Flux<StockResponse> getNoExpiredByCodes(GetByCodeQuery query);
 
-    Flux<StockResponse> getNoExpiredByShelf(GetByShelfAndPharmaQuery query);
+    Mono<StockResponse> getNoExpiredByShelf(GetByShelfAndPharmaQuery query);
 
+
+    Flux<StockResponse> getExpiredByShelf(GetByShelfAndPharmaQuery query);
 
     Flux<StockResponse> getExpiredByLot(GetByShelfAndPharmaAndLotQuery query);
 

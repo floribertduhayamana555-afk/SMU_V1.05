@@ -17,7 +17,6 @@ public record ControlCreatedCommand(
         String pharmacyName,
         @NotNull(message = "This field must not be null") @Schema(description = "Username", example = "Injira")
         String userName,
-        String validatedAt,
         String observation
 ) implements Serializable {
 }

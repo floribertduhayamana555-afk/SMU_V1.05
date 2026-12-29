@@ -13,5 +13,5 @@
 
 
 # pour debloquer fireware aux ports et addresses predefinies
-netsh advfirewall firewall add rule name="SMU Microservices - Ports 6000-6010" dir=in action=allow protocol=TCP localport=6000-6010 remoteip=192.168.10.143
-netsh advfirewall firewall add rule name="SMU Microservices - Ports 6000-6010" dir=in action=allow protocol=TCP localport=6000-6010 remoteip=192.168.10.143
+#netsh advfirewall firewall add rule name="SMU Microservices - Ports 6000-6010" dir=in action=allow protocol=TCP localport=6000-6010 remoteip=192.168.10.143
+netsh advfirewall firewall add rule name="SMU Microservices - Ports 6000-6010" dir=in action=allow protocol=TCP localport=6000-6010 remoteip=

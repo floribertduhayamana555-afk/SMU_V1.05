@@ -55,10 +55,17 @@ public class StockQueryController {
         return handler.getNoExpiredByCodes(query).collectList().map(list -> new AllLookupStockResponse(true, list)).map(ResponseEntity::ok);
     }
 
-    @Operation(summary = "Get Stock  expired by shelf")
+    @Operation(summary = "Get Stock no expired by shelf")
     @PutMapping(path = "/get-no-expred-by-shelf", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Mono<ResponseEntity<AllLookupStockResponse>> getNoExpiredByShelf(@Valid @RequestBody GetByShelfAndPharmaQuery query) {
-        return handler.getNoExpiredByShelf(query).collectList().map(list -> new AllLookupStockResponse(true, list)).map(ResponseEntity::ok);
+    public Mono<ResponseEntity<LookupStockResponse>> getNoExpiredByShelf(@Valid @RequestBody GetByShelfAndPharmaQuery query) {
+        return handler.getNoExpiredByShelf(query).map(list -> new LookupStockResponse(true, list)).map(ResponseEntity::ok);
+    }
+
+
+    @Operation(summary = "Get Stock  expired by shelf")
+    @PutMapping(path = "/get-expred-by-shelf", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Mono<ResponseEntity<AllLookupStockResponse>> getExpiredByShelf(@Valid @RequestBody GetByShelfAndPharmaQuery query) {
+        return handler.getExpiredByShelf(query).collectList().map(list -> new AllLookupStockResponse(true, list)).map(ResponseEntity::ok);
     }
     //GetByShelfAndPharmaAndLotQuery
 

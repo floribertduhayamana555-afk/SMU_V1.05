@@ -51,9 +51,18 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
 //Display Qty in shelf
 
     @Override
-    public Flux<StockResponse> getNoExpiredByShelf(GetByShelfAndPharmaQuery query) {
+    public Mono<StockResponse> getNoExpiredByShelf(GetByShelfAndPharmaQuery query) {
         String today = LocalDate.now().toString();
-        return stockRepository.findByShelfCodeAndPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(query.shelfCode(), query.pharmaCode(),today, 0).map(this::toResponse);
+        return stockRepository.findByShelfCodeAndPharmaCodeAndExpirationGreaterThanEqualAndQtyGreaterThan(
+                query.shelfCode(), query.pharmaCode(),today, 0).map(this::toResponse);
+    }
+
+
+
+    @Override
+    public Flux<StockResponse> getExpiredByShelf(GetByShelfAndPharmaQuery query) {
+        String today = LocalDate.now().toString();
+        return stockRepository.findByShelfCodeAndPharmaCodeAndExpirationLessThanEqualAndQtyGreaterThan(query.shelfCode(), query.pharmaCode(),today, 0).map(this::toResponse);
     }
 
 
