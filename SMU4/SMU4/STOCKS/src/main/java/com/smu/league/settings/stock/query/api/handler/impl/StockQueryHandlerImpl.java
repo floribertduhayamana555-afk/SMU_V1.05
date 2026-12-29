@@ -227,11 +227,37 @@ public class StockQueryHandlerImpl implements StockQueryHandler {
 
     private StockResponse toResponse(Stock e) {
         return new StockResponse(e.getStockId(), e.getStockCode(), e.getProductCode(), e.getProductName(),
-                e.getShelfCode(), e.getShelfName(), e.getLot(), e.getFamilyCode(), e.getFamilyName(),
+                e.getShelfCode(), e.getShelfName(),
+
+
+
+                e.getLot(),
+
+
+
+                e.getFamilyCode(), e.getFamilyName(),
                 e.getUnitCode(), e.getUnitName(), e.getTypeCode(), e.getTypeName(), e.getPackageCode(), e.getPackageName(),
                 e.getDosage(), e.getQty(), e.getAmount(), e.getRecordDate(),
                 e.getPharmaCode(), e.getPharmaName(), e.getExpiration(), e.getStatus(), e.getCreatedDate(),
-                e.getCreatedAt(), e.getCreatedMonth(), e.getCreatedYear());
+                e.getCreatedAt(), e.getCreatedMonth(), e.getCreatedYear(),
+                "¦"+e.getRecordDate() + "¦" +e.getLot() + "¦" +e.getProductCode() + "¦" +e.getProductName() + "¦" + e.getProductName() + "¦" +
+                        e.getCreatedAt() + "¦" +   e.getAmount() + "¦" +   e.getFamilyCode() + "¦" + e.getFamilyName() + "¦" +
+                        e.getTypeCode() + "¦" +e.getTypeName() + "¦" +e.getUnitCode() + "¦"  +e.getUnitName() + "¦" +e.getPackageCode() + "¦"
+                        + "¦" +e.getPackageName() + "¦"+ "¦" +e.getDosage() + "¦"
+
+
+
+//                command.invoiceDate() + "¦" + detCommand.lot() + "¦" +
+
+
+//                                                        command.recordDate() + "¦" + detCommand.productName() + "¦" +
+//                                                        LOGCREATED.AT() + "¦" + detCommand.price() / detCommand.qty() + "¦" +
+//                                                        detCommand.familyName() + "¦" + detCommand.lot() + "¦" +
+//                                                        detCommand.typeName() + "¦" + detCommand.lot() + "¦" +
+//                                                        detCommand.packageName() + "¦" +
+//                                                        detCommands.size()),
+
+                );
     }
 
     @Override

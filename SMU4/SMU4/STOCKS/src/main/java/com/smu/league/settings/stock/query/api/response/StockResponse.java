@@ -29,5 +29,6 @@ public record StockResponse(
         String createdDate,
         String createdAt,
         String createdMonth,
-        String createdYear
+        String createdYear,
+        String qr
 ) implements Serializable {}

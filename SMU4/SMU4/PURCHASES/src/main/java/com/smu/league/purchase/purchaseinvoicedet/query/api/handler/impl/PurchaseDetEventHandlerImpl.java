@@ -49,9 +49,19 @@ public class PurchaseDetEventHandlerImpl implements PurchaseDetEventHandler {
                     PurchaseDet purchaseDet = PurchaseDet.builder().purchaseDetId(UUID.randomUUID().toString()).purchaseDetCode(detCode).purchaseCode(purchaseCode).pharmaCode(command.pharmaCode()).pharmaName(command.pharmaName()).issuedBy(command.username()).status(STATUS.ENABLE.getCode()).recordDate(command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE()).pa(detCommand.price()).qty(detCommand.qty()).amount(detCommand.price() * detCommand.qty()).logCreatedDate(LOGCREATED.DATE()).logCreatedAt(LOGCREATED.AT()).logCreatedMonth(LOGCREATED.MONTH()).logCreatedYear(LOGCREATED.YEAR()).invoiceNumber(command.invoiceNumber()).invoiceDate(command.invoiceDate()).lot(detCommand.lot() + "_" + LOGCREATED.ATasCODE()).supplierCode(command.supplierCode()).supplierName(command.supplierName()).drugName(detCommand.productName()).drugCode(detCommand.productCode()).expiration(detCommand.expiration()).expirationStatus("01").expirationValidator("").familyCode(detCommand.familyCode()).familyName(detCommand.familyName()).unitCode(detCommand.unitCode()).unitName(detCommand.unitName()).typeCode(detCommand.typeCode()).typeName(detCommand.typeName()).packageCode(detCommand.packageCode()).packageName(detCommand.packageName()).dosage(detCommand.dosage()).build();
 
                     return feignPayload.verifyProductExistance(new GetByProCodeAndPharmaAndExpirationQuery(detCommand.productCode(), command.pharmaCode(), detCommand.expiration())).defaultIfEmpty(false).flatMap(exists -> {
-                        CreateStockCommand stockCommand = new CreateStockCommand(detCommand.productCode(), detCommand.productName(), purchaseCode, detCommand.qty(), detCommand.price() / detCommand.qty(), (command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE()), command.pharmaCode(), command.pharmaName(), (command.invoiceDate() + "¦" + detCommand.lot() + "¦" + command.recordDate() + "¦" + detCommand.productName() + "¦" + LOGCREATED.AT() + "¦" + detCommand.price() / detCommand.qty() + "¦" + detCommand.familyName() + "¦" + detCommand.lot() + "¦" + detCommand.typeName() + "¦" + detCommand.lot() + "¦" + detCommand.packageName() + "¦" +
+                        CreateStockCommand stockCommand = new CreateStockCommand(detCommand.productCode(), detCommand.productName(), purchaseCode, detCommand.qty(),
+                                detCommand.price() / detCommand.qty(), (command.recordDate() != null ? command.recordDate() : LOGCREATED.DATE()),
+                                command.pharmaCode(), command.pharmaName(),
+                                (
+                                                        command.invoiceDate() + "¦" + detCommand.lot() + "¦" +
+                                                        command.recordDate() + "¦" + detCommand.productName() + "¦" +
+                                                        LOGCREATED.AT() + "¦" + detCommand.price() / detCommand.qty() + "¦" +
+                                                        detCommand.familyName() + "¦" + detCommand.lot() + "¦" +
+                                                        detCommand.typeName() + "¦" + detCommand.lot() + "¦" +
+                                                        detCommand.packageName() + "¦" +
+                                                        detCommands.size()),
 
-                                detCommands.size()), detCommand.expiration(), detCommand.familyCode(), detCommand.familyName(), detCommand.unitCode(), detCommand.unitName(), detCommand.typeCode(), detCommand.typeName(), detCommand.packageCode(), detCommand.packageName(), detCommand.dosage());
+                                detCommand.expiration(), detCommand.familyCode(), detCommand.familyName(), detCommand.unitCode(), detCommand.unitName(), detCommand.typeCode(), detCommand.typeName(), detCommand.packageCode(), detCommand.packageName(), detCommand.dosage());
                         Mono<?> stockAction = Boolean.TRUE.equals(exists) ? feignPayload.addInStock(stockCommand) : feignPayload.createStock(stockCommand);
                         return stockAction.thenReturn(purchaseDet);
                     });
